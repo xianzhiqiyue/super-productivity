@@ -34,7 +34,7 @@ import { KeyboardConfig } from '../../../features/config/keyboard-config.model';
     TranslatePipe,
   ],
   template: `
-    @if (activeWorkContextTypeAndId()) {
+    @if (activeWorkContextTypeAndId() && !isWorkViewPage()) {
       <div
         [matTooltip]="T.MH.GO_TO_TASK_LIST | translate"
         class="page-title"
@@ -91,17 +91,17 @@ import { KeyboardConfig } from '../../../features/config/keyboard-config.model';
       }
 
       .page-title {
-        font-size: 18px;
+        font-size: 14px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
         max-width: 100%;
         cursor: pointer;
         border-radius: var(--card-border-radius);
-        padding: var(--s) var(--s2) var(--s) var(--s);
+        padding: var(--s-half) var(--s);
 
         @media (min-width: 600px) {
-          padding-left: 0;
+          padding-left: var(--s);
           padding-right: var(--s);
         }
 
@@ -114,8 +114,8 @@ import { KeyboardConfig } from '../../../features/config/keyboard-config.model';
         display: flex;
         align-items: center;
         gap: var(--s-quarter);
-        margin-left: calc(-1 * var(--s));
-        margin-right: var(--s2);
+        margin-left: 0;
+        margin-right: var(--s);
       }
 
       .project-settings-btn {
@@ -143,7 +143,7 @@ import { KeyboardConfig } from '../../../features/config/keyboard-config.model';
         overflow: visible !important;
 
         .mat-icon {
-          transition: transform 0.2s ease;
+          transition: transform var(--transition-duration-s) var(--ani-standard-timing);
           display: block;
         }
 
@@ -153,7 +153,7 @@ import { KeyboardConfig } from '../../../features/config/keyboard-config.model';
         }
 
         &:hover:not(.isCustomized):not(:disabled) {
-          background-color: var(--hover-color, rgba(0, 0, 0, 0.04));
+          background-color: var(--bg-lighter);
         }
 
         &:disabled {

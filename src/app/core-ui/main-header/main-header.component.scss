@@ -15,7 +15,7 @@
   position: relative;
   user-select: none;
   --header-nav-button-gap: var(--s-half);
-  --header-button-size: 40px;
+  --header-button-size: 34px;
 }
 
 :host-context(.isMac.isElectron) {
@@ -62,16 +62,17 @@
 }
 
 .wrapper {
-  background: transparent;
+  background: var(--bg);
+  border-bottom: 1px solid var(--extra-border-color);
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: center;
-  padding: var(--s-half) var(--s);
-  min-height: var(--bar-height-large);
+  padding: var(--s-half) var(--s2);
+  min-height: var(--bar-height-small);
 
   @include mq(xs) {
-    min-height: var(--bar-height);
+    min-height: var(--bar-height-small);
     padding: var(--s-half) var(--s2);
   }
 
@@ -116,17 +117,17 @@ button.isActive2 {
   align-items: center;
   gap: var(--header-nav-button-gap);
   flex-shrink: 0;
-  margin-right: calc(var(--s) * 1.5);
+  margin-right: var(--s);
 
   ::ng-deep button {
-    width: 36px;
-    height: 36px;
+    width: var(--header-button-size);
+    height: var(--header-button-size);
 
     .mat-icon {
-      font-size: 20px;
-      width: 20px;
-      height: 20px;
-      line-height: 20px;
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
     }
   }
 }
@@ -144,14 +145,44 @@ button.isActive2 {
     margin-right: auto;
   }
 
+  > button,
+  ::ng-deep > button,
+  ::ng-deep > *:not(.counters-action-group) button {
+    width: var(--header-button-size);
+    height: var(--header-button-size);
+    border: 1px solid var(--extra-border-color);
+    border-radius: var(--card-border-radius);
+    background: var(--card-bg);
+    color: var(--text-color);
+    box-shadow: none;
+
+    &:focus,
+    &:hover {
+      background: var(--bg-lighter);
+      color: var(--text-color-most-intense);
+    }
+  }
+
+  > .tour-addBtn {
+    background: var(--text-color-most-intense);
+    border-color: var(--text-color-most-intense);
+    color: var(--card-bg);
+
+    &:focus,
+    &:hover {
+      background: var(--text-color);
+      color: var(--card-bg);
+    }
+  }
+
   // Set 20px icon sizing for buttons outside counters-action-group
   // (add button, panel buttons, etc.)
   > button .mat-icon:not(.sync-state-ico),
   ::ng-deep > *:not(.counters-action-group) .mat-icon:not(.sync-state-ico) {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-    line-height: 20px;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
   }
 }
 
@@ -222,8 +253,8 @@ page-title {
 
     &::after {
       border-radius: var(--card-border-radius);
-      box-shadow: 0 -2px 3px var(--separator-alpha);
-      background: var(--sidenav-bg);
+      box-shadow: none;
+      background: var(--bg-lighter);
       content: '';
       width: 100%;
       position: absolute;
@@ -240,7 +271,7 @@ page-title {
   }
 
   &:hover:not(.isActive):not(:disabled) {
-    background: var(--hover-color, rgba(0, 0, 0, 0.04));
+    background: var(--bg-lighter);
   }
 
   &:disabled {

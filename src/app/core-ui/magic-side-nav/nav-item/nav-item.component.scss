@@ -18,7 +18,7 @@
   align-items: stretch;
   position: relative;
   width: 100%;
-  color: var(--sidenav-text);
+  color: var(--text-color);
 
   button:first-of-type {
     white-space: nowrap;
@@ -28,7 +28,7 @@
     font-family: inherit;
     font-weight: 400;
     letter-spacing: normal;
-    color: var(--sidenav-text);
+    color: var(--text-color);
 
     // to make space for the task-count
     &.has-tasks {
@@ -81,11 +81,12 @@
   transform: translateY(-50%);
   line-height: 1;
   text-align: center;
-  font-size: 10px;
-  right: 16px;
+  font-size: 11px;
+  right: var(--s2);
   display: flex;
   align-items: center;
   color: var(--text-color-muted);
+  font-weight: 600;
   // avoid affecting drag handle
   pointer-events: none;
 }
@@ -109,15 +110,15 @@
 // Active state visuals - ensure they override Angular Material styles
 //button[mat-menu-item].nav-link[routerlinkactive="active"],
 button[mat-menu-item].nav-link.active {
-  color: var(--sidenav-active-text) !important;
-  background: var(--sidenav-item-active-bg) !important;
+  color: var(--card-bg) !important;
+  background: var(--text-color-most-intense) !important;
 
   .nav-label {
-    color: var(--sidenav-active-text) !important;
+    color: var(--card-bg) !important;
   }
 
   .nav-icon {
-    color: var(--sidenav-active-text) !important;
+    color: var(--card-bg) !important;
   }
 }
 
@@ -166,20 +167,21 @@ button[mat-menu-item].nav-link.active {
 .nav-link {
   display: flex;
   align-items: center;
-  gap: var(--s2);
-  padding: var(--s) var(--s2);
-  color: var(--sidenav-text);
+  gap: var(--s);
+  min-height: 34px;
+  padding: var(--s-half) var(--s);
+  color: var(--text-color);
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: var(--card-border-radius);
   transition: var(--transition-standard);
   cursor: pointer;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   width: 100%;
   text-align: left;
-  font-size: 14px;
+  font-size: 13px;
   font-family: inherit;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: normal;
 
   // Override Angular Material mat-menu-item defaults so buttons/anchors match our palette
@@ -193,11 +195,11 @@ button[mat-menu-item].nav-link.active {
 
   &:focus,
   &:hover {
-    background: var(--sidenav-hover-bg);
-    color: var(--sidenav-text-hover) !important;
+    background: var(--bg-lighter);
+    color: var(--text-color-most-intense) !important;
 
     .nav-label {
-      color: var(--sidenav-text-hover) !important;
+      color: var(--text-color-most-intense) !important;
     }
 
     // Ensure mat-menu-item uses hover color for text only
@@ -211,40 +213,41 @@ button[mat-menu-item].nav-link.active {
   // Route items (a.nav-link) should change icon color on hover
   &:not(.active):is(a):hover .nav-icon,
   &:not(.active):is(a):focus .nav-icon {
-    color: var(--sidenav-text-hover);
+    color: var(--text-color-most-intense);
   }
 
   &.active {
-    background: var(--sidenav-item-active-bg);
-    color: var(--sidenav-active-text);
-    box-shadow: var(--whiteframe-shadow-1dp);
+    background: var(--text-color-most-intense);
+    color: var(--card-bg);
+    border-color: var(--text-color-most-intense);
+    box-shadow: none;
 
     .nav-icon {
-      color: var(--sidenav-active-text);
+      color: var(--card-bg);
     }
 
     .nav-label {
-      color: var(--sidenav-active-text);
+      color: var(--card-bg);
     }
 
     // Prevent Material focus styles from reducing contrast on active items
     &:focus,
     &:focus-visible {
-      background: var(--sidenav-item-active-bg);
-      color: var(--sidenav-active-text) !important;
+      background: var(--text-color-most-intense);
+      color: var(--card-bg) !important;
 
       .nav-label,
       .nav-icon,
       .mat-mdc-menu-item-text {
-        color: var(--sidenav-active-text) !important;
+        color: var(--card-bg) !important;
       }
     }
   }
 
   .nav-icon {
-    width: 24px;
-    height: 24px;
-    font-size: 18px;
+    width: 20px;
+    height: 20px;
+    font-size: 17px;
   }
 
   .nav-label {
@@ -257,13 +260,13 @@ button[mat-menu-item].nav-link.active {
 // Navigation icon and chevron
 .nav-icon {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   // Don't set default color here - let it inherit or use theme colors
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1;
 
   // Emoji-specific styling
@@ -295,12 +298,13 @@ button[mat-menu-item].nav-link.active {
 :host-context(.nav-sidenav.compactMode) {
   .nav-link {
     justify-content: center;
-    padding: 12px;
+    min-height: 38px;
+    padding: var(--s);
 
     &:focus,
     &:hover {
-      background: var(--sidenav-hover-bg);
-      color: var(--sidenav-text-hover);
+      background: var(--bg-lighter);
+      color: var(--text-color-most-intense);
     }
 
     ::ng-deep .mat-mdc-menu-item-text {
@@ -321,9 +325,9 @@ button[mat-menu-item].nav-link.active {
     }
 
     &.active {
-      color: var(--sidenav-active-text) !important;
-      background: var(--sidenav-item-active-bg) !important;
-      box-shadow: var(--whiteframe-shadow-1dp);
+      color: var(--card-bg) !important;
+      background: var(--text-color-most-intense) !important;
+      box-shadow: none;
 
       &::after {
         position: absolute;
@@ -331,11 +335,11 @@ button[mat-menu-item].nav-link.active {
       }
 
       .nav-icon {
-        color: var(--sidenav-active-text) !important;
+        color: var(--card-bg) !important;
       }
 
       .nav-label {
-        color: var(--sidenav-active-text) !important;
+        color: var(--card-bg) !important;
       }
     }
   }

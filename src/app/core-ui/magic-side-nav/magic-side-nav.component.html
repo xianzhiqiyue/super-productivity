@@ -69,6 +69,22 @@
       </button>
     }
 
+    <div
+      class="nav-brand"
+      [class.isCompact]="!showText()"
+    >
+      <div
+        class="brand-mark"
+        aria-hidden="true"
+      ></div>
+      @if (showText()) {
+        <div class="brand-copy">
+          <strong>AI Todo</strong>
+          <span>本地个人待办</span>
+        </div>
+      }
+    </div>
+
     @if (isDataLoaded()) {
       <!-- Navigation Items -->
       <ul

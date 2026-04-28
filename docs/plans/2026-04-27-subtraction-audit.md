@@ -1428,3 +1428,35 @@ Verification:
 Remaining risk:
 
 - `Task.issueProviderId` / `issueType` remain in core task/archive/calendar paths for legacy imports and CalDAV/iCal behavior. Rename or split only after adding a migration/compatibility plan, because those fields are persisted user data.
+
+## Pass 39 completed: renamed shared calendar provider form fields away from issue-provider wording
+
+Simplified / renamed:
+
+- Renamed shared CalDAV/iCal form-field helper file:
+  - from `src/app/features/issue/common-issue-form-stuff.const.ts`
+  - to `src/app/features/issue/calendar-provider-common-form-fields.const.ts`
+- Renamed exported form-field constants from `ISSUE_PROVIDER_*` to `CALENDAR_PROVIDER_*`.
+- Removed commented-out dead form field fragments and the unused `CROSS_ORIGIN_WARNING` export.
+- Updated CalDAV and iCal provider config imports to use the new calendar-provider naming.
+
+Rationale:
+
+- The remaining CalDAV/iCal configuration path still lives in the legacy `features/issue` module for persisted-data compatibility, but its shared form helper no longer needs to advertise generic issue-provider concepts.
+- This is a safe naming/dead-code cleanup that reduces concept leakage without touching persisted task fields or store keys.
+
+Verification:
+
+- Grep confirms no remaining references under `src/app/features/issue` to:
+  - `common-issue-form-stuff`
+  - `ISSUE_PROVIDER_COMMON_FORM_FIELDS`
+  - `ISSUE_PROVIDER_FF_DEFAULT_PROJECT`
+  - `CROSS_ORIGIN_WARNING`
+- `npm run checkFile` passed for:
+  - `src/app/features/issue/calendar-provider-common-form-fields.const.ts`
+  - `src/app/features/issue/providers/caldav/caldav-cfg-form.const.ts`
+  - `src/app/features/issue/providers/calendar/calendar.const.ts`
+
+Remaining risk:
+
+- The helper still uses the persisted `IssueProvider` type and `T.F.ISSUE.*` translation keys because CalDAV/iCal are still represented by the legacy provider model. A deeper rename should wait for a state-model migration plan.

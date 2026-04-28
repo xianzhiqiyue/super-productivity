@@ -4,7 +4,7 @@ import {
   LimitedFormlyFieldConfig,
 } from '../../../config/global-config.model';
 import { IssueProviderCaldav } from '../../issue.model';
-import { ISSUE_PROVIDER_COMMON_FORM_FIELDS } from '../../common-issue-form-stuff.const';
+import { CALENDAR_PROVIDER_COMMON_FORM_FIELDS } from '../../calendar-provider-common-form-fields.const';
 
 const SYNC_DIRECTION_OPTIONS = [
   { value: 'off', label: T.F.CALDAV.FORM.TWO_WAY_SYNC_OFF },
@@ -90,7 +90,7 @@ export const CALDAV_CONFIG_FORM: LimitedFormlyFieldConfig<IssueProviderCaldav>[]
     // todo translate
     props: { label: 'Advanced Config' },
     fieldGroup: [
-      ...ISSUE_PROVIDER_COMMON_FORM_FIELDS,
+      ...CALENDAR_PROVIDER_COMMON_FORM_FIELDS,
       {
         key: 'categoryFilter',
         type: 'input',

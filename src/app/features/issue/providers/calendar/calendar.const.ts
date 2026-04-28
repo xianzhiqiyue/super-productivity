@@ -2,7 +2,7 @@ import { ConfigFormSection } from '../../../config/global-config.model';
 import { T } from '../../../../t.const';
 import { IssueProviderCalendar } from '../../issue.model';
 import { CalendarProviderCfg } from './calendar.model';
-import { ISSUE_PROVIDER_COMMON_FORM_FIELDS } from '../../common-issue-form-stuff.const';
+import { CALENDAR_PROVIDER_COMMON_FORM_FIELDS } from '../../calendar-provider-common-form-fields.const';
 import { IS_ELECTRON } from '../../../../app.constants';
 import { IssueLog } from '../../../../core/log';
 
@@ -108,6 +108,6 @@ export const CALENDAR_FORM_CFG_NEW: ConfigFormSection<IssueProviderCalendar> = {
         label: 'Disable when using web application',
       },
     },
-    ...ISSUE_PROVIDER_COMMON_FORM_FIELDS,
+    ...CALENDAR_PROVIDER_COMMON_FORM_FIELDS,
   ],
 };

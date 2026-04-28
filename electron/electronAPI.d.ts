@@ -4,7 +4,6 @@ import {
   TakeABreakConfig,
 } from '../src/app/features/config/global-config.model';
 import { KeyboardConfig } from '../src/app/features/config/keyboard-config.model';
-import { JiraCfg } from '../src/app/features/issue/providers/jira/jira.model';
 import { AppDataCompleteLegacy } from '../src/app/imex/sync/sync.model';
 import { Task } from '../src/app/features/tasks/task.model';
 import { LocalBackupMeta } from '../src/app/imex/local-backup/local-backup.model';
@@ -178,16 +177,6 @@ export interface ElectronAPI {
   registerGlobalShortcuts(keyboardConfig: KeyboardConfig): void;
 
   showFullScreenBlocker(args: { msg?: string; takeABreakCfg: TakeABreakConfig }): void;
-
-  // TODO use invoke instead
-  makeJiraRequest(args: {
-    requestId: string;
-    url: string;
-    requestInit: RequestInit;
-    jiraCfg: JiraCfg;
-  }): void;
-
-  jiraSetupImgHeaders(args: { jiraCfg: JiraCfg }): void;
 
   backupAppData(appData: AppDataCompleteLegacy | AppDataComplete): void;
 

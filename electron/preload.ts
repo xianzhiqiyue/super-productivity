@@ -199,9 +199,6 @@ const ea: ElectronAPI = {
     _send('REGISTER_GLOBAL_SHORTCUTS', keyboardCfg),
   showFullScreenBlocker: (args) => _send('FULL_SCREEN_BLOCKER', args),
 
-  makeJiraRequest: (args) => _send('JIRA_MAKE_REQUEST_EVENT', args),
-  jiraSetupImgHeaders: (args) => _send('JIRA_SETUP_IMG_HEADERS', args),
-
   backupAppData: (appData) => _send('BACKUP', appData),
 
   updateCurrentTask: (

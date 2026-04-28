@@ -138,6 +138,24 @@ export class WorkViewComponent implements OnInit, OnDestroy {
 
   hasDoneTasks = computed(() => this.doneTasks().length > 0);
 
+  totalTodoCount = computed(
+    () =>
+      this.undoneTasks().length +
+      this.laterTodayTasks().length +
+      this.overdueTasks().length +
+      this.doneTasks().length,
+  );
+  openTodoCount = computed(
+    () =>
+      this.undoneTasks().length +
+      this.laterTodayTasks().length +
+      this.overdueTasks().length,
+  );
+  todayDueTodoCount = computed(
+    () => this.undoneTasks().length + this.laterTodayTasks().length,
+  );
+  doneTodoCount = computed(() => this.doneTasks().length);
+
   todayRemainingInProject = toSignal(this.workContextService.todayRemainingInProject$, {
     initialValue: 0,
   });

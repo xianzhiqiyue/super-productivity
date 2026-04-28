@@ -1,0 +1,107 @@
+<svg width="1600" height="1080" viewBox="0 0 1600 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="s" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#111" flood-opacity="0.05"/></filter>
+    <style>
+      .bg{fill:#F4F4F2}.app{fill:#FAFAF8}.white{fill:#fff}.black{fill:#111}.card{fill:#fff;stroke:#DADAD6;stroke-width:1;filter:url(#s)}.box{fill:#F7F7F5;stroke:#DADAD6;stroke-width:1}.line{stroke:#DADAD6;stroke-width:1}.text{fill:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}.muted{fill:#666;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}.tiny{font-size:10px}.small{font-size:11px}.body{font-size:12px}.h3{font-size:13px;font-weight:750}.h2{font-size:16px;font-weight:800}.title{font-size:24px;font-weight:850}.nav{font-size:12px;font-weight:700}.inv{fill:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:10px;font-weight:800}.todo{fill:#59627A}.due{fill:#6F8F7A}.risk{fill:#9A5A58}.done{fill:#557C83}.low{fill:#A0A0A0}.strike{text-decoration:line-through;fill:#999}
+    </style>
+  </defs>
+
+  <rect class="bg" width="1600" height="1080"/>
+  <text x="42" y="48" class="text title">AI Todo 首页：只展示 Todo List 核心信息</text>
+  <text x="42" y="72" class="muted body">时间块 / Obsidian / AI / 趋势 / 收集箱移到独立页面，首页回归任务列表</text>
+
+  <rect x="42" y="96" width="1188" height="900" rx="26" fill="#E6E6E2"/>
+  <rect x="54" y="108" width="1164" height="876" rx="22" class="app"/>
+
+  <!-- sidebar -->
+  <rect x="54" y="108" width="174" height="876" rx="22" class="white"/>
+  <rect x="76" y="132" width="34" height="34" rx="10" class="black"/><circle cx="101" cy="140" r="4" fill="#fff"/>
+  <text x="122" y="154" class="text h3">AI Todo</text>
+  <text x="76" y="190" class="muted tiny">导航</text>
+  <rect x="72" y="206" width="132" height="32" rx="10" class="black"/><rect x="72" y="206" width="4" height="32" rx="2" class="todo"/><text x="94" y="226" class="inv">今日</text><text x="184" y="226" class="inv">12</text>
+  <circle cx="80" cy="266" r="4" class="todo"/><text x="94" y="270" class="muted nav">收集箱</text><text x="184" y="270" class="muted tiny">5</text>
+  <circle cx="80" cy="310" r="4" class="todo"/><text x="94" y="314" class="muted nav">计划</text>
+  <circle cx="80" cy="354" r="4" class="due"/><text x="94" y="358" class="muted nav">日历</text>
+  <circle cx="80" cy="398" r="4" fill="#776B8E"/><text x="94" y="402" class="muted nav">Obsidian</text>
+  <circle cx="80" cy="442" r="4" class="done"/><text x="94" y="446" class="muted nav">复盘</text>
+  <circle cx="80" cy="486" r="4" fill="#999"/><text x="94" y="490" class="muted nav">设置</text>
+  <rect x="72" y="850" width="132" height="84" rx="14" class="box"/>
+  <text x="88" y="876" class="text h3">本地数据</text><text x="88" y="898" class="muted tiny">任务：128</text><text x="88" y="918" class="muted tiny">已完成：943</text>
+
+  <!-- main header -->
+  <text x="256" y="150" class="text title">今天</text><text x="322" y="150" class="muted body">2026年4月28日 周二</text>
+  <rect x="748" y="124" width="248" height="34" rx="12" class="white" stroke="#DADAD6"/><text x="770" y="146" class="muted small">搜索任务</text>
+  <rect x="1008" y="124" width="86" height="34" rx="12" class="black"/><text x="1032" y="146" class="inv">新任务</text>
+  <rect x="1106" y="124" width="68" height="34" rx="12" class="box"/><text x="1126" y="146" class="muted small">排序</text>
+
+  <!-- quick add -->
+  <rect x="256" y="178" width="918" height="50" rx="14" class="card"/>
+  <rect x="276" y="192" width="22" height="22" rx="7" class="black"/><path d="M287 197v12M281 203h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <text x="314" y="209" class="muted body">添加任务：例如「明天 15:00 写同步方案 #计划 /p1」</text>
+  <rect x="1064" y="190" width="84" height="26" rx="9" class="black"/><text x="1092" y="207" class="inv">添加</text>
+
+  <!-- core todo metrics only -->
+  <rect x="256" y="246" width="918" height="58" rx="16" class="card"/>
+  <circle cx="282" cy="268" r="4" class="todo"/><text x="294" y="270" class="muted tiny">全部</text><text x="282" y="292" class="text h2">12</text><line x1="440" y1="258" x2="440" y2="292" class="line"/>
+  <circle cx="470" cy="268" r="4" class="todo"/><text x="482" y="270" class="muted tiny">未完成</text><text x="470" y="292" class="text h2">4</text><line x1="628" y1="258" x2="628" y2="292" class="line"/>
+  <circle cx="658" cy="268" r="4" class="due"/><text x="670" y="270" class="muted tiny">今天到期</text><text x="658" y="292" class="text h2">6</text><line x1="816" y1="258" x2="816" y2="292" class="line"/>
+  <circle cx="846" cy="268" r="4" class="risk"/><text x="858" y="270" class="muted tiny">过期</text><text x="846" y="292" class="text h2">2</text><line x1="1004" y1="258" x2="1004" y2="292" class="line"/>
+  <circle cx="1034" cy="268" r="4" class="done"/><text x="1046" y="270" class="muted tiny">已完成</text><text x="1034" y="292" class="text h2">8</text>
+
+  <!-- filters -->
+  <rect x="256" y="322" width="918" height="44" rx="14" class="card"/>
+  <rect x="276" y="332" width="58" height="24" rx="8" class="black"/><text x="297" y="348" class="inv">全部</text>
+  <rect x="344" y="332" width="58" height="24" rx="8" class="box"/><text x="365" y="348" class="muted tiny">今天</text>
+  <rect x="412" y="332" width="58" height="24" rx="8" class="box"/><text x="433" y="348" class="muted tiny">过期</text>
+  <rect x="480" y="332" width="68" height="24" rx="8" class="box"/><text x="498" y="348" class="muted tiny">已完成</text>
+  <text x="842" y="348" class="muted tiny">分组：状态</text><text x="948" y="348" class="muted tiny">排序：手动</text><text x="1058" y="348" class="muted tiny">视图：紧凑</text>
+
+  <!-- todo list full focus -->
+  <rect x="256" y="384" width="918" height="546" rx="18" class="card"/>
+  <text x="278" y="414" class="text h2">Todo List</text><text x="376" y="414" class="muted tiny">首页只展示任务列表相关信息</text>
+  <line x1="278" y1="432" x2="1148" y2="432" class="line"/>
+
+  <text x="278" y="462" class="muted tiny">未完成 · 4</text>
+  <rect x="278" y="478" width="870" height="46" rx="10" class="box"/><rect x="278" y="478" width="4" height="46" rx="2" class="todo"/><circle cx="296" cy="501" r="9" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="318" y="497" class="text body">完成首页 Todo List 收敛设计</text><text x="318" y="515" class="muted tiny">今天 · P1 · 45m</text><text x="1032" y="506" class="muted tiny">手动排序 #1</text>
+  <rect x="278" y="532" width="870" height="46" rx="10" class="white"/><rect x="278" y="532" width="4" height="46" rx="2" class="todo"/><circle cx="296" cy="555" r="9" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="318" y="551" class="text body">改造任务行紧凑样式</text><text x="318" y="569" class="muted tiny">今天 · P1 · 60m</text><text x="1032" y="560" class="muted tiny">手动排序 #2</text>
+  <rect x="278" y="586" width="870" height="46" rx="10" class="white"/><rect x="278" y="586" width="4" height="46" rx="2" class="due"/><circle cx="296" cy="609" r="9" fill="#fff" stroke="#666" stroke-width="1.6"/><text x="318" y="605" class="text body">整理任务筛选入口</text><text x="318" y="623" class="muted tiny">今天到期 · P2 · 30m</text><text x="1032" y="614" class="muted tiny">手动排序 #3</text>
+  <rect x="278" y="640" width="870" height="46" rx="10" class="white"/><rect x="278" y="640" width="4" height="46" rx="2" class="risk"/><circle cx="296" cy="663" r="9" fill="#fff" stroke="#9A5A58" stroke-width="1.6"/><text x="318" y="659" class="text body">处理延期的主题配置 TODO</text><text x="318" y="677" class="muted tiny">已过期 · P2 · 20m</text><text x="1032" y="668" class="muted tiny">手动排序 #4</text>
+
+  <text x="278" y="724" class="muted tiny">已完成 · 8</text>
+  <rect x="278" y="740" width="870" height="40" rx="10" class="white"/><rect x="278" y="740" width="4" height="40" rx="2" class="done"/><circle cx="296" cy="760" r="9" fill="#111"/><path d="M291 760l4 4 8-9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="318" y="765" class="strike body">输出黑白语义色设计图</text><text x="1032" y="765" class="muted tiny">16:30</text>
+  <rect x="278" y="788" width="870" height="40" rx="10" class="white"/><rect x="278" y="788" width="4" height="40" rx="2" class="done"/><circle cx="296" cy="808" r="9" fill="#111"/><path d="M291 808l4 4 8-9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="318" y="813" class="strike body">删除首页无关模块</text><text x="1032" y="813" class="muted tiny">15:50</text>
+  <rect x="278" y="836" width="870" height="40" rx="10" class="white"/><rect x="278" y="836" width="4" height="40" rx="2" class="done"/><circle cx="296" cy="856" r="9" fill="#111"/><path d="M291 856l4 4 8-9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="318" y="861" class="strike body">确认首页信息架构</text><text x="1032" y="861" class="muted tiny">14:20</text>
+
+  <!-- right list context, not other feature content -->
+  <rect x="1248" y="96" width="306" height="900" rx="26" class="white" filter="url(#s)"/>
+  <text x="1274" y="136" class="text h2">列表工具</text>
+
+  <rect x="1274" y="160" width="254" height="132" rx="16" class="box"/>
+  <text x="1294" y="190" class="text h3">当前视图</text>
+  <text x="1294" y="222" class="muted tiny">列表：今日</text><text x="1294" y="250" class="muted tiny">分组：未完成 / 已完成</text><text x="1294" y="278" class="muted tiny">排序：手动排序</text>
+
+  <rect x="1274" y="314" width="254" height="170" rx="16" class="box"/>
+  <text x="1294" y="344" class="text h3">筛选</text>
+  <rect x="1294" y="364" width="62" height="24" rx="8" class="black"/><text x="1314" y="380" class="inv">全部</text>
+  <rect x="1366" y="364" width="62" height="24" rx="8" class="white" stroke="#ccc"/><text x="1386" y="380" class="muted tiny">今天</text>
+  <rect x="1438" y="364" width="62" height="24" rx="8" class="white" stroke="#ccc"/><text x="1458" y="380" class="muted tiny">过期</text>
+  <text x="1294" y="420" class="muted tiny">优先级：全部</text><text x="1294" y="448" class="muted tiny">标签：全部</text><text x="1294" y="476" class="muted tiny">项目：全部</text>
+
+  <rect x="1274" y="506" width="254" height="150" rx="16" class="box"/>
+  <text x="1294" y="536" class="text h3">今日摘要</text>
+  <circle cx="1298" cy="566" r="4" class="todo"/><text x="1312" y="570" class="muted tiny">未完成 4 项</text>
+  <circle cx="1298" cy="594" r="4" class="risk"/><text x="1312" y="598" class="muted tiny">过期 2 项</text>
+  <circle cx="1298" cy="622" r="4" class="done"/><text x="1312" y="626" class="muted tiny">已完成 8 项</text>
+
+  <rect x="1274" y="678" width="254" height="170" rx="16" class="box"/>
+  <text x="1294" y="708" class="text h3">批量操作</text>
+  <rect x="1294" y="728" width="78" height="24" rx="8" class="white" stroke="#ccc"/><text x="1312" y="744" class="muted tiny">批量完成</text>
+  <rect x="1382" y="728" width="78" height="24" rx="8" class="white" stroke="#ccc"/><text x="1400" y="744" class="muted tiny">移动日期</text>
+  <rect x="1294" y="764" width="78" height="24" rx="8" class="white" stroke="#ccc"/><text x="1312" y="780" class="muted tiny">改优先级</text>
+  <rect x="1382" y="764" width="78" height="24" rx="8" class="white" stroke="#ccc"/><text x="1400" y="780" class="muted tiny">归档完成</text>
+  <text x="1294" y="822" class="muted tiny">只保留与当前 Todo List 直接相关的操作</text>
+
+  <!-- bottom note -->
+  <rect x="42" y="1014" width="1512" height="38" rx="14" class="white" stroke="#DADAD6"/>
+  <text x="66" y="1038" class="muted small">首页收敛：只展示 Todo List 核心信息；时间块、Obsidian、AI、趋势、收集箱全部迁移到独立页面。</text>
+</svg>

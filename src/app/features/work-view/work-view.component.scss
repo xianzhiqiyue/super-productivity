@@ -279,3 +279,299 @@ finish-day-btn,
 .repeat-cfg-list {
   padding: var(--s-half);
 }
+
+// Todo-home redesign: keep the home view focused on Todo List only.
+.todo-home-header {
+  display: block;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--s2) var(--s2) var(--s);
+}
+
+.todo-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s);
+
+  h1 {
+    margin: 0;
+    text-align: left;
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--text-color-most-intense);
+  }
+
+  p {
+    margin: var(--s-quarter) 0 0;
+    color: var(--text-color-muted);
+    font-size: 12px;
+  }
+}
+
+.todo-primary-btn {
+  --mdc-filled-button-container-color: var(--text-color-most-intense);
+  --mdc-filled-button-label-text-color: var(--card-bg);
+  border-radius: var(--card-border-radius) !important;
+  min-height: var(--bar-height-small);
+}
+
+.todo-quick-add {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 44px;
+  margin-bottom: var(--s);
+  border: 1px solid var(--extra-border-color);
+  border-radius: var(--card-border-radius);
+  background: var(--card-bg);
+  color: var(--text-color-muted);
+  text-align: left;
+
+  mat-icon {
+    color: var(--text-color-most-intense);
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.todo-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--extra-border-color);
+  border-radius: var(--card-border-radius);
+  background: var(--card-bg);
+  overflow: hidden;
+}
+
+.metric {
+  min-width: 0;
+  padding: var(--s) var(--s2);
+  border-right: 1px solid var(--extra-border-color);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--s-half);
+  row-gap: var(--s-quarter);
+
+  &:last-child {
+    border-right: 0;
+  }
+
+  .label {
+    font-size: 11px;
+    color: var(--text-color-muted);
+  }
+
+  strong {
+    grid-column: 1 / -1;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--text-color-most-intense);
+  }
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-color-muted);
+
+  &.todo {
+    background: var(--palette-primary-500);
+  }
+
+  &.due {
+    background: var(--color-success);
+  }
+
+  &.risk {
+    background: var(--color-danger);
+  }
+
+  &.done {
+    background: var(--color-success);
+  }
+}
+
+.task-list-wrapper {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 var(--s2) var(--s8);
+}
+
+.todo-home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--s2);
+  align-items: start;
+}
+
+.todo-list-card,
+.todo-list-tools {
+  border: 1px solid var(--extra-border-color);
+  border-radius: calc(var(--card-border-radius) * 1.5);
+  background: var(--card-bg);
+  box-shadow: var(--whiteframe-shadow-1dp);
+}
+
+.todo-list-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s2);
+  padding-bottom: var(--s);
+  margin-bottom: var(--s-half);
+  border-bottom: 1px solid var(--extra-border-color);
+
+  h2 {
+    margin: 0;
+    text-align: left;
+    font-size: 16px;
+    line-height: 1.2;
+    font-weight: 800;
+    color: var(--text-color-most-intense);
+  }
+
+  span {
+    color: var(--text-color-muted);
+    font-size: 11px;
+  }
+}
+
+.todo-filter-pills,
+.tool-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-half);
+
+  span {
+    border: 1px solid var(--extra-border-color);
+    border-radius: var(--s);
+    padding: var(--s-quarter) var(--s);
+    color: var(--text-color-muted);
+    background: var(--bg-lighter);
+    font-size: 11px;
+    line-height: 18px;
+  }
+
+  .is-active {
+    background: var(--text-color-most-intense);
+    border-color: var(--text-color-most-intense);
+    color: var(--card-bg);
+  }
+}
+
+.todo-list-tools {
+  padding: var(--s2);
+  position: sticky;
+  top: var(--s2);
+
+  section {
+    padding-bottom: var(--s2);
+    margin-bottom: var(--s2);
+    border-bottom: 1px solid var(--extra-border-color);
+
+    &:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  h3 {
+    margin: 0 0 var(--s);
+    font-size: 13px;
+    color: var(--text-color-most-intense);
+  }
+
+  p {
+    margin: var(--s-half) 0;
+    color: var(--text-color-muted);
+    font-size: 12px;
+  }
+}
+
+.todo-list-card {
+  min-width: 0;
+  padding: var(--s2);
+
+  ::ng-deep task {
+    --task-inner-padding-top-bottom: 1px;
+    --task-border-radius: 10px;
+    --task-shadow: none;
+    --task-border: 1px solid var(--extra-border-color);
+  }
+
+  ::ng-deep task .box {
+    background: var(--card-bg);
+  }
+
+  ::ng-deep task .first-line {
+    min-height: 42px;
+  }
+
+  ::ng-deep task .title-and-left-btns-wrapper {
+    min-height: 38px;
+  }
+
+  ::ng-deep task-title {
+    font-size: 13px;
+  }
+
+  ::ng-deep .time-wrapper .time {
+    font-size: 11px;
+  }
+
+  ::ng-deep .collapsible-header {
+    justify-content: flex-start;
+    padding: var(--s) 0;
+    font-size: 13px;
+  }
+}
+
+@include mq(md, max) {
+  .todo-home-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .todo-list-tools {
+    display: none;
+  }
+}
+
+@include mq(xs, max) {
+  .todo-home-header,
+  .task-list-wrapper {
+    padding-left: var(--s);
+    padding-right: var(--s);
+  }
+
+  .todo-title-row {
+    h1 {
+      font-size: 22px;
+    }
+  }
+
+  .todo-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metric {
+    border-bottom: 1px solid var(--extra-border-color);
+
+    &:nth-child(2n) {
+      border-right: 0;
+    }
+  }
+
+  .todo-list-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

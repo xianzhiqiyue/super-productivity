@@ -407,7 +407,8 @@ finish-day-btn,
 
 .todo-home-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  min-height: calc(100dvh - 300px);
   gap: var(--s2);
   align-items: start;
 }
@@ -499,7 +500,40 @@ finish-day-btn,
 
 .todo-list-card {
   min-width: 0;
+  min-height: calc(100dvh - 300px);
   padding: var(--s2);
+  display: flex;
+  flex-direction: column;
+
+  task-list,
+  ::ng-deep .task-list-inner {
+    flex: 1 1 auto;
+  }
+
+  .add-more-or-finish {
+    min-height: calc(100dvh - 430px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--s2) 0;
+  }
+
+  .no-tasks-illu-wrapper {
+    margin-bottom: var(--s2);
+
+    img {
+      display: none;
+    }
+
+    .no-tasks-label {
+      position: static;
+      transform: none;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-color-most-intense);
+      text-shadow: none;
+    }
+  }
 
   ::ng-deep task {
     --task-inner-padding-top-bottom: 1px;
@@ -535,7 +569,7 @@ finish-day-btn,
   }
 }
 
-@include mq(md, max) {
+@include mq(sm, max) {
   .todo-home-grid {
     grid-template-columns: 1fr;
   }

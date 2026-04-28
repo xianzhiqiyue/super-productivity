@@ -72,9 +72,6 @@
         <span>{{ T.F.TASK.ADDITIONAL_INFO.PARENT | translate }}</span>
       </ng-container>
       <ng-container input-value>
-        @if (parentTaskData()?.issueType; as issueType) {
-          <mat-icon [svgIcon]="issueType | issueIcon"></mat-icon>
-        }
         <span>{{ parentTaskData()?.title }}</span>
       </ng-container>
     </task-detail-item>
@@ -184,32 +181,6 @@
     </ng-container>
   </task-detail-item>
 
-  @if (task().issueId && task().issueType !== ICAL_TYPE) {
-    <task-detail-item
-      (collapseParent)="collapseParent()"
-      (keyPress)="onItemKeyPress($event)"
-      [expanded]="isExpandedIssuePanel() && !isDialogMode()"
-      [type]="'panel'"
-    >
-      <ng-container panel-header>
-        <issue-header [task]="task()"></issue-header>
-      </ng-container>
-      <ng-container panel-content>
-        @if (!isIssueDataLoadedForCurrentType()) {
-          <mat-progress-bar [mode]="'indeterminate'"></mat-progress-bar>
-        }
-        @if (issueData() && isIssueDataLoadedForCurrentType()) {
-          <issue-content
-            [@expandFadeInOnly]
-            [issueData]="issueData()"
-            [task]="task()"
-            class="panel-content-wrapper issue-content-wrapper"
-          ></issue-content>
-        }
-      </ng-container>
-    </task-detail-item>
-  }
-
   <task-detail-item
     #noteWrapperElRef
     (collapseParent)="collapseParent()"
@@ -266,18 +237,6 @@
       </ng-container>
       <ng-container panel-content>
         <div class="panel-content-wrapper attachment-list-panel-content-wrapper">
-          @if (task().issueType) {
-            <task-attachment-list
-              [attachments]="issueAttachments()"
-              [isDisableControls]="true"
-              [taskId]="task().id || ''"
-            ></task-attachment-list>
-          }
-          @if (issueAttachments().length && localAttachments().length) {
-            <h3 class="mat-h3 local-attachments-heading">
-              {{ T.F.TASK.ADDITIONAL_INFO.LOCAL_ATTACHMENTS | translate }}
-            </h3>
-          }
           <task-attachment-list
             [attachments]="localAttachments()"
             [taskId]="task().id || ''"

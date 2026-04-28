@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { IssueProviderKey, IssueProviderTypeMap } from './issue.model';
+import { IssueProviderKeyOrLegacy, IssueProviderTypeMap } from './issue.model';
 import { selectIssueProviderById } from './store/issue-provider.selectors';
 import { first } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
@@ -11,7 +11,7 @@ import { Store } from '@ngrx/store';
 export class IssueProviderService {
   private _store = inject(Store);
 
-  getCfgOnce$<T extends IssueProviderKey>(
+  getCfgOnce$<T extends IssueProviderKeyOrLegacy>(
     issueProviderId: string,
     issueProviderType: T,
   ): Observable<IssueProviderTypeMap<T>> {

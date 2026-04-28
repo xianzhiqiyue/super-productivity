@@ -243,5 +243,4 @@ CalDAV VEVENT and Google Calendar are complementary:
 - Calendar integration model: `src/app/features/calendar-integration/calendar-integration.model.ts`
 - Two-way sync adapter interface: `src/app/features/issue/two-way-sync/issue-sync-adapter.interface.ts`
 - Two-way sync effects: `src/app/features/issue/two-way-sync/issue-two-way-sync.effects.ts`
-- Google Calendar provider design: `docs/long-term-plans/google-calendar-provider-design.md`
 - General calendar sync analysis: `docs/long-term-plans/calendar-two-way-sync-technical-analysis.md`

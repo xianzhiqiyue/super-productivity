@@ -1,8 +1,4 @@
-@if (panelContent() === 'ISSUE_PANEL') {
-  @defer (prefetch on idle) {
-    <issue-panel [@slideInFromRight]></issue-panel>
-  }
-} @else if (panelContent() === 'NOTES') {
+@if (panelContent() === 'NOTES') {
   @defer (prefetch on idle) {
     <notes [@slideInFromRight]></notes>
   }

@@ -1,6 +1,5 @@
 import { Project } from '../../features/project/project.model';
 import { Tag } from '../../features/tag/tag.model';
-import { IssueProviderKey } from '../../features/issue/issue.model';
 import { TimeSpentOnDay } from '../../features/tasks/task.model';
 
 export interface SearchItem {
@@ -20,11 +19,9 @@ export interface SearchItem {
   isArchiveTask: boolean;
 
   // for the icons
-  issueType: IssueProviderKey | null;
   ctx: Tag | Project;
   // Pre-computed lowercase of title + notes for efficient filtering
   searchText: string;
-  // jira only
   titleHighlighted?: string;
 }
 

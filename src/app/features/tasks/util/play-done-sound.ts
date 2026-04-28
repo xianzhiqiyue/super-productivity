@@ -1,6 +1,7 @@
 import { SoundConfig } from '../../config/global-config.model';
 import { TaskLog } from '../../../core/log';
 import { getAudioBuffer, playBuffer } from '../../../util/audio-context';
+import { DEFAULT_DONE_SOUND, normalizeConfigSoundFile } from '../../config/sound.const';
 
 const BASE = './assets/snd';
 const PITCH_OFFSET = -400;
@@ -16,7 +17,13 @@ export const playDoneSound = async (
   soundCfg: SoundConfig,
   nrOfDoneTasks: number = 0,
 ): Promise<void> => {
-  const file = `${BASE}/${soundCfg.doneSound}`;
+  const doneSound =
+    normalizeConfigSoundFile(soundCfg.doneSound) ||
+    (soundCfg.doneSound ? DEFAULT_DONE_SOUND : null);
+
+  if (!doneSound) return;
+
+  const file = `${BASE}/${doneSound}`;
   TaskLog.log(file);
 
   const pitchIncrement = nrOfDoneTasks * 50;

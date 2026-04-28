@@ -22,10 +22,6 @@ export const hideNonTaskSidePanelContent = createAction(
   '[Layout] Hide Non-Task Side Panel',
 );
 
-export const toggleIssuePanel = createAction('[Layout] Toggle IssuePanel');
-
-export const hideIssuePanel = createAction('[Layout] Hide IssuePanel');
-
 export const showPluginPanel = createAction(
   '[Layout] Show PluginPanel',
   (pluginId: string) => ({ pluginId }),

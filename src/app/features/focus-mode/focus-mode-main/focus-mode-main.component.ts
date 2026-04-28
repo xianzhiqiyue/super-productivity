@@ -10,13 +10,12 @@ import {
 } from '@angular/core';
 import { Log } from '../../../core/log';
 import { expandAnimation } from '../../../ui/animations/expand.ani';
-import { from, Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { GlobalConfigService } from '../../config/global-config.service';
 import { TaskService } from '../../tasks/task.service';
-import { switchMap, take } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 import { TaskAttachmentService } from '../../tasks/task-attachment/task-attachment.service';
 import { fadeAnimation } from '../../../ui/animations/fade.ani';
-import { IssueService } from '../../issue/issue.service';
 import { Store } from '@ngrx/store';
 import {
   adjustRemainingTime,
@@ -35,7 +34,6 @@ import {
 import { TaskSharedActions } from '../../../root-store/meta/task-shared.actions';
 import { SimpleCounterService } from '../../simple-counter/simple-counter.service';
 import { SimpleCounter } from '../../simple-counter/simple-counter.model';
-import { ICAL_TYPE } from '../../issue/issue.const';
 import { TaskTitleComponent } from '../../../ui/task-title/task-title.component';
 import { MatFabButton, MatIconButton, MatMiniFabButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -46,7 +44,6 @@ import { AsyncPipe } from '@angular/common';
 import { MsToMinuteClockStringPipe } from '../../../ui/duration/ms-to-minute-clock-string.pipe';
 import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../../t.const';
-import { IssueIconPipe } from '../../issue/issue-icon/issue-icon.pipe';
 import { SimpleCounterButtonComponent } from '../../simple-counter/simple-counter-button/simple-counter-button.component';
 import { TaskAttachmentListComponent } from '../../tasks/task-attachment/task-attachment-list/task-attachment-list.component';
 import { slideInOutFromBottomAni } from '../../../ui/animations/slide-in-out-from-bottom.ani';
@@ -96,7 +93,6 @@ import { DialogPomodoroSettingsComponent } from '../dialog-pomodoro-settings/dia
     AsyncPipe,
     MsToMinuteClockStringPipe,
     TranslatePipe,
-    IssueIconPipe,
     SimpleCounterButtonComponent,
     MatMiniFabButton,
     FocusModeCountdownComponent,
@@ -113,7 +109,6 @@ import { DialogPomodoroSettingsComponent } from '../dialog-pomodoro-settings/dia
 export class FocusModeMainComponent {
   private readonly _globalConfigService = inject(GlobalConfigService);
   private readonly _taskAttachmentService = inject(TaskAttachmentService);
-  private readonly _issueService = inject(IssueService);
   private readonly _store = inject(Store);
   private readonly _focusModeStorage = inject(FocusModeStorageService);
   private readonly _matDialog = inject(MatDialog);
@@ -216,18 +211,6 @@ export class FocusModeMainComponent {
   isDragOver = signal(false);
   defaultTaskNotes = signal('');
   T: typeof T = T;
-
-  issueUrl$: Observable<string | null> = this.taskService.currentTask$.pipe(
-    switchMap((v) => {
-      if (!v) {
-        return of(null);
-      }
-      return v.issueType && v.issueId && v.issueProviderId
-        ? from(this._issueService.issueLink(v.issueType, v.issueId, v.issueProviderId))
-        : of(null);
-    }),
-    take(1),
-  );
 
   private _dragEnterTarget?: HTMLElement;
 
@@ -436,6 +419,4 @@ export class FocusModeMainComponent {
     this.switchToTask(taskId);
     this.closeTaskSelector();
   }
-
-  protected readonly ICAL_TYPE = ICAL_TYPE;
 }

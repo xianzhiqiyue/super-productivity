@@ -29,6 +29,7 @@ import { TakeABreakService } from '../take-a-break/take-a-break.service';
 import { NotifyService } from '../../core/notify/notify.service';
 import { UiHelperService } from '../ui-helper/ui-helper.service';
 import { playSound } from '../../util/play-sound';
+import { normalizeConfigSoundFile } from '../config/sound.const';
 import { Store } from '@ngrx/store';
 import {
   selectCurrentScreen,
@@ -134,8 +135,9 @@ export class TrackingReminderService {
         this._showNotification(durationStr);
 
         // Play sound if configured
-        if (soundCfg.trackTimeSound) {
-          playSound(soundCfg.trackTimeSound as string);
+        const trackTimeSound = normalizeConfigSoundFile(soundCfg.trackTimeSound);
+        if (trackTimeSound) {
+          playSound(trackTimeSound);
         }
 
         // Focus window if enabled

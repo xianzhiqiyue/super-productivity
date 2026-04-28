@@ -28,13 +28,9 @@
         [value]="task"
         [class.isDone]="task.isDone"
       >
-        @if (task.issueType) {
-          <mat-icon [svgIcon]="task.issueType | issueIcon"></mat-icon>
-        }
-        <!---->
         @if (task.projectId) {
           <!---->
-          @if (!task.issueType && !projectMap()[task.projectId]) {
+          @if (!projectMap()[task.projectId]) {
             <mat-icon>library_books</mat-icon>
           }
           @if (projectMap()[task.projectId]) {

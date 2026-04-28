@@ -13,11 +13,7 @@ import { registerLocaleData } from '@angular/common';
 
 import { environment } from './environments/environment';
 import { IS_ELECTRON } from './app/app.constants';
-import {
-  DEFAULT_LANGUAGE,
-  DEFAULT_LOCALE_DATA,
-  LocaleImportFns,
-} from './app/core/locale.constants';
+import { DEFAULT_LANGUAGE, DEFAULT_LOCALE_DATA } from './app/core/locale.constants';
 import { IS_ANDROID_WEB_VIEW } from './app/util/is-android-web-view';
 import { androidInterface } from './app/features/android/android-interface';
 import { IS_IOS_NATIVE, IS_NATIVE_PLATFORM } from './app/util/is-native-platform';
@@ -316,17 +312,6 @@ bootstrapApplication(AppComponent, {
   // Register default locale immediately (statically imported, no network fetch)
   registerLocaleData(DEFAULT_LOCALE_DATA, DEFAULT_LANGUAGE);
 
-  // Lazily load and register remaining locales during idle time
-  const registerRemainingLocales = (): void => {
-    Object.keys(LocaleImportFns).forEach((locale) => {
-      if (locale !== DEFAULT_LANGUAGE) {
-        LocaleImportFns[locale as keyof typeof LocaleImportFns]().then((m) => {
-          registerLocaleData(m.default, locale);
-        });
-      }
-    });
-  };
-
   // Lazily load and register focus-mode effects during idle time.
   // Safe to defer: focus-mode requires explicit user activation (clicking the
   // focus button), which cannot happen before idle callback fires.
@@ -362,7 +347,6 @@ bootstrapApplication(AppComponent, {
   };
 
   if (typeof requestIdleCallback === 'function') {
-    requestIdleCallback(() => registerRemainingLocales());
     requestIdleCallback(() =>
       registerLazyEffects().catch((e) => Log.err('Failed to register lazy effects', e)),
     );
@@ -370,7 +354,6 @@ bootstrapApplication(AppComponent, {
       registerStoreDevtools().catch((e) => Log.err('Failed to register devtools', e)),
     );
   } else {
-    setTimeout(() => registerRemainingLocales(), 0);
     setTimeout(
       () =>
         registerLazyEffects().catch((e) => Log.err('Failed to register lazy effects', e)),

@@ -191,27 +191,6 @@
     </button>
   }
 
-  <!--TODO maybe handle dynamically -->
-  @if (task.issueId && task.issueType !== ICAL_TYPE) {
-    <a
-      [href]="issueUrl$ | async"
-      mat-menu-item
-      style="color: inherit"
-      target="_blank"
-    >
-      <mat-icon [svgIcon]="task.issueType | issueIcon"></mat-icon>
-      {{ T.F.TASK.CMP.OPEN_ISSUE | translate }}
-    </a>
-  }
-  @if (task.issueId && task.issueType !== ICAL_TYPE) {
-    <button
-      (click)="updateIssueData()"
-      mat-menu-item
-    >
-      <mat-icon [svgIcon]="task.issueType | issueIcon"></mat-icon>
-      {{ T.F.TASK.CMP.UPDATE_ISSUE_DATA | translate }}
-    </button>
-  }
   @if (
     isAdvancedControls() &&
     !task.parentId &&

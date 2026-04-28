@@ -80,19 +80,6 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 
         <task-view-customizer-panel #customizerPanel></task-view-customizer-panel>
 
-        <!-- Issue Panel -->
-        <button
-          mat-mini-fab
-          color=""
-          class="e2e-toggle-issue-provider-panel"
-          [class.active]="isShowIssuePanel()"
-          [disabled]="!isRouteWithSidePanel()"
-          (click)="toggleIssuePanel()"
-          [matTooltip]="T.MH.TOGGLE_SHOW_ISSUE_PANEL | translate"
-        >
-          <mat-icon>webhook</mat-icon>
-        </button>
-
         <!-- Notes -->
         <button
           mat-mini-fab
@@ -167,7 +154,6 @@ export class MobileSidePanelMenuComponent {
 
   // Panel state signals
   readonly isShowNotes = computed(() => this.layoutService.isShowNotes());
-  readonly isShowIssuePanel = computed(() => this.layoutService.isShowIssuePanel());
   readonly isShowTaskViewCustomizerPanel = computed(() =>
     this.layoutService.isShowTaskViewCustomizerPanel(),
   );
@@ -176,7 +162,6 @@ export class MobileSidePanelMenuComponent {
   readonly hasActivePanel = computed(() => {
     return !!(
       this.isShowNotes() ||
-      this.isShowIssuePanel() ||
       this.isShowTaskViewCustomizerPanel() ||
       (this.activePluginId() && this.isShowPluginPanel())
     );
@@ -199,11 +184,6 @@ export class MobileSidePanelMenuComponent {
     }
 
     // Close mobile menu after action
-    this.isShowMobileMenu.set(false);
-  }
-
-  toggleIssuePanel(): void {
-    this.layoutService.toggleAddTaskPanel();
     this.isShowMobileMenu.set(false);
   }
 

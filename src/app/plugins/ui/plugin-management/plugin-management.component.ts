@@ -34,11 +34,9 @@ import { IS_ELECTRON } from '../../../app.constants';
 import { PluginLog } from '../../../core/log';
 import { PluginBridgeService } from '../../plugin-bridge.service';
 import { CollapsibleComponent } from '../../../ui/collapsible/collapsible.component';
-import { LanguageCode } from '../../../core/locale.constants';
 import { GlobalConfigService } from '../../../features/config/global-config.service';
 import { confirmDialog } from '../../../util/native-dialogs';
 import { Store } from '@ngrx/store';
-import { selectAll as selectAllIssueProviders } from '../../../features/issue/store/issue-provider.selectors';
 import COMMUNITY_PLUGINS_DATA from '../../../../assets/community-plugins.json';
 
 interface CommunityPlugin {
@@ -85,7 +83,6 @@ export class PluginManagementComponent {
   private readonly _dialog = inject(MatDialog);
   private readonly _store = inject(Store);
   private readonly _pluginBridge = inject(PluginBridgeService);
-  private readonly _allIssueProviders = this._store.selectSignal(selectAllIssueProviders);
 
   // Language code to human-readable name mapping
   /* eslint-disable @typescript-eslint/naming-convention */
@@ -204,26 +201,6 @@ export class PluginManagementComponent {
     event: MatSlideToggleChange,
   ): Promise<void> {
     PluginLog.log('Disabling plugin:', plugin.manifest.id);
-
-    // Check if this plugin has attached issue providers
-    const attachedProviders = this._allIssueProviders().filter(
-      (ip) =>
-        'pluginId' in ip && (ip as { pluginId: string }).pluginId === plugin.manifest.id,
-    );
-    if (attachedProviders.length > 0) {
-      if (
-        !confirmDialog(
-          this._translateService.instant(T.PLUGINS.CONFIRM_DISABLE_WITH_ISSUE_PROVIDERS, {
-            count: attachedProviders.length,
-            name: plugin.manifest.name,
-          }),
-        )
-      ) {
-        // Reset toggle back to enabled since user cancelled
-        event.source.checked = true;
-        return;
-      }
-    }
 
     try {
       // Set plugin as disabled in persistence
@@ -391,14 +368,6 @@ export class PluginManagementComponent {
       );
     }
 
-    if (plugin.manifest.type) {
-      features.push(
-        this._translateService.instant(T.PLUGINS.TYPE, {
-          type: plugin.manifest.type,
-        }),
-      );
-    }
-
     return features.length > 0
       ? features.join(' • ')
       : this._translateService.instant(T.PLUGINS.NO_ADDITIONAL_INFO);
@@ -501,8 +470,7 @@ export class PluginManagementComponent {
 
     const languages = plugin.manifest.i18n?.languages;
     if (!languages || languages.length === 0) {
-      // English-only plugins support English
-      return currentLang === LanguageCode.en;
+      return false;
     }
 
     return languages.includes(currentLang);

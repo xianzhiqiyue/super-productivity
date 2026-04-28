@@ -23,7 +23,6 @@ import { AsyncPipe } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { MatInput } from '@angular/material/input';
-import { IssueIconPipe } from '../../features/issue/issue-icon/issue-icon.pipe';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TagComponent } from '../../features/tag/tag/tag.component';
 import { MatList, MatListItem } from '@angular/material/list';
@@ -45,7 +44,6 @@ const MAX_RESULTS = 50;
     ReactiveFormsModule,
     MatIconButton,
     MatInput,
-    IssueIconPipe,
     TranslatePipe,
     TagComponent,
     MatList,
@@ -119,7 +117,6 @@ export class SearchPageComponent implements OnInit {
         tagId,
         timeSpentOnDay: task.timeSpentOnDay,
         created: task.created,
-        issueType: task.issueType || null,
         ctx: this._getContextIcon(task, projectMap, tagMap, tagId),
         isArchiveTask,
       };

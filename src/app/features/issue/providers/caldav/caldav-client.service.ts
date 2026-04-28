@@ -321,7 +321,7 @@ export class CaldavClientService {
       type: 'ERROR',
       msg: T.F.ISSUE.S.ERR_NETWORK,
       translateParams: {
-        issueProviderName: ISSUE_PROVIDER_HUMANIZED[CALDAV_TYPE],
+        issueProviderName: ISSUE_PROVIDER_HUMANIZED[CALDAV_TYPE] ?? 'CalDAV',
       },
     });
     throw new Error('CALDAV NETWORK ERROR: ' + err);
@@ -333,7 +333,7 @@ export class CaldavClientService {
         type: 'ERROR',
         msg: T.F.ISSUE.S.ERR_NOT_CONFIGURED,
         translateParams: {
-          issueProviderName: ISSUE_PROVIDER_HUMANIZED[CALDAV_TYPE],
+          issueProviderName: ISSUE_PROVIDER_HUMANIZED[CALDAV_TYPE] ?? 'CalDAV',
         },
       });
       throwHandledError('CalDav: Not enough settings');

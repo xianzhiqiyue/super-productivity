@@ -103,13 +103,6 @@ export const KEYBOARD_SETTINGS_FORM_CFG: ConfigFormSection<KeyboardConfig> = {
         label: T.GCF.KEYBOARD.TOGGLE_TASK_VIEW_CUSTOMIZER_PANEL,
       },
     },
-    {
-      key: 'toggleIssuePanel',
-      type: 'keyboard',
-      templateOptions: {
-        label: T.GCF.KEYBOARD.TOGGLE_ISSUE_PANEL,
-      },
-    },
     // {
     //   key: 'showHelp',
     //   type: 'keyboard',

@@ -5,7 +5,7 @@ import { WorkContextService } from '../../work-context/work-context.service';
 import { ProjectService } from '../../project/project.service';
 import { TagService } from '../../tag/tag.service';
 import { GlobalConfigService } from '../../config/global-config.service';
-import { AddTaskBarIssueSearchService } from './add-task-bar-issue-search.service';
+import { AddTaskBarLocalSearchService } from './add-task-bar-local-search.service';
 import { MatDialog } from '@angular/material/dialog';
 import { SnackService } from '../../../core/snack/snack.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -20,7 +20,7 @@ describe('AddTaskBarComponent - Timezone Handling', () => {
   let mockProjectService: jasmine.SpyObj<ProjectService>;
   let mockTagService: jasmine.SpyObj<TagService>;
   let mockGlobalConfigService: jasmine.SpyObj<GlobalConfigService>;
-  let mockAddTaskBarIssueSearchService: jasmine.SpyObj<AddTaskBarIssueSearchService>;
+  let mockAddTaskBarLocalSearchService: jasmine.SpyObj<AddTaskBarLocalSearchService>;
   let mockMatDialog: jasmine.SpyObj<MatDialog>;
   let mockSnackService: jasmine.SpyObj<SnackService>;
   let mockTranslateService: jasmine.SpyObj<TranslateService>;
@@ -40,9 +40,9 @@ describe('AddTaskBarComponent - Timezone Handling', () => {
     const globalConfigServiceSpy = jasmine.createSpyObj('GlobalConfigService', [], {
       shortSyntax$: of({ isEnableTag: true, isEnableDue: true, isEnableProject: true }),
     });
-    const addTaskBarIssueSearchServiceSpy = jasmine.createSpyObj(
-      'AddTaskBarIssueSearchService',
-      ['getFilteredIssueSuggestions$', 'getShortSyntaxTags$'],
+    const addTaskBarLocalSearchServiceSpy = jasmine.createSpyObj(
+      'AddTaskBarLocalSearchService',
+      ['getFilteredLocalTaskSuggestions$', 'getShortSyntaxTags$'],
     );
     const matDialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     const snackServiceSpy = jasmine.createSpyObj('SnackService', ['open']);
@@ -59,7 +59,7 @@ describe('AddTaskBarComponent - Timezone Handling', () => {
         { provide: ProjectService, useValue: projectServiceSpy },
         { provide: TagService, useValue: tagServiceSpy },
         { provide: GlobalConfigService, useValue: globalConfigServiceSpy },
-        { provide: AddTaskBarIssueSearchService, useValue: addTaskBarIssueSearchServiceSpy },
+        { provide: AddTaskBarLocalSearchService, useValue: addTaskBarLocalSearchServiceSpy },
         { provide: MatDialog, useValue: matDialogSpy },
         { provide: SnackService, useValue: snackServiceSpy },
         { provide: TranslateService, useValue: translateServiceSpy },
@@ -75,9 +75,9 @@ describe('AddTaskBarComponent - Timezone Handling', () => {
     mockGlobalConfigService = TestBed.inject(
       GlobalConfigService,
     ) as jasmine.SpyObj<GlobalConfigService>;
-    mockAddTaskBarIssueSearchService = TestBed.inject(
-      AddTaskBarIssueSearchService,
-    ) as jasmine.SpyObj<AddTaskBarIssueSearchService>;
+    mockAddTaskBarLocalSearchService = TestBed.inject(
+      AddTaskBarLocalSearchService,
+    ) as jasmine.SpyObj<AddTaskBarLocalSearchService>;
     mockMatDialog = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
     mockSnackService = TestBed.inject(SnackService) as jasmine.SpyObj<SnackService>;
     mockTranslateService = TestBed.inject(
@@ -85,8 +85,8 @@ describe('AddTaskBarComponent - Timezone Handling', () => {
     ) as jasmine.SpyObj<TranslateService>;
 
     // Setup default return values for issue search service
-    mockAddTaskBarIssueSearchService.getFilteredIssueSuggestions$.and.returnValue(of([]));
-    mockAddTaskBarIssueSearchService.getShortSyntaxTags$.and.returnValue(of([]));
+    mockAddTaskBarLocalSearchService.getFilteredLocalTaskSuggestions$.and.returnValue(of([]));
+    mockAddTaskBarLocalSearchService.getShortSyntaxTags$.and.returnValue(of([]));
 
     const fixture = TestBed.createComponent(AddTaskBarComponent);
     component = fixture.componentInstance;

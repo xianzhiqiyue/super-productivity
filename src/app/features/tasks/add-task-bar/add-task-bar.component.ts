@@ -32,7 +32,7 @@ import { WorkContextType } from '../../work-context/work-context.model';
 import { ProjectService } from '../../project/project.service';
 import { TagService } from '../../tag/tag.service';
 import { GlobalConfigService } from '../../config/global-config.service';
-import { AddTaskBarIssueSearchService } from './add-task-bar-issue-search.service';
+import { AddTaskBarLocalSearchService } from './add-task-bar-local-search.service';
 import { T } from '../../../t.const';
 import {
   distinctUntilChanged,
@@ -55,7 +55,6 @@ import {
 } from '@angular/material/autocomplete';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { AddTaskSuggestion } from './add-task-suggestions.model';
-import { IssueIconPipe } from '../../issue/issue-icon/issue-icon.pipe';
 import { TagComponent } from '../../tag/tag/tag.component';
 import { truncate } from '../../../util/truncate';
 import { SnackService } from '../../../core/snack/snack.service';
@@ -99,7 +98,6 @@ import { PlannerActions } from '../../planner/store/planner.actions';
     MatAutocompleteTrigger,
     MatOption,
     MatProgressSpinner,
-    IssueIconPipe,
     TagComponent,
     AddTaskBarActionsComponent,
     TranslateModule,
@@ -112,7 +110,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   private readonly _projectService = inject(ProjectService);
   private readonly _tagService = inject(TagService);
   private readonly _globalConfigService = inject(GlobalConfigService);
-  private readonly _addTaskBarIssueSearchService = inject(AddTaskBarIssueSearchService);
+  private readonly _addTaskBarLocalSearchService = inject(AddTaskBarLocalSearchService);
   private readonly _matDialog = inject(MatDialog);
   private readonly _snackService = inject(SnackService);
   private readonly _parserService = inject(AddTaskBarParserService);
@@ -158,7 +156,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   projects$ = toObservable(this.projects);
   tags$ = this._tagService.tags$;
   suggestions$!: Observable<AddTaskSuggestion[]>;
-  activatedIssueTask = toSignal(this.activatedSuggestion$, { initialValue: null });
+  activatedTaskSuggestion = toSignal(this.activatedSuggestion$, { initialValue: null });
 
   // Computed values
   hasNewTags = computed(() => this.stateService.state().newTagTitles.length > 0);
@@ -224,7 +222,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   );
 
   // Create observable from signal in injection context
-  private readonly _isSearchIssueProviders$ = toObservable(this.isSearchMode);
+  private readonly _isSearchExistingTasks$ = toObservable(this.isSearchMode);
 
   // Tag mention functionality - will be initialized in ngOnInit
   tagMentions$: Observable<ShortSyntaxTag[]> = this.stateService.inputTxt$.pipe(
@@ -358,11 +356,12 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   private _setupSuggestions(): void {
-    this.suggestions$ = this._addTaskBarIssueSearchService.getFilteredIssueSuggestions$(
-      this.stateService.inputTxt$,
-      this._isSearchIssueProviders$,
-      this.isSearchLoading,
-    );
+    this.suggestions$ =
+      this._addTaskBarLocalSearchService.getFilteredLocalTaskSuggestions$(
+        this.stateService.inputTxt$,
+        this._isSearchExistingTasks$,
+        this.isSearchLoading,
+      );
 
     // Auto-activate first suggestion when autoActiveFirstOption is true
     this.suggestions$
@@ -594,12 +593,6 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
       }
 
       taskId = suggestion.taskId;
-    } else if (suggestion.issueType && suggestion.issueData) {
-      taskId = await this._addTaskBarIssueSearchService.addTaskFromExistingTaskOrIssue(
-        suggestion,
-        this.isAddToBacklog(),
-        true,
-      );
     }
 
     if (taskId && planForDay && !didPlanForDay) {

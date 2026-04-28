@@ -1,40 +1,33 @@
-import { IssueProviderKey, IssueData } from '../issue.model';
+import { IssueData } from '../issue.model';
 
 export enum IssueFieldType {
-  TEXT = 'text',
-  LINK = 'link',
-  CHIPS = 'chips',
-  MARKDOWN = 'markdown',
-  CUSTOM = 'custom',
+  TEXT = 'TEXT',
+  MARKDOWN = 'MARKDOWN',
+  CUSTOM = 'CUSTOM',
+  URL = 'URL',
+  DATE = 'DATE',
+  TIME = 'TIME',
+  CHIPS = 'CHIPS',
 }
 
 export interface IssueFieldConfig<T = IssueData> {
   label: string;
-  type: IssueFieldType;
-  value: string | ((issue: T) => any);
-  getLink?: (issue: T) => string;
+  value: keyof T | ((issue: T) => unknown);
+  type?: IssueFieldType;
   isVisible?: (issue: T) => boolean;
+  customType?: string;
   customTemplate?: string;
-  isFullWidth?: boolean;
 }
 
-export interface IssueComment {
-  [key: string]: any; // Allow provider-specific fields
-}
-
-export interface IssueCommentConfig {
-  field: string;
-  authorField: string;
-  bodyField: string;
-  createdField: string;
-  avatarField?: string;
-  sortField: string;
+export interface IssueCommentConfig<T = IssueData> {
+  value: keyof T | ((issue: T) => unknown);
+  author?: keyof T | ((comment: unknown) => unknown);
+  body?: keyof T | ((comment: unknown) => unknown);
+  created?: keyof T | ((comment: unknown) => unknown);
 }
 
 export interface IssueContentConfig<T = IssueData> {
-  issueType: IssueProviderKey;
+  issueType: string;
   fields: IssueFieldConfig<T>[];
-  comments?: IssueCommentConfig;
-  getIssueUrl?: (issue: T) => string;
-  hasCollapsingComments?: boolean;
+  comments?: IssueCommentConfig<T>;
 }

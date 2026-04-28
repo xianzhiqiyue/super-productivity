@@ -11,8 +11,6 @@ import { TaskDetailTargetPanel } from '../tasks/task.model';
 export type PanelContentType =
   | 'NOTES'
   | 'TASK'
-  | 'ADD_TASK_PANEL'
-  | 'ISSUE_PANEL'
   | 'TASK_VIEW_CUSTOMIZER_PANEL'
   | 'PLUGIN'
   | 'SCHEDULE_DAY_PANEL';
@@ -45,14 +43,12 @@ export class PanelContentService {
 
     const {
       isShowNotes,
-      isShowIssuePanel,
       isShowTaskViewCustomizerPanel,
       isShowPluginPanel,
       isShowScheduleDayPanel,
     } = layoutState;
 
     if (isShowNotes) return 'NOTES';
-    if (isShowIssuePanel) return 'ISSUE_PANEL';
     if (isShowTaskViewCustomizerPanel) return 'TASK_VIEW_CUSTOMIZER_PANEL';
     if (isShowPluginPanel) return 'PLUGIN';
     if (isShowScheduleDayPanel) return 'SCHEDULE_DAY_PANEL';
@@ -66,7 +62,6 @@ export class PanelContentService {
     if (!layoutState) return false;
     const {
       isShowNotes,
-      isShowIssuePanel,
       isShowTaskViewCustomizerPanel,
       isShowPluginPanel,
       isShowScheduleDayPanel,
@@ -74,7 +69,6 @@ export class PanelContentService {
     return !!(
       selectedTask ||
       isShowNotes ||
-      isShowIssuePanel ||
       isShowTaskViewCustomizerPanel ||
       isShowPluginPanel ||
       isShowScheduleDayPanel

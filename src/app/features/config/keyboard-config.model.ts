@@ -17,7 +17,6 @@ export type KeyboardConfig = Readonly<{
   focusSideNav?: string | null;
   openProjectNotes?: string | null;
   toggleTaskViewCustomizerPanel?: string | null;
-  toggleIssuePanel?: string | null;
   zoomIn?: string | null;
   zoomOut?: string | null;
   zoomDefault?: string | null;

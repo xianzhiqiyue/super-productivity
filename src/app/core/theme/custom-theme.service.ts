@@ -16,72 +16,6 @@ export const AVAILABLE_CUSTOM_THEMES: CustomTheme[] = [
     url: '',
     requiredMode: 'system',
   },
-  {
-    id: 'zen',
-    name: 'Zen',
-    url: 'assets/themes/zen.css',
-    requiredMode: 'system',
-  },
-  {
-    id: 'arc',
-    name: 'Arc',
-    url: 'assets/themes/arc.css',
-    requiredMode: 'dark',
-  },
-  {
-    id: 'catppuccin-mocha',
-    name: 'Catppuccin Mocha',
-    url: 'assets/themes/catppuccin-mocha.css',
-    requiredMode: 'dark',
-  },
-  {
-    id: 'cybr',
-    name: 'Cybr (Cyberpunk)',
-    url: 'assets/themes/cybr.css',
-    requiredMode: 'dark',
-  },
-  {
-    id: 'dark-base',
-    name: 'Dark Base',
-    url: 'assets/themes/dark-base.css',
-    requiredMode: 'dark',
-  },
-  {
-    id: 'dracula',
-    name: 'Dracula',
-    url: 'assets/themes/dracula.css',
-    requiredMode: 'dark',
-  },
-  {
-    id: 'everforest',
-    name: 'Everforest',
-    url: 'assets/themes/everforest.css',
-    requiredMode: 'system',
-  },
-  {
-    id: 'glass',
-    name: 'Glass',
-    url: 'assets/themes/glass.css',
-    requiredMode: 'dark',
-  },
-  {
-    id: 'nord-polar-night',
-    name: 'Nord Polar Night',
-    url: 'assets/themes/nord-polar-night.css',
-    requiredMode: 'dark',
-  },
-  {
-    id: 'nord-snow-storm',
-    name: 'Nord Snow Storm',
-    url: 'assets/themes/nord-snow-storm.css',
-    requiredMode: 'light',
-  },
-  {
-    id: 'rainbow',
-    name: 'Rainbow',
-    url: 'assets/themes/rainbow.css',
-    requiredMode: 'system',
-  },
 ];
 
 @Injectable({ providedIn: 'root' })
@@ -92,13 +26,14 @@ export class CustomThemeService {
   loadTheme(themeId: string): void {
     const theme = AVAILABLE_CUSTOM_THEMES.find((t) => t.id === themeId);
 
+    // Remove existing theme first so deleted legacy themes reliably fall back to
+    // the built-in styling instead of leaving stale custom CSS attached.
+    this.unloadCurrentTheme();
+
     if (!theme) {
-      Log.err(`Theme with id ${themeId} not found`);
+      Log.err(`Theme with id ${themeId} not found. Falling back to default theme.`);
       return;
     }
-
-    // Remove existing theme
-    this.unloadCurrentTheme();
 
     // If default theme, no need to load external CSS
     if (theme.id === 'default' || !theme.url) {

@@ -31,6 +31,7 @@ import { Tick } from '../../core/global-tracking-interval/tick.model';
 import { ofType } from '@ngrx/effects';
 import { idleDialogResult, triggerResetBreakTimer } from '../idle/store/idle.actions';
 import { playSound } from '../../util/play-sound';
+import { normalizeConfigSoundFile } from '../config/sound.const';
 import { LOCAL_ACTIONS } from '../../util/local-actions.token';
 
 const BREAK_TRIGGER_DURATION = 10 * 60 * 1000;
@@ -267,13 +268,16 @@ export class TakeABreakService {
     this._configService.sound$
       .pipe(
         switchMap((soundCfg) =>
-          soundCfg.breakReminderSound
+          normalizeConfigSoundFile(soundCfg.breakReminderSound)
             ? this._triggerBanner$.pipe(mapTo(soundCfg))
             : EMPTY,
         ),
       )
       .subscribe((soundCfg) => {
-        playSound(soundCfg.breakReminderSound as string);
+        const breakReminderSound = normalizeConfigSoundFile(soundCfg.breakReminderSound);
+        if (breakReminderSound) {
+          playSound(breakReminderSound);
+        }
       });
 
     this._triggerBanner$.subscribe(([timeWithoutBreak, cfg]) => {

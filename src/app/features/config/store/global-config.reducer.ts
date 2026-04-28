@@ -20,8 +20,61 @@ import {
   TasksConfig,
 } from '../global-config.model';
 import { DEFAULT_GLOBAL_CONFIG } from '../default-global-config.const';
+import { DEFAULT_DONE_SOUND, normalizeConfigSoundFile } from '../sound.const';
+import { DEFAULT_LANGUAGE, DEFAULT_LOCALE } from '../../../core/locale.constants';
 import { loadAllData } from '../../../root-store/meta/load-all-data.action';
 import { getHoursFromClockString } from '../../../util/get-hours-from-clock-string';
+
+const _normalizeLoadedAppFeaturesConfig = (
+  appFeatures: Partial<AppFeaturesConfig> | undefined,
+): AppFeaturesConfig => ({
+  ...DEFAULT_GLOBAL_CONFIG.appFeatures,
+  ...appFeatures,
+  // Upstream developer/team integration and donation surfaces are hidden for
+  // the Chinese-first personal todo fork while the code/data compatibility
+  // layer is still being removed in later passes.
+  isIssuesPanelEnabled: false,
+  isDonatePageEnabled: false,
+});
+
+const _normalizeLoadedMiscConfig = (
+  misc: Partial<MiscConfig> | undefined,
+): MiscConfig => {
+  const customTheme =
+    misc?.customTheme === 'default' ? 'default' : DEFAULT_GLOBAL_CONFIG.misc.customTheme;
+
+  return {
+    ...DEFAULT_GLOBAL_CONFIG.misc,
+    ...misc,
+    customTheme,
+  };
+};
+
+const _normalizeLoadedSoundConfig = (
+  sound: Partial<SoundConfig> | undefined,
+): SoundConfig => {
+  const doneSound =
+    sound?.doneSound === null
+      ? null
+      : normalizeConfigSoundFile(sound?.doneSound) || DEFAULT_DONE_SOUND;
+
+  return {
+    ...DEFAULT_GLOBAL_CONFIG.sound,
+    ...sound,
+    doneSound,
+    breakReminderSound: normalizeConfigSoundFile(sound?.breakReminderSound),
+    trackTimeSound: normalizeConfigSoundFile(sound?.trackTimeSound),
+  };
+};
+
+const _normalizeLoadedLocalizationConfig = (
+  localization: Partial<LocalizationConfig> | undefined,
+): LocalizationConfig => ({
+  ...DEFAULT_GLOBAL_CONFIG.localization,
+  ...localization,
+  lng: DEFAULT_LANGUAGE,
+  dateTimeLocale: localization?.dateTimeLocale === DEFAULT_LOCALE ? DEFAULT_LOCALE : null,
+});
 
 export const CONFIG_FEATURE_NAME = 'globalConfig';
 export const selectConfigFeatureState =
@@ -139,13 +192,17 @@ export const globalConfigReducer = createReducer<GlobalConfigState>(
 
     return {
       ...appDataComplete.globalConfig,
+      misc: _normalizeLoadedMiscConfig(appDataComplete.globalConfig.misc),
+      sound: _normalizeLoadedSoundConfig(appDataComplete.globalConfig.sound),
+      localization: _normalizeLoadedLocalizationConfig(
+        appDataComplete.globalConfig.localization,
+      ),
       // Merge defaults for tasks config to fill missing fields.
       // This handles data from older app versions or synced snapshots that
       // predate newly added fields (e.g., isAutoMarkParentAsDone, notesTemplate).
-      appFeatures: {
-        ...DEFAULT_GLOBAL_CONFIG.appFeatures,
-        ...appDataComplete.globalConfig.appFeatures,
-      },
+      appFeatures: _normalizeLoadedAppFeaturesConfig(
+        appDataComplete.globalConfig.appFeatures,
+      ),
       tasks: {
         ...DEFAULT_GLOBAL_CONFIG.tasks,
         ...appDataComplete.globalConfig.tasks,

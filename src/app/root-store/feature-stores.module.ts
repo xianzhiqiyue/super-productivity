@@ -18,8 +18,6 @@ import {
 import { IDLE_FEATURE_KEY, idleReducer } from '../features/idle/store/idle.reducer';
 import { IdleEffects } from '../features/idle/store/idle.effects';
 import { issueProvidersFeature } from '../features/issue/store/issue-provider.reducer';
-import { PollToBacklogEffects } from '../features/issue/store/poll-to-backlog.effects';
-import { PollIssueUpdatesEffects } from '../features/issue/store/poll-issue-updates.effects';
 import {
   METRIC_FEATURE_NAME,
   metricReducer,
@@ -67,16 +65,10 @@ import { AndroidForegroundTrackingEffects } from '../features/android/store/andr
 import { AndroidSyncBridgeEffects } from '../features/android/store/android-sync-bridge.effects';
 import { MobileNotificationEffects } from '../features/mobile/store/mobile-notification.effects';
 import { IS_NATIVE_PLATFORM } from '../util/is-native-platform';
-import { NextcloudDeckIssueEffects } from '../features/issue/providers/nextcloud-deck/nextcloud-deck-issue.effects';
 import { CalendarIntegrationEffects } from '../features/calendar-integration/store/calendar-integration.effects';
-import { TimeBlockSyncEffects } from '../features/calendar-integration/time-block/time-block-sync.effects';
 import { ElectronEffects } from '../core/electron/electron.effects';
 import { DropboxEffects } from '../imex/sync/dropbox/store/dropbox.effects';
 import { FinishDayBeforeCloseEffects } from '../features/finish-day-before-close/finish-day-before-close.effects';
-import { GitlabIssueEffects } from '../features/issue/providers/gitlab/gitlab-issue.effects';
-import { JiraIssueEffects } from '../features/issue/providers/jira/jira-issue.effects';
-import { OpenProjectEffects } from '../features/issue/providers/open-project/open-project.effects';
-import { RedmineEffects } from '../features/issue/providers/redmine/redmine.effects';
 import { ReminderCountdownEffects } from '../features/reminder/store/reminder-countdown.effects';
 import { SyncEffects } from '../imex/sync/sync.effects';
 import { boardsFeature } from '../features/boards/store/boards.reducer';
@@ -88,7 +80,6 @@ import { AppStateEffects } from './app-state/app-state.effects';
 import { appStateFeature } from './app-state/app-state.reducer';
 import { PluginHooksEffects } from '../plugins/plugin-hooks.effects';
 import { OperationLogEffects } from '../op-log/capture/operation-log.effects';
-import { IssueTwoWaySyncEffects } from '../features/issue/two-way-sync/issue-two-way-sync.effects';
 import {
   PLUGIN_USER_DATA_FEATURE_NAME,
   pluginUserDataReducer,
@@ -121,8 +112,10 @@ import {
     StoreModule.forFeature(IDLE_FEATURE_KEY, idleReducer),
     EffectsModule.forFeature([IdleEffects]),
 
+    // Keep the issue-provider store temporarily for legacy task/backup data
+    // compatibility, but do not register issue polling effects in the
+    // Chinese-first personal todo fork.
     StoreModule.forFeature(issueProvidersFeature),
-    EffectsModule.forFeature([PollToBacklogEffects, PollIssueUpdatesEffects]),
 
     StoreModule.forFeature(METRIC_FEATURE_NAME, metricReducer),
 
@@ -183,17 +176,10 @@ import {
     EffectsModule.forFeature([
       ...(IS_NATIVE_PLATFORM ? [MobileNotificationEffects] : []),
     ]),
-    EffectsModule.forFeature([IssueTwoWaySyncEffects]),
-    EffectsModule.forFeature([NextcloudDeckIssueEffects]),
     EffectsModule.forFeature([CalendarIntegrationEffects]),
-    EffectsModule.forFeature([TimeBlockSyncEffects]),
     EffectsModule.forFeature([ElectronEffects]),
     EffectsModule.forFeature([DropboxEffects]),
     EffectsModule.forFeature([FinishDayBeforeCloseEffects]),
-    EffectsModule.forFeature([GitlabIssueEffects]),
-    EffectsModule.forFeature([JiraIssueEffects]),
-    EffectsModule.forFeature([OpenProjectEffects]),
-    EffectsModule.forFeature([RedmineEffects]),
     EffectsModule.forFeature([ReminderCountdownEffects]),
     EffectsModule.forFeature([SyncEffects]),
     EffectsModule.forFeature([PluginHooksEffects]),

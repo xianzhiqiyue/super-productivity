@@ -21,14 +21,13 @@ export interface CalendarIntegrationEvent {
    */
   url?: string;
   /**
-   * The issue provider key for this event's provider (e.g., 'ICAL' or 'plugin:google-calendar-provider').
-   * Used to determine if event supports CRUD operations (plugin providers) vs read-only (iCal).
+   * The issue provider key for this event's provider (for example 'ICAL' or a future 'plugin:*' key).
+   * Used to determine whether an event supports CRUD operations or is read-only iCal data.
    */
   issueProviderKey: string;
   /**
    * Precise due-with-time timestamp (ms). When set, the task created from this event
    * will be scheduled at this time instead of just being assigned a due day.
-   * For plugin calendar events, this is passed through from PluginSearchResult.dueWithTime.
    */
   dueWithTime?: number;
 }

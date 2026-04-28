@@ -14,7 +14,6 @@ import {
   hideNonTaskSidePanelContent,
   hidePluginPanel,
   showAddTaskBar,
-  toggleIssuePanel,
   toggleShowNotes,
 } from '../core-ui/layout/store/layout.actions';
 
@@ -29,7 +28,6 @@ export const ALLOWED_PLUGIN_ACTIONS = [
   hideAddTaskBar,
   toggleShowNotes,
   hideNonTaskSidePanelContent,
-  toggleIssuePanel,
   hidePluginPanel,
 
   // Focus Mode

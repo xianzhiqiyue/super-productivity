@@ -72,16 +72,6 @@
   <button
     mat-menu-item
     [disabled]="!isRouteWithSidePanel()"
-    [class.active]="isShowIssuePanel()"
-    (click)="toggleIssuePanel()"
-  >
-    <mat-icon>webhook</mat-icon>
-    <span>{{ T.BN.SHOW_ISSUE_PANEL | translate }}</span>
-  </button>
-
-  <button
-    mat-menu-item
-    [disabled]="!isRouteWithSidePanel()"
     [class.active]="isShowNotes()"
     (click)="toggleNotes()"
   >

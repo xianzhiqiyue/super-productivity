@@ -8,6 +8,7 @@ import {
   IssueIntegrationCfg,
   IssueProvider,
   IssueProviderKey,
+  IssueProviderKeyOrLegacy,
   SearchResultItem,
   SearchResultItemWithProviderId,
 } from './issue.model';
@@ -15,40 +16,20 @@ import { TaskAttachment } from '../tasks/task-attachment/task-attachment.model';
 import { firstValueFrom, forkJoin, from, merge, Observable, of, Subject } from 'rxjs';
 import {
   CALDAV_TYPE,
-  GITEA_TYPE,
-  GITLAB_TYPE,
   ICAL_TYPE,
   ISSUE_PROVIDER_HUMANIZED,
   ISSUE_PROVIDER_ICON_MAP,
   ISSUE_STR_MAP,
   DEFAULT_ISSUE_STRS,
-  JIRA_TYPE,
-  OPEN_PROJECT_TYPE,
-  TRELLO_TYPE,
-  REDMINE_TYPE,
-  LINEAR_TYPE,
-  AZURE_DEVOPS_TYPE,
-  NEXTCLOUD_DECK_TYPE,
 } from './issue.const';
 import { TaskService } from '../tasks/task.service';
 import { IssueTask, Task, TaskCopy } from '../tasks/task.model';
 import { IssueServiceInterface } from './issue-service-interface';
-import { JiraCommonInterfacesService } from './providers/jira/jira-common-interfaces.service';
-import { TrelloCommonInterfacesService } from './providers/trello/trello-common-interfaces.service';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { IssueLog } from '../../core/log';
-import { GitlabCommonInterfacesService } from './providers/gitlab/gitlab-common-interfaces.service';
 import { CaldavCommonInterfacesService } from './providers/caldav/caldav-common-interfaces.service';
-import { OpenProjectCommonInterfacesService } from './providers/open-project/open-project-common-interfaces.service';
-import { GiteaCommonInterfacesService } from './providers/gitea/gitea-common-interfaces.service';
-import { RedmineCommonInterfacesService } from './providers/redmine/redmine-common-interfaces.service';
-import { LinearCommonInterfacesService } from './providers/linear/linear-common-interfaces.service';
-// ClickUp is now a plugin — no built-in service needed
-import { AzureDevOpsCommonInterfacesService } from './providers/azure-devops/azure-devops-common-interfaces.service';
-import { NextcloudDeckCommonInterfacesService } from './providers/nextcloud-deck/nextcloud-deck-common-interfaces.service';
 import { SnackService } from '../../core/snack/snack.service';
 import { T } from '../../t.const';
-import { TranslateService } from '@ngx-translate/core';
 import { CalendarCommonInterfacesService } from './providers/calendar/calendar-common-interfaces.service';
 import { ICalIssueReduced } from './providers/calendar/calendar.model';
 import { WorkContextType } from '../work-context/work-context.model';
@@ -64,55 +45,26 @@ import { getErrorTxt } from '../../util/get-error-text';
 import { getDbDateStr } from '../../util/get-db-date-str';
 import { TODAY_TAG } from '../tag/tag.const';
 import typia from 'typia';
-import { GlobalProgressBarService } from '../../core-ui/global-progress-bar/global-progress-bar.service';
 import { NavigateToTaskService } from '../../core-ui/navigate-to-task/navigate-to-task.service';
-import { PluginIssueProviderAdapterService } from '../../plugins/issue-provider/plugin-issue-provider-adapter.service';
-import { PluginIssueProviderRegistryService } from '../../plugins/issue-provider/plugin-issue-provider-registry.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class IssueService {
   private _taskService = inject(TaskService);
-  private _jiraCommonInterfacesService = inject(JiraCommonInterfacesService);
-  private _trelloCommonInterfacesService = inject(TrelloCommonInterfacesService);
-  private _gitlabCommonInterfacesService = inject(GitlabCommonInterfacesService);
   private _caldavCommonInterfaceService = inject(CaldavCommonInterfacesService);
-  private _openProjectInterfaceService = inject(OpenProjectCommonInterfacesService);
-  private _giteaInterfaceService = inject(GiteaCommonInterfacesService);
-  private _redmineInterfaceService = inject(RedmineCommonInterfacesService);
-  private _linearCommonInterfaceService = inject(LinearCommonInterfacesService);
-  private _azureDevOpsCommonInterfaceService = inject(AzureDevOpsCommonInterfacesService);
-  private _nextcloudDeckCommonInterfaceService = inject(
-    NextcloudDeckCommonInterfacesService,
-  );
   private _calendarCommonInterfaceService = inject(CalendarCommonInterfacesService);
   private _issueProviderService = inject(IssueProviderService);
   private _workContextService = inject(WorkContextService);
   private _snackService = inject(SnackService);
-  private _translateService = inject(TranslateService);
   private _projectService = inject(ProjectService);
   private _calendarIntegrationService = inject(CalendarIntegrationService);
   private _store = inject(Store);
-  private _globalProgressBarService = inject(GlobalProgressBarService);
   private _navigateToTaskService = inject(NavigateToTaskService);
-  private _pluginAdapter = inject(PluginIssueProviderAdapterService);
-  private _pluginRegistry = inject(PluginIssueProviderRegistryService);
 
   ISSUE_SERVICE_MAP: { [key: string]: IssueServiceInterface } = {
-    [GITLAB_TYPE]: this._gitlabCommonInterfacesService,
-    [JIRA_TYPE]: this._jiraCommonInterfacesService,
     [CALDAV_TYPE]: this._caldavCommonInterfaceService,
-    [OPEN_PROJECT_TYPE]: this._openProjectInterfaceService,
-    [GITEA_TYPE]: this._giteaInterfaceService,
-    [REDMINE_TYPE]: this._redmineInterfaceService,
     [ICAL_TYPE]: this._calendarCommonInterfaceService,
-    [LINEAR_TYPE]: this._linearCommonInterfaceService,
-    [AZURE_DEVOPS_TYPE]: this._azureDevOpsCommonInterfaceService,
-    [NEXTCLOUD_DECK_TYPE]: this._nextcloudDeckCommonInterfaceService,
-
-    // trello
-    [TRELLO_TYPE]: this._trelloCommonInterfacesService,
   };
 
   ISSUE_REFRESH_MAP: {
@@ -124,8 +76,6 @@ export class IssueService {
     if (!service) {
       return Promise.resolve(false);
     }
-    // Cast is safe: for built-in providers, IssueProvider extends IssueIntegrationCfg;
-    // for plugin providers, the adapter internally casts to IssueProviderPluginType
     return service.testConnection(issueProviderCfg as IssueIntegrationCfg);
   }
 
@@ -231,10 +181,6 @@ export class IssueService {
     return service.issueLink(issueId, issueProviderId);
   }
 
-  getPollInterval(providerKey: IssueProviderKey): number {
-    return this._getPollInterval(providerKey);
-  }
-
   getMappedAttachments(
     issueType: IssueProviderKey,
     issueDataIN: IssueData,
@@ -246,225 +192,7 @@ export class IssueService {
     return service.getMappedAttachments(issueDataIN);
   }
 
-  async checkAndImportNewIssuesToBacklogForProject(
-    providerKey: IssueProviderKey,
-    issueProviderId: string,
-  ): Promise<void> {
-    const service = this._getService(providerKey);
-    if (!service?.getNewIssuesToAddToBacklog) {
-      return;
-    }
-    this._snackService.open({
-      svgIco: this._getProviderIcon(providerKey),
-      msg: T.F.ISSUE.S.POLLING_BACKLOG,
-      isSpinner: true,
-      translateParams: {
-        issueProviderName: this._getProviderName(providerKey),
-        issuesStr: this._translateService.instant(
-          this._getIssueStrings(providerKey).ISSUES_STR,
-        ),
-      },
-    });
-
-    const allExistingIssueIds: string[] | number[] =
-      await this._taskService.getAllIssueIdsForProviderEverywhere(issueProviderId);
-    const potentialIssuesToAdd = await service.getNewIssuesToAddToBacklog!(
-      issueProviderId,
-      allExistingIssueIds,
-    );
-
-    const issuesToAdd: IssueDataReduced[] = potentialIssuesToAdd.filter(
-      (issue: IssueDataReduced): boolean =>
-        !(allExistingIssueIds as string[]).includes(issue.id as string),
-    );
-
-    issuesToAdd.forEach((issue: IssueDataReduced) => {
-      // TODO add correct project id
-      this.addTaskFromIssue({
-        issueDataReduced: issue,
-        issueProviderId,
-        issueProviderKey: providerKey,
-        isAddToBacklog: true,
-      });
-    });
-
-    if (issuesToAdd.length === 1) {
-      const issueTitle = this._getAddTaskData(providerKey, issuesToAdd[0]).title;
-      this._snackService.open({
-        svgIco: this._getProviderIcon(providerKey),
-        msg: T.F.ISSUE.S.IMPORTED_SINGLE_ISSUE,
-        translateParams: {
-          issueProviderName: this._getProviderName(providerKey),
-          issueStr: this._translateService.instant(
-            this._getIssueStrings(providerKey).ISSUE_STR,
-          ),
-          issueTitle,
-        },
-      });
-    } else if (issuesToAdd.length > 1) {
-      this._snackService.open({
-        svgIco: this._getProviderIcon(providerKey),
-        msg: T.F.ISSUE.S.IMPORTED_MULTIPLE_ISSUES,
-        translateParams: {
-          issueProviderName: this._getProviderName(providerKey),
-          issuesStr: this._translateService.instant(
-            this._getIssueStrings(providerKey).ISSUES_STR,
-          ),
-          nr: issuesToAdd.length,
-        },
-      });
-    }
-  }
-
-  async refreshIssueTask(
-    task: Task,
-    isNotifySuccess: boolean = true,
-    isNotifyNoUpdateRequired: boolean = false,
-  ): Promise<void> {
-    const { issueId, issueType, issueProviderId } = task;
-
-    if (!issueId || !issueType || !issueProviderId) {
-      throw new Error('No issue task');
-    }
-    const service = this._getService(issueType);
-    if (!service?.getFreshDataForIssueTask) {
-      throw new Error(
-        `Issue method getFreshDataForIssueTask not available for ${issueType}`,
-      );
-    }
-
-    // NOTE: Interface defines single param but implementations may use additional params
-    // TODO: Consider updating interface or refactoring implementations
-    const update = await (
-      service.getFreshDataForIssueTask as (
-        task: Task,
-        isNotifySuccess?: boolean,
-        isNotifyNoUpdateRequired?: boolean,
-      ) => ReturnType<IssueServiceInterface['getFreshDataForIssueTask']>
-    )(task, isNotifySuccess, isNotifyNoUpdateRequired);
-
-    if (update) {
-      if (this.ISSUE_REFRESH_MAP[issueProviderId]?.[issueId]) {
-        this.ISSUE_REFRESH_MAP[issueProviderId][issueId].next(update.issue);
-      }
-      this._taskService.update(task.id, update.taskChanges);
-
-      if (isNotifySuccess) {
-        this._snackService.open({
-          svgIco: this._getProviderIcon(issueType),
-          msg: T.F.ISSUE.S.ISSUE_UPDATE_SINGLE,
-          translateParams: {
-            issueProviderName: this._getProviderName(issueType),
-            issueStr: this._translateService.instant(
-              this._getIssueStrings(issueType).ISSUE_STR,
-            ),
-            issueTitle: update.issueTitle,
-          },
-        });
-      }
-    } else if (isNotifyNoUpdateRequired) {
-      this._snackService.open({
-        svgIco: this._getProviderIcon(issueType),
-        msg: T.F.ISSUE.S.ISSUE_NO_UPDATE_REQUIRED,
-        translateParams: {
-          issueProviderName: this._getProviderName(issueType),
-        },
-      });
-    }
-  }
-
   // TODO given we have issueProvider available, we could also just pass that
-  async refreshIssueTasks(tasks: Task[], issueProvider: IssueProvider): Promise<void> {
-    // dynamic map that has a list of tasks for every entry where the entry is an issue type
-    const tasksIssueIdsByIssueProviderKey: Record<string, Task[]> = {};
-    const tasksWithoutIssueId: Readonly<Task>[] = [];
-
-    for (const task of tasks) {
-      if (!task.issueId || !task.issueType) {
-        tasksWithoutIssueId.push(task);
-      } else if (!tasksIssueIdsByIssueProviderKey[task.issueType]) {
-        tasksIssueIdsByIssueProviderKey[task.issueType] = [task];
-      } else {
-        tasksIssueIdsByIssueProviderKey[task.issueType].push(task);
-      }
-    }
-
-    for (const pKey of Object.keys(tasksIssueIdsByIssueProviderKey)) {
-      const providerKey = pKey as IssueProviderKey;
-      IssueLog.log(
-        'POLLING CHANGES FOR ' + providerKey,
-        tasksIssueIdsByIssueProviderKey[providerKey],
-      );
-      const pollingLabelParams = {
-        issueProviderName: this._getProviderName(providerKey),
-        issuesStr: this._translateService.instant(
-          this._getIssueStrings(providerKey).ISSUES_STR,
-        ),
-      };
-
-      this._globalProgressBarService.countUp('POLL', {
-        labelParams: pollingLabelParams,
-      });
-
-      let updates: {
-        task: Task;
-        taskChanges: Partial<Task>;
-        issue: IssueData;
-      }[] = [];
-      try {
-        const service = this._getService(providerKey);
-        if (!service) {
-          continue;
-        }
-        updates = await service.getFreshDataForIssueTasks(
-          tasksIssueIdsByIssueProviderKey[providerKey],
-        );
-      } finally {
-        this._globalProgressBarService.countDown();
-      }
-
-      if (updates.length > 0) {
-        for (const update of updates) {
-          if (this.ISSUE_REFRESH_MAP[issueProvider.id]?.[update.task.issueId as string]) {
-            this.ISSUE_REFRESH_MAP[issueProvider.id][update.task.issueId as string].next(
-              update.issue,
-            );
-          }
-          this._taskService.update(update.task.id, update.taskChanges);
-        }
-
-        if (updates.length === 1) {
-          this._snackService.open({
-            svgIco: this._getProviderIcon(providerKey),
-            msg: T.F.ISSUE.S.ISSUE_UPDATE_SINGLE,
-            translateParams: {
-              issueProviderName: this._getProviderName(providerKey),
-              issueStr: this._translateService.instant(
-                this._getIssueStrings(providerKey).ISSUE_STR,
-              ),
-              issueTitle: updates[0].taskChanges.title || updates[0].task.title,
-            },
-          });
-        } else if (updates.length > 1) {
-          this._snackService.open({
-            svgIco: this._getProviderIcon(providerKey),
-            msg: T.F.ISSUE.S.ISSUE_UPDATE_MULTIPLE,
-            translateParams: {
-              issueProviderName: this._getProviderName(providerKey),
-              issuesStr: this._translateService.instant(
-                this._getIssueStrings(providerKey).ISSUES_STR,
-              ),
-              nr: updates.length,
-            },
-          });
-        }
-      }
-    }
-
-    for (const taskWithoutIssueId of tasksWithoutIssueId) {
-      throw new Error('No issue task ' + taskWithoutIssueId.id);
-    }
-  }
 
   async addTaskFromIssue({
     issueDataReduced,
@@ -632,6 +360,9 @@ export class IssueService {
     if (!provider?.getSubTasks) {
       return;
     }
+    if (issueDataReduced.id === undefined || issueDataReduced.id === null) {
+      return;
+    }
     try {
       const subtasks = await provider.getSubTasks(
         issueDataReduced.id,
@@ -644,6 +375,9 @@ export class IssueService {
       }
 
       for (const subtask of subtasks) {
+        if (subtask.id === undefined || subtask.id === null) {
+          continue;
+        }
         const subTaskData = this._getAddTaskData(issueProviderKey, subtask);
         const { title: subTaskTitle, ...subTaskAdditional } = subTaskData;
 
@@ -799,45 +533,23 @@ export class IssueService {
     return false;
   }
 
-  private _getService(key: IssueProviderKey): IssueServiceInterface | undefined {
-    // Registry-first: check plugin registry before built-in map.
-    // This handles both 'plugin:*' keys AND migrated keys like 'GITHUB'.
-    if (this._pluginRegistry.hasProvider(key)) {
-      return this._pluginAdapter;
-    }
+  private _getService(key: IssueProviderKeyOrLegacy): IssueServiceInterface | undefined {
     return this.ISSUE_SERVICE_MAP[key];
   }
 
   private _getProviderIcon(key: IssueProviderKey): string {
-    if (this._pluginRegistry.hasProvider(key)) {
-      return this._pluginRegistry.getIcon(key);
-    }
-    return ISSUE_PROVIDER_ICON_MAP[key as BuiltInIssueProviderKey];
+    return ISSUE_PROVIDER_ICON_MAP[key as BuiltInIssueProviderKey] ?? 'calendar';
   }
 
   private _getProviderName(key: IssueProviderKey): string {
-    if (this._pluginRegistry.hasProvider(key)) {
-      return this._pluginRegistry.getName(key);
-    }
-    return ISSUE_PROVIDER_HUMANIZED[key as BuiltInIssueProviderKey];
+    return ISSUE_PROVIDER_HUMANIZED[key as BuiltInIssueProviderKey] ?? key;
   }
 
   private _getIssueStrings(key: IssueProviderKey): {
     ISSUE_STR: string;
     ISSUES_STR: string;
   } {
-    if (this._pluginRegistry.hasProvider(key)) {
-      return this._pluginRegistry.getIssueStrings(key);
-    }
     return ISSUE_STR_MAP[key] ?? DEFAULT_ISSUE_STRS;
-  }
-
-  private _getPollInterval(key: IssueProviderKey): number {
-    if (this._pluginRegistry.hasProvider(key)) {
-      return this._pluginRegistry.getPollIntervalMs(key);
-    }
-    const service = this.ISSUE_SERVICE_MAP[key];
-    return service?.pollInterval ?? 0;
   }
 
   private _getAddTaskData(

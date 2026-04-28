@@ -91,12 +91,12 @@
   </div>
 
   @if (isSearchMode()) {
-    @if (activatedIssueTask() && activatedIssueTask()!.issueType === undefined) {
+    @if (activatedTaskSuggestion()) {
       <div class="add-issue-info-text bold">
         <mat-icon>playlist_add</mat-icon>
         {{
           T.F.TASK.ADD_TASK_BAR.ADD_EXISTING_TASK
-            | translate: { taskTitle: activatedIssueTask()!.title }
+            | translate: { taskTitle: activatedTaskSuggestion()!.title }
         }}
       </div>
     } @else {
@@ -122,14 +122,9 @@
   (optionSelected)="onTaskSuggestionSelected($event.option.value)"
   [autoActiveFirstOption]="true"
 >
-  @for (
-    item of suggestions$ | async;
-    track item.taskId || (item.issueData && item.issueData.id)
-  ) {
+  @for (item of suggestions$ | async; track item.taskId || item.title) {
     <mat-option [value]="item">
-      @if (item.issueType) {
-        <mat-icon [svgIcon]="item.issueType | issueIcon"></mat-icon>
-      } @else if (item.taskId && item.isArchivedTask) {
+      @if (item.taskId && item.isArchivedTask) {
         <mat-icon>archive</mat-icon>
       } @else if (item.taskId) {
         <!--        <mat-icon>task</mat-icon>-->
@@ -142,7 +137,7 @@
           [isHideTitle]="isHideTagTitles()"
         ></tag>
       }
-      <span [innerHTML]="item?.titleHighlighted || item?.title"></span>
+      <span [innerHTML]="item?.title"></span>
     </mat-option>
   }
 </mat-autocomplete>

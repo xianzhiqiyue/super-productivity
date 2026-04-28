@@ -15,7 +15,6 @@ import {
   combineLatest,
   defer,
   forkJoin,
-  from,
   merge,
   Observable,
   of,
@@ -38,11 +37,7 @@ import {
 } from '../schedule/schedule.model';
 import { getDbDateStr } from '../../util/get-db-date-str';
 import { selectCalendarProviders } from '../issue/store/issue-provider.selectors';
-import {
-  IssueProviderCalendar,
-  IssueProviderPluginType,
-  isPluginIssueProvider,
-} from '../issue/issue.model';
+import { IssueProviderCalendar } from '../issue/issue.model';
 import { CalendarProviderCfg } from '../issue/providers/calendar/calendar.model';
 import { CORS_SKIP_EXTRA_HEADERS, IS_WEB_BROWSER } from '../../app.constants';
 import { Log } from '../../core/log';
@@ -52,16 +47,10 @@ import {
   matchesAnyCalendarEventId,
 } from './get-calendar-event-id-candidates';
 import { getEffectiveCheckInterval } from '../issue/providers/calendar/calendar.const';
-import { PluginIssueProviderRegistryService } from '../../plugins/issue-provider/plugin-issue-provider-registry.service';
-import { PluginHttpService } from '../../plugins/issue-provider/plugin-http.service';
-import { selectEnabledIssueProviders } from '../issue/store/issue-provider.selectors';
-import { PluginSearchResult } from '../../plugins/issue-provider/plugin-issue-provider.model';
 import { HiddenCalendarEventsService } from './hidden-calendar-events.service';
 import { NotIcalResponseError } from '../schedule/ical/is-likely-ical';
 
 const ONE_MONTHS = 60 * 60 * 1000 * 24 * 31;
-const PLUGIN_CALENDAR_POLL_INTERVAL = 5 * 60 * 1000; // 5 minutes
-
 @Injectable({
   providedIn: 'root',
 })
@@ -69,39 +58,21 @@ export class CalendarIntegrationService {
   private _http = inject(HttpClient);
   private _snackService = inject(SnackService);
   private _store = inject(Store);
-  private _pluginRegistry = inject(PluginIssueProviderRegistryService);
-  private _pluginHttp = inject(PluginHttpService);
   private _hiddenEventsService = inject(HiddenCalendarEventsService);
   private _refreshTrigger$ = new Subject<void>();
 
   calendarEvents$: Observable<ScheduleCalendarMapEntry[]> = merge(
     // NOTE: we're using this rather than startWith since we want to use the freshest available cached value
     defer(() => of(this._getCalProviderFromCache())),
-    combineLatest([
-      this._store
-        .select(selectCalendarProviders)
-        .pipe(distinctUntilChanged(fastArrayCompare)),
-      this._store.select(selectEnabledIssueProviders).pipe(
-        map((providers) =>
-          providers.filter(
-            (p): p is IssueProviderPluginType =>
-              isPluginIssueProvider(p.issueProviderKey) &&
-              this._pluginRegistry.getUseAgendaView(p.issueProviderKey),
-          ),
-        ),
-        distinctUntilChanged(fastArrayCompare),
-      ),
-    ]).pipe(
-      switchMap(([icalProviders, pluginCalProviders]) => {
-        if (!icalProviders?.length && !pluginCalProviders?.length) {
+    this._store.select(selectCalendarProviders).pipe(
+      distinctUntilChanged(fastArrayCompare),
+      switchMap((icalProviders) => {
+        if (!icalProviders?.length) {
           return of([]) as Observable<ScheduleCalendarMapEntry[]>;
         }
-        const minInterval = this._getCombinedRefreshInterval(
-          icalProviders,
-          pluginCalProviders,
-        );
+        const minInterval = this._getCombinedRefreshInterval(icalProviders);
         return merge(timer(0, minInterval), this._refreshTrigger$).pipe(
-          switchMap(() => this._fetchAllCombined(icalProviders, pluginCalProviders)),
+          switchMap(() => this._fetchAllCombined(icalProviders)),
         );
       }),
     ),
@@ -113,7 +84,6 @@ export class CalendarIntegrationService {
 
   private _fetchAllCombined(
     icalProviders: IssueProviderCalendar[],
-    pluginCalProviders: IssueProviderPluginType[],
   ): Observable<ScheduleCalendarMapEntry[]> {
     const icalFetches = icalProviders.map((calProvider) => {
       if (!calProvider.isEnabled) {
@@ -140,25 +110,7 @@ export class CalendarIntegrationService {
       );
     });
 
-    const pluginFetches = pluginCalProviders.map((pluginProvider) =>
-      from(this._fetchPluginCalendarEvents(pluginProvider)).pipe(
-        map((itemsForProvider) => ({
-          itemsForProvider,
-          providerId: pluginProvider.id,
-          didError: false,
-        })),
-        catchError((err) => {
-          Log.warn('Failed to fetch plugin calendar events', err);
-          return of({
-            itemsForProvider: [] as CalendarIntegrationEvent[],
-            providerId: pluginProvider.id,
-            didError: true,
-          });
-        }),
-      ),
-    );
-
-    const allFetches = [...icalFetches, ...pluginFetches];
+    const allFetches = icalFetches;
     if (!allFetches.length) {
       return of([]);
     }
@@ -202,54 +154,12 @@ export class CalendarIntegrationService {
     );
   }
 
-  private async _fetchPluginCalendarEvents(
-    pluginProvider: IssueProviderPluginType,
-  ): Promise<CalendarIntegrationEvent[]> {
-    const provider = this._pluginRegistry.getProvider(pluginProvider.issueProviderKey);
-    if (!provider?.definition.getNewIssuesForBacklog) {
-      return [];
-    }
-
-    const http = this._pluginHttp.createHttpHelper(
-      () => Promise.resolve(provider.definition.getHeaders(pluginProvider.pluginConfig)),
-      { allowPrivateNetwork: provider.allowPrivateNetwork },
-    );
-    const results: PluginSearchResult[] =
-      await provider.definition.getNewIssuesForBacklog(pluginProvider.pluginConfig, http);
-
-    return results
-      .filter((r) => r.start != null)
-      .map((r) => ({
-        id: r.id,
-        calProviderId: pluginProvider.id,
-        title: r.title,
-        description: r.description,
-        start: r.start!,
-        duration: r.duration ?? 0,
-        isAllDay: r.isAllDay,
-        issueProviderKey: pluginProvider.issueProviderKey,
-        dueWithTime: r.dueWithTime,
-      }));
-  }
-
-  private _getCombinedRefreshInterval(
-    icalProviders: IssueProviderCalendar[],
-    pluginCalProviders: IssueProviderPluginType[],
-  ): number {
-    const intervals: number[] = [];
+  private _getCombinedRefreshInterval(icalProviders: IssueProviderCalendar[]): number {
     const enabledIcal = icalProviders.filter((p) => p.isEnabled && p.icalUrl);
     if (enabledIcal.length) {
-      intervals.push(...enabledIcal.map((p) => getEffectiveCheckInterval(p)));
+      return Math.min(...enabledIcal.map((p) => getEffectiveCheckInterval(p)));
     }
-    if (pluginCalProviders.length) {
-      intervals.push(
-        ...pluginCalProviders.map((p) => {
-          const reg = this._pluginRegistry.getProvider(p.issueProviderKey);
-          return reg?.pollIntervalMs ?? PLUGIN_CALENDAR_POLL_INTERVAL;
-        }),
-      );
-    }
-    return intervals.length ? Math.min(...intervals) : 2 * 60 * 60 * 1000;
+    return 2 * 60 * 60 * 1000;
   }
 
   public readonly skippedEventIds$ = new BehaviorSubject<string[]>([]);

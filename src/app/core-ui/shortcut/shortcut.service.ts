@@ -188,9 +188,6 @@ export class ShortcutService {
     } else if (checkKeyCombo(ev, keys.toggleTaskViewCustomizerPanel)) {
       ev.preventDefault();
       this._layoutService.toggleTaskViewCustomizerPanel();
-    } else if (checkKeyCombo(ev, keys.toggleIssuePanel)) {
-      ev.preventDefault();
-      this._layoutService.toggleAddTaskPanel();
     } else if (checkKeyCombo(ev, keys.triggerSync)) {
       ev.preventDefault();
       if (await this._syncWrapperService.isEnabledAndReady$.pipe(first()).toPromise()) {

@@ -59,14 +59,6 @@ export const APP_FEATURES_FORM_CFG: ConfigFormSection<AppFeaturesConfig> = {
       },
     },
     {
-      key: 'isIssuesPanelEnabled',
-      type: 'slide-toggle',
-      templateOptions: {
-        label: T.GCF.APP_FEATURES.ISSUES_PANEL,
-        icon: 'webhook',
-      },
-    },
-    {
       key: 'isProjectNotesEnabled',
       type: 'slide-toggle',
       templateOptions: {
@@ -88,14 +80,6 @@ export const APP_FEATURES_FORM_CFG: ConfigFormSection<AppFeaturesConfig> = {
       templateOptions: {
         label: T.GCF.APP_FEATURES.SEARCH,
         icon: 'search',
-      },
-    },
-    {
-      key: 'isDonatePageEnabled',
-      type: 'slide-toggle',
-      templateOptions: {
-        label: T.GCF.APP_FEATURES.DONATE_PAGE,
-        icon: 'favorite',
       },
     },
     {

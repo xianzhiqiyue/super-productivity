@@ -15,7 +15,6 @@ import { LayoutService } from '../../core-ui/layout/layout.service';
 import { slideInFromTopAni } from '../../ui/animations/slide-in-from-top.ani';
 import { slideInFromRightAni } from '../../ui/animations/slide-in-from-right.ani';
 import { taskDetailPanelTaskChangeAnimation } from '../tasks/task-detail-panel/task-detail-panel.ani';
-import { IssuePanelComponent } from '../issue-panel/issue-panel.component';
 import { NotesComponent } from '../note/notes/notes.component';
 import { TaskDetailPanelComponent } from '../tasks/task-detail-panel/task-detail-panel.component';
 import { PluginService } from '../../plugins/plugin.service';
@@ -52,7 +51,6 @@ export type RightPanelContentPanelType = PanelContentType;
     slideInFromRightAni,
   ],
   imports: [
-    IssuePanelComponent,
     NotesComponent,
     TaskDetailPanelComponent,
     PluginPanelContainerComponent,
@@ -166,7 +164,6 @@ export class RightPanelContentComponent implements OnDestroy {
 
     const {
       isShowNotes,
-      isShowIssuePanel: isShowAddTaskPanel,
       isShowTaskViewCustomizerPanel,
       isShowPluginPanel,
       isShowScheduleDayPanel,
@@ -185,7 +182,6 @@ export class RightPanelContentComponent implements OnDestroy {
       !!(
         selectedTask ||
         isShowNotes ||
-        isShowAddTaskPanel ||
         isShowTaskViewCustomizerPanel ||
         isShowPluginPanel ||
         isShowScheduleDayPanel
@@ -288,7 +284,6 @@ export class RightPanelContentComponent implements OnDestroy {
   close(): void {
     this.taskService.setSelectedId(null);
     this.layoutService.hideNotes();
-    this.layoutService.hideAddTaskPanel();
     this.layoutService.hideTaskViewCustomizerPanel();
     this.layoutService.hideScheduleDayPanel();
     this.store.dispatch(hidePluginPanel());

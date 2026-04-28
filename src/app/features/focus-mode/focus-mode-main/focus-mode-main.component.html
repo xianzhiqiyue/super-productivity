@@ -266,20 +266,6 @@
     <!-- Bottom control buttons (In Progress state) -->
     @if (isShowBottomControls()) {
       <section class="bottom-controls">
-        @if (ct && ct.issueId && ct.issueType !== ICAL_TYPE) {
-          <a
-            mat-icon-button
-            [matTooltip]="T.F.FOCUS_MODE.OPEN_ISSUE_IN_BROWSER | translate"
-            target="_blank"
-            [href]="issueUrl$ | async"
-          >
-            @if (ct.issuePoints) {
-              <div class="mini-badge bgc-primary">{{ ct.issuePoints }}</div>
-            }
-            <mat-icon [svgIcon]="ct.issueType | issueIcon"></mat-icon>
-          </a>
-        }
-
         @if (ct) {
           <button
             (click)="isFocusNotes.set(!isFocusNotes())"

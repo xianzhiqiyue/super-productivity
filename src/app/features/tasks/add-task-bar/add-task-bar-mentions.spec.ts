@@ -8,7 +8,7 @@ import { WorkContextService } from '../../work-context/work-context.service';
 import { ProjectService } from '../../project/project.service';
 import { TagService } from '../../tag/tag.service';
 import { GlobalConfigService } from '../../config/global-config.service';
-import { AddTaskBarIssueSearchService } from './add-task-bar-issue-search.service';
+import { AddTaskBarLocalSearchService } from './add-task-bar-local-search.service';
 import { MatDialog } from '@angular/material/dialog';
 import { SnackService } from '../../../core/snack/snack.service';
 import { TranslateModule } from '@ngx-translate/core';
@@ -99,9 +99,9 @@ describe('AddTaskBarComponent Mentions Integration', () => {
       misc$: miscSubject,
       tasks$: new BehaviorSubject({ defaultProjectId: null }),
     });
-    const addTaskBarIssueSearchServiceSpy = jasmine.createSpyObj(
-      'AddTaskBarIssueSearchService',
-      ['getFilteredIssueSuggestions$', 'addTaskFromExistingTaskOrIssue'],
+    const addTaskBarLocalSearchServiceSpy = jasmine.createSpyObj(
+      'AddTaskBarLocalSearchService',
+      ['getFilteredLocalTaskSuggestions$'],
     );
     const matDialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     const snackServiceSpy = jasmine.createSpyObj('SnackService', ['open']);
@@ -139,8 +139,8 @@ describe('AddTaskBarComponent Mentions Integration', () => {
         { provide: GlobalConfigService, useValue: globalConfigServiceSpy },
         { provide: DateAdapter, useValue: dateAdapter },
         {
-          provide: AddTaskBarIssueSearchService,
-          useValue: addTaskBarIssueSearchServiceSpy,
+          provide: AddTaskBarLocalSearchService,
+          useValue: addTaskBarLocalSearchServiceSpy,
         },
         { provide: MatDialog, useValue: matDialogSpy },
         { provide: SnackService, useValue: snackServiceSpy },
@@ -154,7 +154,9 @@ describe('AddTaskBarComponent Mentions Integration', () => {
 
     // tagsSubject is already created above and accessible throughout the test
 
-    addTaskBarIssueSearchServiceSpy.getFilteredIssueSuggestions$.and.returnValue(of([]));
+    addTaskBarLocalSearchServiceSpy.getFilteredLocalTaskSuggestions$.and.returnValue(
+      of([]),
+    );
 
     fixture.detectChanges();
   });

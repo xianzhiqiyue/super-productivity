@@ -32,21 +32,6 @@ import { GlobalConfigService } from '../../../features/config/global-config.serv
       </button>
     }
 
-    @if (isIssuesPanelEnabled()) {
-      <button
-        class="panel-btn e2e-toggle-issue-provider-panel"
-        [disabled]="!isRouteWithSidePanel()"
-        [class.isActive]="isShowIssuePanel()"
-        (click)="layoutService.toggleAddTaskPanel()"
-        mat-icon-button
-        matTooltip="{{ T.MH.TOGGLE_SHOW_ISSUE_PANEL | translate }} {{
-          kb()?.toggleIssuePanel ? '[' + kb()?.toggleIssuePanel + ']' : ''
-        }}"
-      >
-        <mat-icon>webhook</mat-icon>
-      </button>
-    }
-
     @if (isProjectNotesEnabled()) {
       <button
         class="panel-btn e2e-toggle-notes-btn"
@@ -117,12 +102,8 @@ export class DesktopPanelButtonsComponent {
   readonly kb = input<KeyboardConfig | null>();
   readonly isRouteWithSidePanel = input.required<boolean>();
   readonly isShowScheduleDayPanel = input.required<boolean>();
-  readonly isShowIssuePanel = input.required<boolean>();
   readonly isShowNotes = input.required<boolean>();
 
-  readonly isIssuesPanelEnabled = computed(
-    () => this._configService.appFeatures().isIssuesPanelEnabled,
-  );
   readonly isScheduleDayPanelEnabled = computed(
     () => this._configService.appFeatures().isScheduleDayPanelEnabled,
   );

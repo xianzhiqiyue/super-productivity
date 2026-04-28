@@ -9,7 +9,7 @@ import { WorkContextService } from '../../work-context/work-context.service';
 import { ProjectService } from '../../project/project.service';
 import { TagService } from '../../tag/tag.service';
 import { GlobalConfigService } from '../../config/global-config.service';
-import { AddTaskBarIssueSearchService } from './add-task-bar-issue-search.service';
+import { AddTaskBarLocalSearchService } from './add-task-bar-local-search.service';
 import { SnackService } from '../../../core/snack/snack.service';
 import { WorkContextType } from '../../work-context/work-context.model';
 import { Project } from '../../project/project.model';
@@ -54,7 +54,7 @@ describe('AddTaskBarComponent', () => {
   let mockStore: jasmine.SpyObj<Store>;
   let mockMatDialog: jasmine.SpyObj<MatDialog>;
   let mockSnackService: jasmine.SpyObj<SnackService>;
-  let mockAddTaskBarIssueSearchService: jasmine.SpyObj<AddTaskBarIssueSearchService>;
+  let mockAddTaskBarLocalSearchService: jasmine.SpyObj<AddTaskBarLocalSearchService>;
 
   // Mock data
   const mockProjects: Project[] = [
@@ -192,12 +192,14 @@ describe('AddTaskBarComponent', () => {
     mockStore.select.and.returnValue(of([]));
     mockMatDialog = jasmine.createSpyObj('MatDialog', ['open']);
     mockSnackService = jasmine.createSpyObj('SnackService', ['open']);
-    mockAddTaskBarIssueSearchService = jasmine.createSpyObj(
-      'AddTaskBarIssueSearchService',
-      ['getFilteredIssueSuggestions$', 'addTaskFromExistingTaskOrIssue'],
+    mockAddTaskBarLocalSearchService = jasmine.createSpyObj(
+      'AddTaskBarLocalSearchService',
+      ['getFilteredLocalTaskSuggestions$'],
     );
     // Setup method returns
-    mockAddTaskBarIssueSearchService.getFilteredIssueSuggestions$.and.returnValue(of([]));
+    mockAddTaskBarLocalSearchService.getFilteredLocalTaskSuggestions$.and.returnValue(
+      of([]),
+    );
 
     await TestBed.configureTestingModule({
       imports: [AddTaskBarComponent, NoopAnimationsModule, TranslateModule.forRoot()],
@@ -212,8 +214,8 @@ describe('AddTaskBarComponent', () => {
         { provide: MatDialog, useValue: mockMatDialog },
         { provide: SnackService, useValue: mockSnackService },
         {
-          provide: AddTaskBarIssueSearchService,
-          useValue: mockAddTaskBarIssueSearchService,
+          provide: AddTaskBarLocalSearchService,
+          useValue: mockAddTaskBarLocalSearchService,
         },
       ],
     }).compileComponents();
@@ -495,8 +497,8 @@ describe('AddTaskBarComponent', () => {
           { provide: MatDialog, useValue: mockMatDialog },
           { provide: SnackService, useValue: mockSnackService },
           {
-            provide: AddTaskBarIssueSearchService,
-            useValue: mockAddTaskBarIssueSearchService,
+            provide: AddTaskBarLocalSearchService,
+            useValue: mockAddTaskBarLocalSearchService,
           },
         ],
       }).compileComponents();

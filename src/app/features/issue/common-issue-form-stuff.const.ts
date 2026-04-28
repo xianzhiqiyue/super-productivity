@@ -20,7 +20,6 @@ import { IS_ANDROID_WEB_VIEW } from '../../util/is-android-web-view';
 //   props: {
 //     tag: 'h3',
 //     class: 'sub-section-heading-first',
-//     // text: T.F.JIRA.FORM_SECTION.CREDENTIALS,
 //     text: 'Credentials',
 //   },
 // };
@@ -32,7 +31,6 @@ import { IS_ANDROID_WEB_VIEW } from '../../util/is-android-web-view';
 //     props: {
 //       tag: 'h3',
 //       class: 'sub-section-heading',
-//       text: T.F.JIRA.FORM_SECTION.ADV_CFG,
 //     },
 //   };
 
@@ -73,46 +71,6 @@ export const ISSUE_PROVIDER_COMMON_FORM_FIELDS: LimitedFormlyFieldConfig<IssuePr
     //     label: T.F.CALDAV.FORM.IS_SEARCH_ISSUES_FROM_CALDAV,
     //   },
     // },
-    {
-      key: 'isAutoAddToBacklog',
-      type: 'checkbox',
-      expressions: {
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        'props.disabled': '!model.defaultProjectId',
-      },
-      props: {
-        label: T.F.ISSUE.FORM.AUTO_ADD_TO_BACKLOG,
-      },
-    },
-    {
-      key: 'isAutoPoll',
-      type: 'checkbox',
-      props: {
-        label: T.F.ISSUE.FORM.AUTO_POLL,
-      },
-    },
-    {
-      key: 'pollingMode',
-      type: 'select',
-      defaultValue: 'whenProjectOpen',
-      expressions: {
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        'props.disabled': '!model.isAutoPoll && !model.isAutoAddToBacklog',
-        // ICAL already polls globally via selectAllCalendarIssueTasks, so pollingMode has no effect
-        hide: 'model.issueProviderKey === "ICAL"',
-      },
-      props: {
-        label: T.F.ISSUE.FORM.POLLING_MODE,
-        description: T.F.ISSUE.FORM.POLLING_MODE_DESCRIPTION,
-        options: [
-          {
-            value: 'whenProjectOpen',
-            label: T.F.ISSUE.FORM.POLLING_MODE_WHEN_PROJECT_OPEN,
-          },
-          { value: 'always', label: T.F.ISSUE.FORM.POLLING_MODE_ALWAYS },
-        ],
-      },
-    },
     {
       key: 'defaultNote',
       type: 'textarea',

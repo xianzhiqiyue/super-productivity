@@ -50,12 +50,6 @@
                       class="context-tag"
                     ></tag>
                   }
-                  @if (item.issueType) {
-                    <mat-icon
-                      [svgIcon]="item.issueType | issueIcon"
-                      class="issue-icon"
-                    ></mat-icon>
-                  }
                   @if (item.isArchiveTask) {
                     <mat-icon class="archive-icon">archive</mat-icon>
                     <button

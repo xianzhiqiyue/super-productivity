@@ -16,7 +16,6 @@ import { DEFAULT_TAG } from '../tag.const';
 import { DEFAULT_PROJECT } from '../../project/project.const';
 import { TranslateService } from '@ngx-translate/core';
 import { DateTimeFormatService } from '../../../core/date-time-format/date-time-format.service';
-import { PluginIssueProviderRegistryService } from '../../../plugins/issue-provider/plugin-issue-provider-registry.service';
 
 describe('TagListComponent', () => {
   let component: TagListComponent;
@@ -94,13 +93,6 @@ describe('TagListComponent', () => {
       currentLocale: () => 'en',
     };
 
-    const pluginRegistryMock = {
-      registrationVersion: () => 0,
-      hasProvider: () => false,
-      getIcon: () => 'extension',
-      getHumanReadableName: () => 'Plugin',
-    };
-
     await TestBed.configureTestingModule({
       imports: [TagListComponent, NoopAnimationsModule],
       providers: [
@@ -108,10 +100,6 @@ describe('TagListComponent', () => {
         { provide: WorkContextService, useValue: workContextServiceMock },
         { provide: TranslateService, useValue: translateServiceMock },
         { provide: DateTimeFormatService, useValue: dateTimeFormatServiceMock },
-        {
-          provide: PluginIssueProviderRegistryService,
-          useValue: pluginRegistryMock,
-        },
       ],
     }).compileComponents();
 

@@ -22,6 +22,7 @@ import { GlobalConfigState } from '../global-config.model';
 import { SyncProviderId } from '../../../op-log/sync-providers/provider.const';
 import { AppDataComplete } from '../../../op-log/model/model-config';
 import { DEFAULT_GLOBAL_CONFIG } from '../default-global-config.const';
+import { DEFAULT_LANGUAGE } from '../../../core/locale.constants';
 
 describe('GlobalConfigReducer', () => {
   describe('loadAllData action', () => {
@@ -51,6 +52,85 @@ describe('GlobalConfigReducer', () => {
       );
 
       expect(result.misc.isDisableAnimations).toBe(true);
+    });
+
+    it('should force hidden upstream product surfaces off on load', () => {
+      const incomingConfig: GlobalConfigState = {
+        ...initialGlobalConfigState,
+        appFeatures: {
+          ...initialGlobalConfigState.appFeatures,
+          isIssuesPanelEnabled: true,
+          isDonatePageEnabled: true,
+        },
+      };
+
+      const result = globalConfigReducer(
+        initialGlobalConfigState,
+        loadAllData({
+          appDataComplete: { globalConfig: incomingConfig } as AppDataComplete,
+        }),
+      );
+
+      expect(result.appFeatures.isIssuesPanelEnabled).toBe(false);
+      expect(result.appFeatures.isDonatePageEnabled).toBe(false);
+    });
+
+    it('should normalize deleted theme, sound, and localization values on load', () => {
+      const incomingConfig: GlobalConfigState = {
+        ...initialGlobalConfigState,
+        misc: {
+          ...initialGlobalConfigState.misc,
+          customTheme: 'dracula',
+        },
+        sound: {
+          ...initialGlobalConfigState.sound,
+          doneSound: 'done7.mp3',
+          breakReminderSound: 'copper-bell-ding.mp3',
+          trackTimeSound: 'done1.mp3',
+        },
+        localization: {
+          ...initialGlobalConfigState.localization,
+          lng: 'en' as any,
+          dateTimeLocale: 'en-us' as any,
+        },
+      };
+
+      const result = globalConfigReducer(
+        initialGlobalConfigState,
+        loadAllData({
+          appDataComplete: { globalConfig: incomingConfig } as AppDataComplete,
+        }),
+      );
+
+      expect(result.misc.customTheme).toBe('default');
+      expect(result.sound.doneSound).toBe(DEFAULT_GLOBAL_CONFIG.sound.doneSound);
+      expect(result.sound.breakReminderSound).toBeNull();
+      expect(result.sound.trackTimeSound).toBeNull();
+      expect(result.localization.lng).toBe(DEFAULT_LANGUAGE);
+      expect(result.localization.dateTimeLocale).toBeNull();
+    });
+
+    it('should preserve explicit no-sound configuration on load', () => {
+      const incomingConfig: GlobalConfigState = {
+        ...initialGlobalConfigState,
+        sound: {
+          ...initialGlobalConfigState.sound,
+          doneSound: null,
+          breakReminderSound: null,
+          trackTimeSound: null,
+        },
+      };
+
+      const result = globalConfigReducer(
+        initialGlobalConfigState,
+        loadAllData({
+          appDataComplete: { globalConfig: incomingConfig } as AppDataComplete,
+        }),
+      );
+
+      expect(result.sound.doneSound).toBeNull();
+      expect(result.sound.breakReminderSound).toBeNull();
+      expect(result.sound.trackTimeSound).toBeNull();
     });
 
     it('should fill missing tasks config fields with defaults', () => {

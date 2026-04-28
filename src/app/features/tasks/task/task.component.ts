@@ -161,9 +161,7 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   // Determines if the toggle detail panel button should be visible
   isShowToggleButton = computed(() => {
     const t = this.task();
-    return (
-      t.notes || (t.issueId && t.issueType !== ICAL_TYPE) || this.isShowCloseButton()
-    );
+    return t.notes || this.isShowCloseButton();
   });
 
   // Determines which icon to show in the toggle button

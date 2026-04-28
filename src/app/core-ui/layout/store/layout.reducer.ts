@@ -4,7 +4,6 @@ import {
   hidePluginPanel,
   showAddTaskBar,
   showPluginPanel,
-  toggleIssuePanel,
   togglePluginPanel,
   toggleShowNotes,
   toggleTaskViewCustomizerPanel,
@@ -23,7 +22,6 @@ export const LAYOUT_FEATURE_NAME = 'layout';
 export interface LayoutState {
   isShowAddTaskBar: boolean;
   isShowNotes: boolean;
-  isShowIssuePanel: boolean;
   isShowCelebrate: boolean;
   isShowTaskViewCustomizerPanel: boolean;
   isShowPluginPanel: boolean;
@@ -34,7 +32,6 @@ export interface LayoutState {
 export const INITIAL_LAYOUT_STATE: LayoutState = {
   isShowAddTaskBar: false,
   isShowNotes: false,
-  isShowIssuePanel: false,
   isShowCelebrate: false,
   isShowTaskViewCustomizerPanel: false,
   isShowPluginPanel: false,
@@ -60,11 +57,6 @@ export const selectIsShowTaskViewCustomizerPanel = createSelector(
   (state) => state.isShowTaskViewCustomizerPanel,
 );
 
-export const selectIsShowIssuePanel = createSelector(
-  selectLayoutFeatureState,
-  (state) => state.isShowIssuePanel,
-);
-
 export const selectIsShowCelebrate = createSelector(
   selectLayoutFeatureState,
   (state) => state.isShowCelebrate,
@@ -87,7 +79,6 @@ export const selectIsShowScheduleDayPanel = createSelector(
 
 const ALL_PANEL_CONTENT_HIDDEN: Partial<LayoutState> = {
   isShowNotes: false,
-  isShowIssuePanel: false,
   isShowTaskViewCustomizerPanel: false,
   isShowPluginPanel: false,
   activePluginId: null,
@@ -116,12 +107,6 @@ const _reducer = createReducer<LayoutState>(
   on(hideNonTaskSidePanelContent, (state) => ({
     ...state,
     ...ALL_PANEL_CONTENT_HIDDEN,
-  })),
-
-  on(toggleIssuePanel, (state) => ({
-    ...state,
-    ...ALL_PANEL_CONTENT_HIDDEN,
-    isShowIssuePanel: !state.isShowIssuePanel,
   })),
 
   on(showPluginPanel, (state, { pluginId }) => ({

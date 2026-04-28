@@ -33,7 +33,6 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import { MatOption } from '@angular/material/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IssueIconPipe } from '../../issue/issue-icon/issue-icon.pipe';
 import { TagComponent } from '../../tag/tag/tag.component';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 
@@ -54,7 +53,6 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
     MatAutocomplete,
     MatOption,
     TranslatePipe,
-    IssueIconPipe,
     TagComponent,
   ],
 })

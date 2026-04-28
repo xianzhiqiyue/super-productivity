@@ -690,15 +690,15 @@ function _migration44LocalizationAndAppFeatures(
     });
   }
 
-  // 3. Rename zh_tw language
+  // 3. Normalize legacy Chinese language variants to Simplified Chinese
   if (
     oldLangSection &&
     typeof oldLangSection === 'object' &&
-    oldLangSection?.lng === 'zh_tw'
+    ['zh_tw', 'zh-tw', 'zh'].includes(oldLangSection?.lng)
   ) {
     data.globalConfig.localization = {
       ...data.globalConfig.localization,
-      lng: LanguageCode.zh_tw,
+      lng: LanguageCode.zh,
     };
   }
 

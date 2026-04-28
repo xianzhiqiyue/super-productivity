@@ -49,9 +49,7 @@
     <mat-icon svgIcon="remove_today"></mat-icon>
   </button>
 }
-@if (
-  !task().notes && (!task().issueId || task().issueType === ICAL_TYPE) && !isSelected()
-) {
+@if (!task().notes && !isSelected()) {
   <button
     (click)="parent.toggleShowDetailPanel()"
     title="{{ T.F.TASK.CMP.TOGGLE_DETAIL_PANEL | translate }} {{

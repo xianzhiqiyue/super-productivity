@@ -116,7 +116,6 @@ export class MobileBottomNavComponent {
 
   // Panel state signals from layout service
   readonly isShowNotes = this._layoutService.isShowNotes;
-  readonly isShowIssuePanel = this._layoutService.isShowIssuePanel;
 
   // Navigation methods
   showAddTaskBar(): void {
@@ -139,10 +138,6 @@ export class MobileBottomNavComponent {
     if (button.onClick) {
       button.onClick();
     }
-  }
-
-  toggleIssuePanel(): void {
-    this._layoutService.toggleAddTaskPanel();
   }
 
   toggleNotes(): void {

@@ -43,7 +43,7 @@
             class="task-title"
           ></task-title>
 
-          @if (t.tagIds?.length || t.projectId || t.repeatCfgId || t.issueId) {
+          @if (t.tagIds?.length || t.projectId || t.repeatCfgId) {
             <tag-list
               [task]="t"
               [isShowProjectTagNever]="isInSubTaskList()"

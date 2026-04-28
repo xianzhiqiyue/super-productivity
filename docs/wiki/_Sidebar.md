@@ -1,4 +1,5 @@
 <!-- pyml disable md041 -->
+
 ## [[1.00-Quickstarts]]
 
 - [[1.01-First-Steps]]
@@ -27,7 +28,6 @@
 - [[2.12-Package-the-App]]
 - [[2.14-Build-for-Android]]
 - [[2.15-Develop-a-Plugin]]
-- [[2.17-Add-a-New-Issue-Integration]]
 
 ## [[3.00-Reference]]
 
@@ -37,7 +37,6 @@
 - [[3.04-Short-Syntax]]
 - [[3.05-Web-App-vs-Desktop]]
 - [[3.06-User-Data]]
-- [[3.07-Issue-Integration-Comparison]]
 - [[3.08-Sync-Integration-Comparison]]
 - [[3.09-Theming]]
 

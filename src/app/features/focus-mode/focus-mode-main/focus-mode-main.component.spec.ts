@@ -9,7 +9,6 @@ import { FocusModeMainComponent } from './focus-mode-main.component';
 import { GlobalConfigService } from '../../config/global-config.service';
 import { TaskService } from '../../tasks/task.service';
 import { TaskAttachmentService } from '../../tasks/task-attachment/task-attachment.service';
-import { IssueService } from '../../issue/issue.service';
 import { SimpleCounterService } from '../../simple-counter/simple-counter.service';
 import { FocusModeService } from '../focus-mode.service';
 import { FocusMainUIState, FocusModeMode } from '../focus-mode.model';
@@ -43,7 +42,6 @@ describe('FocusModeMainComponent', () => {
   let mockStore: MockStore;
   let mockTaskService: jasmine.SpyObj<TaskService>;
   let mockTaskAttachmentService: jasmine.SpyObj<TaskAttachmentService>;
-  let mockIssueService: jasmine.SpyObj<IssueService>;
   let focusModeServiceSpy: jasmine.SpyObj<FocusModeService>;
   let currentTaskSubject: BehaviorSubject<TaskCopy | null>;
   let mockMatDialog: jasmine.SpyObj<MatDialog>;
@@ -81,11 +79,6 @@ describe('FocusModeMainComponent', () => {
     const taskAttachmentServiceSpy = jasmine.createSpyObj('TaskAttachmentService', [
       'createFromDrop',
     ]);
-
-    const issueServiceSpy = jasmine.createSpyObj('IssueService', ['issueLink']);
-    issueServiceSpy.issueLink.and.returnValue(
-      Promise.resolve('https://github.com/test/repo/issues/123'),
-    );
 
     const simpleCounterServiceSpy = jasmine.createSpyObj('SimpleCounterService', ['']);
 
@@ -125,7 +118,6 @@ describe('FocusModeMainComponent', () => {
         { provide: GlobalConfigService, useValue: globalConfigServiceSpy },
         { provide: TaskService, useValue: taskServiceSpy },
         { provide: TaskAttachmentService, useValue: taskAttachmentServiceSpy },
-        { provide: IssueService, useValue: issueServiceSpy },
         { provide: SimpleCounterService, useValue: simpleCounterServiceSpy },
         { provide: FocusModeService, useValue: focusModeServiceSpy },
         { provide: MatDialog, useValue: mockMatDialog },
@@ -146,7 +138,6 @@ describe('FocusModeMainComponent', () => {
     mockTaskAttachmentService = TestBed.inject(
       TaskAttachmentService,
     ) as jasmine.SpyObj<TaskAttachmentService>;
-    mockIssueService = TestBed.inject(IssueService) as jasmine.SpyObj<IssueService>;
 
     fixture.detectChanges();
     (mockStore.dispatch as jasmine.Spy).calls.reset();
@@ -172,44 +163,6 @@ describe('FocusModeMainComponent', () => {
 
     it('should initialize isDragOver to false', () => {
       expect(component.isDragOver()).toBe(false);
-    });
-  });
-
-  describe('issue URL observable', () => {
-    it('should create issue URL for task with issue data', (done) => {
-      component.issueUrl$.subscribe((url) => {
-        expect(url).toBe('https://github.com/test/repo/issues/123');
-        expect(mockIssueService.issueLink).toHaveBeenCalledWith(
-          'GITHUB',
-          '123',
-          'provider-1',
-        );
-        done();
-      });
-    });
-
-    it('should return null for task without issue data', (done) => {
-      const taskWithoutIssue = {
-        ...mockTask,
-        issueType: undefined,
-        issueId: undefined,
-        issueProviderId: undefined,
-      };
-      currentTaskSubject.next(taskWithoutIssue);
-
-      component.issueUrl$.subscribe((url) => {
-        expect(url).toBeNull();
-        done();
-      });
-    });
-
-    it('should return null when no current task', (done) => {
-      currentTaskSubject.next(null);
-
-      component.issueUrl$.subscribe((url) => {
-        expect(url).toBeNull();
-        done();
-      });
     });
   });
 
@@ -596,9 +549,6 @@ describe('FocusModeMainComponent - notes panel (issue #5752)', () => {
       'createFromDrop',
     ]);
 
-    const issueServiceSpy = jasmine.createSpyObj('IssueService', ['issueLink']);
-    issueServiceSpy.issueLink.and.returnValue(Promise.resolve('https://example.com'));
-
     const simpleCounterServiceSpy = jasmine.createSpyObj('SimpleCounterService', [''], {
       enabledSimpleCounters$: of([]),
     });
@@ -641,7 +591,6 @@ describe('FocusModeMainComponent - notes panel (issue #5752)', () => {
         { provide: GlobalConfigService, useValue: globalConfigServiceSpy },
         { provide: TaskService, useValue: taskServiceSpy },
         { provide: TaskAttachmentService, useValue: taskAttachmentServiceSpy },
-        { provide: IssueService, useValue: issueServiceSpy },
         { provide: SimpleCounterService, useValue: simpleCounterServiceSpy },
         { provide: FocusModeService, useValue: focusModeServiceMock },
         { provide: MatDialog, useValue: mockMatDialog },
@@ -790,9 +739,6 @@ describe('FocusModeMainComponent - sync with tracking (issue #6009)', () => {
       'createFromDrop',
     ]);
 
-    const issueServiceSpy = jasmine.createSpyObj('IssueService', ['issueLink']);
-    issueServiceSpy.issueLink.and.returnValue(Promise.resolve('https://example.com'));
-
     const simpleCounterServiceSpy = jasmine.createSpyObj('SimpleCounterService', [''], {
       enabledSimpleCounters$: of([]),
     });
@@ -832,7 +778,6 @@ describe('FocusModeMainComponent - sync with tracking (issue #6009)', () => {
         { provide: GlobalConfigService, useValue: globalConfigServiceSpy },
         { provide: TaskService, useValue: taskServiceSpy },
         { provide: TaskAttachmentService, useValue: taskAttachmentServiceSpy },
-        { provide: IssueService, useValue: issueServiceSpy },
         { provide: SimpleCounterService, useValue: simpleCounterServiceSpy },
         { provide: FocusModeService, useValue: focusModeServiceMock },
         { provide: MatDialog, useValue: mockMatDialog },

@@ -32,8 +32,6 @@ import { Store } from '@ngrx/store';
 import { moveItemBeforeItem } from '../../../util/move-item-before-item';
 import { DropListService } from '../../../core-ui/drop-list/drop-list.service';
 import { LayoutService } from '../../../core-ui/layout/layout.service';
-import { IssueService } from '../../issue/issue.service';
-import { SearchResultItem } from '../../issue/issue.model';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { TaskComponent } from '../task/task.component';
@@ -73,7 +71,6 @@ export class TaskListComponent implements OnDestroy, AfterViewInit {
   private _taskService = inject(TaskService);
   private _workContextService = inject(WorkContextService);
   private _store = inject(Store);
-  private _issueService = inject(IssueService);
   private _taskViewCustomizerService = inject(TaskViewCustomizerService);
   private _scheduleExternalDragService = inject(ScheduleExternalDragService);
   dropListService = inject(DropListService);
@@ -189,11 +186,7 @@ export class TaskListComponent implements OnDestroy, AfterViewInit {
 
   async drop(
     srcFilteredTasks: TaskWithSubTasks[],
-    ev: CdkDragDrop<
-      DropModelDataForList,
-      DropModelDataForList | string,
-      TaskWithSubTasks | SearchResultItem
-    >,
+    ev: CdkDragDrop<DropModelDataForList, DropModelDataForList, TaskWithSubTasks>,
   ): Promise<void> {
     const srcListData = ev.previousContainer.data;
     const targetListData = ev.container.data;
@@ -210,12 +203,6 @@ export class TaskListComponent implements OnDestroy, AfterViewInit {
     }
 
     const targetTask = targetListData.filteredTasks[ev.currentIndex] as TaskCopy;
-
-    if ('issueData' in draggedTask) {
-      return this._addFromIssuePanel(draggedTask, srcListData as string);
-    } else if (typeof srcListData === 'string') {
-      throw new Error('Should not happen 2');
-    }
 
     if (targetTask && targetTask.id === draggedTask.id) {
       return;
@@ -276,21 +263,6 @@ export class TaskListComponent implements OnDestroy, AfterViewInit {
     );
 
     this._taskViewCustomizerService.setSort(DEFAULT_OPTIONS.sort);
-  }
-
-  async _addFromIssuePanel(
-    item: SearchResultItem,
-    issueProviderId: string,
-  ): Promise<void> {
-    if (!item.issueType || !item.issueData || !issueProviderId) {
-      throw new Error('No issueData');
-    }
-
-    await this._issueService.addTaskFromIssue({
-      issueDataReduced: item.issueData,
-      issueProviderId: issueProviderId,
-      issueProviderKey: item.issueType,
-    });
   }
 
   private _move(

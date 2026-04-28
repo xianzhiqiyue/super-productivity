@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import {
   AUTO_SWITCH_LNGS,
   DEFAULT_LANGUAGE,
+  DEFAULT_LOCALE,
   LanguageCode,
   RTL_LANGUAGES,
 } from '../../core/locale.constants';
@@ -60,7 +61,7 @@ export class LanguageService {
     this._isRTL.set(this._checkIsRTL(lng));
     this._translateService.use(lng);
 
-    this._dateTimeFormatService.setDateAdapterLocale(lng);
+    this._dateTimeFormatService.setDateAdapterLocale(DEFAULT_LOCALE);
   }
 
   private _checkIsRTL(lng: LanguageCode): boolean {

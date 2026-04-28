@@ -21,7 +21,6 @@ const createTask = (overrides: Partial<Task> = {}): Task =>
     parentId: null,
     projectId: null,
     tagIds: ['tag-1'],
-    issueType: null,
     timeSpentOnDay: {},
     created: 1000,
     subTaskIds: [],

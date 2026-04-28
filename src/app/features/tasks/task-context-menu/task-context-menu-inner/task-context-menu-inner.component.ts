@@ -22,7 +22,7 @@ import {
   MatMenuTrigger,
 } from '@angular/material/menu';
 import { Task, TaskCopy, TaskWithSubTasks } from '../../task.model';
-import { EMPTY, forkJoin, from, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { EMPTY, forkJoin, Observable, ReplaySubject, Subject } from 'rxjs';
 import {
   concatMap,
   delay,
@@ -38,7 +38,6 @@ import { Project } from '../../../project/project.model';
 import { TaskService } from '../../task.service';
 import { TaskRepeatCfgService } from '../../../task-repeat-cfg/task-repeat-cfg.service';
 import { MatDialog } from '@angular/material/dialog';
-import { IssueService } from '../../../issue/issue.service';
 import { TaskAttachmentService } from '../../task-attachment/task-attachment.service';
 import { SnackService } from '../../../../core/snack/snack.service';
 import { ProjectService } from '../../../project/project.service';
@@ -66,7 +65,6 @@ import { addSubTask } from '../../../tasks/store/task.actions';
 import { combineDateAndTime } from '../../../../util/combine-date-and-time';
 import { DateAdapter } from '@angular/material/core';
 import { ICAL_TYPE } from '../../../issue/issue.const';
-import { IssueIconPipe } from '../../../issue/issue-icon/issue-icon.pipe';
 import { showFocusOverlay } from '../../../focus-mode/store/focus-mode.actions';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TagService } from '../../../tag/tag.service';
@@ -92,7 +90,6 @@ import { DEFAULT_GLOBAL_CONFIG } from 'src/app/features/config/default-global-co
     MatMenuTrigger,
     MatIconButton,
     MatTooltip,
-    IssueIconPipe,
     MenuTouchFixDirective,
   ],
   templateUrl: './task-context-menu-inner.component.html',
@@ -105,7 +102,6 @@ export class TaskContextMenuInnerComponent implements AfterViewInit, OnDestroy {
   private readonly _taskService = inject(TaskService);
   private readonly _taskRepeatCfgService = inject(TaskRepeatCfgService);
   private readonly _matDialog = inject(MatDialog);
-  private readonly _issueService = inject(IssueService);
   private readonly _attachmentService = inject(TaskAttachmentService);
   private readonly _elementRef = inject(ElementRef);
   private readonly _snackService = inject(SnackService);
@@ -149,14 +145,6 @@ export class TaskContextMenuInnerComponent implements AfterViewInit, OnDestroy {
   isBacklog: boolean = false;
 
   private _task$: ReplaySubject<TaskWithSubTasks | Task> = new ReplaySubject(1);
-  issueUrl$: Observable<string | null> = this._task$.pipe(
-    switchMap((v) => {
-      return v.issueType && v.issueId && v.issueProviderId
-        ? from(this._issueService.issueLink(v.issueType, v.issueId, v.issueProviderId))
-        : of(null);
-    }),
-    take(1),
-  );
   moveToProjectList$: Observable<Project[]> = this._task$.pipe(
     map((t) => t.projectId),
     distinctUntilChanged(),
@@ -378,10 +366,6 @@ export class TaskContextMenuInnerComponent implements AfterViewInit, OnDestroy {
         taskId: this.task.id,
       }),
     );
-  }
-
-  updateIssueData(): void {
-    this._issueService.refreshIssueTask(this.task, true, true);
   }
 
   async deleteTask(): Promise<void> {

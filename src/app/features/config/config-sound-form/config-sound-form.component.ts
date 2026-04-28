@@ -17,6 +17,7 @@ import { MatOption } from '@angular/material/core';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../../t.const';
+import { normalizeConfigSoundFile } from '../sound.const';
 
 const sectionKey = 'sound';
 
@@ -93,13 +94,19 @@ export class ConfigSoundFormComponent {
         .patchValue(this.config.volume, { emitEvent: false, onlySelf: true });
       this.soundForm
         .get('doneSound')!
-        .patchValue(this.config.doneSound, { emitEvent: false, onlySelf: true });
+        .patchValue(normalizeConfigSoundFile(this.config.doneSound), {
+          emitEvent: false,
+          onlySelf: true,
+        });
       this.soundForm
         .get('breakReminderSound')!
-        .patchValue(this.config.breakReminderSound, { emitEvent: false, onlySelf: true });
+        .patchValue(normalizeConfigSoundFile(this.config.breakReminderSound), {
+          emitEvent: false,
+          onlySelf: true,
+        });
       this.soundForm
         .get('trackTimeSound')!
-        .patchValue(this.config.trackTimeSound || null, {
+        .patchValue(normalizeConfigSoundFile(this.config.trackTimeSound), {
           emitEvent: false,
           onlySelf: true,
         });
@@ -122,9 +129,9 @@ export class ConfigSoundFormComponent {
       cfg.breakReminderSound !== this.config?.breakReminderSound &&
       cfg.breakReminderSound
     ) {
-      playSound(cfg.breakReminderSound, cfg.volume);
+      playSound(normalizeConfigSoundFile(cfg.breakReminderSound) || '', cfg.volume);
     } else if (cfg.trackTimeSound !== this.config?.trackTimeSound && cfg.trackTimeSound) {
-      playSound(cfg.trackTimeSound, cfg.volume);
+      playSound(normalizeConfigSoundFile(cfg.trackTimeSound) || '', cfg.volume);
     } else {
       playDoneSound(cfg);
     }

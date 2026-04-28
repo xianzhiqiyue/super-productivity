@@ -4,10 +4,12 @@ import {
   issueProvidersFeature,
 } from './issue-provider.reducer';
 import {
+  ActiveIssueProvider,
   IssueProvider,
   IssueProviderCalendar,
-  IssueProviderKey,
+  IssueProviderKeyOrLegacy,
   IssueProviderState,
+  isValidIssueProviderKey,
 } from '../issue.model';
 import { ICAL_TYPE } from '../issue.const';
 
@@ -21,10 +23,12 @@ export const { selectIds, selectEntities, selectAll, selectTotal } =
 export const selectEnabledIssueProviders = createSelector(
   selectAll,
 
-  (issueProviders: IssueProvider[]): IssueProvider[] =>
+  (issueProviders: IssueProvider[]): ActiveIssueProvider[] =>
     issueProviders.filter(
-      // TODO fix type
-      (issueProvider: IssueProvider) => issueProvider && (issueProvider as any).isEnabled,
+      (issueProvider): issueProvider is ActiveIssueProvider =>
+        !!issueProvider &&
+        issueProvider.isEnabled &&
+        isValidIssueProviderKey(issueProvider.issueProviderKey),
     ),
 );
 
@@ -39,7 +43,7 @@ export const selectIssueProvidersWithDisabledLast = createSelector(
 
 export const selectIssueProviderById = <T extends IssueProvider>(
   id: string,
-  issueProviderKey: IssueProviderKey | null,
+  issueProviderKey: IssueProviderKeyOrLegacy | null,
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 ) =>
   createSelector(selectIssueProviderState, ({ entities }) => {

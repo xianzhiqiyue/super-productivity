@@ -34,10 +34,7 @@ import { T } from '../t.const';
 import { PluginLog } from '../core/log';
 import { PluginI18nService } from './plugin-i18n.service';
 import { Store } from '@ngrx/store';
-import { issueProvidersFeature } from '../features/issue/store/issue-provider.reducer';
 import { selectIsDominaModeConfig } from '../features/config/store/global-config.reducer';
-import { PluginIssueProviderRegistryService } from './issue-provider/plugin-issue-provider-registry.service';
-import { IssueSyncAdapterRegistryService } from '../features/issue/two-way-sync/issue-sync-adapter-registry.service';
 
 const BUNDLED_PLUGIN_PATHS = [
   'assets/bundled-plugins/yesterday-tasks-plugin',
@@ -45,12 +42,8 @@ const BUNDLED_PLUGIN_PATHS = [
   'assets/bundled-plugins/api-test-plugin',
   'assets/bundled-plugins/procrastination-buster',
   'assets/bundled-plugins/automations',
-  'assets/bundled-plugins/github-issue-provider',
-  'assets/bundled-plugins/clickup-issue-provider',
   'assets/bundled-plugins/brain-dump',
   'assets/bundled-plugins/voice-reminder',
-  'assets/bundled-plugins/google-calendar-provider',
-  'assets/bundled-plugins/caldav-calendar-provider',
 ] as const;
 
 @Injectable({
@@ -71,10 +64,6 @@ export class PluginService implements OnDestroy {
   private readonly _translateService = inject(TranslateService);
   private readonly _pluginI18nService = inject(PluginI18nService);
   private readonly _store = inject(Store);
-  private readonly _pluginIssueProviderRegistry = inject(
-    PluginIssueProviderRegistryService,
-  );
-  private readonly _syncAdapterRegistry = inject(IssueSyncAdapterRegistryService);
 
   private _isInitialized = false;
   private _loadedPlugins: PluginInstance[] = [];
@@ -131,29 +120,6 @@ export class PluginService implements OnDestroy {
           let isEnabled = await this._pluginMetaPersistenceService.isPluginEnabled(
             manifest.id,
           );
-
-          // Auto-enable bundled plugins that replace built-in issue providers,
-          // but only if the user has never interacted with the plugin before.
-          // If metadata exists (even with isEnabled: false), the user explicitly disabled it.
-          if (!isEnabled && manifest.issueProvider?.issueProviderKey) {
-            const hasMetadata =
-              await this._pluginMetaPersistenceService.hasPluginMetadata(manifest.id);
-            if (!hasMetadata) {
-              const shouldAutoEnable = await this._shouldAutoEnableMigrationPlugin(
-                manifest.issueProvider.issueProviderKey,
-              );
-              if (shouldAutoEnable) {
-                isEnabled = true;
-                await this._pluginMetaPersistenceService.setPluginEnabled(
-                  manifest.id,
-                  true,
-                );
-                PluginLog.log(
-                  `Auto-enabled bundled plugin '${manifest.id}' (replaces built-in ${manifest.issueProvider.issueProviderKey} provider)`,
-                );
-              }
-            }
-          }
 
           // Auto-enable voice-reminder plugin if domina mode was enabled,
           // and migrate config so users keep their settings.
@@ -288,24 +254,6 @@ export class PluginService implements OnDestroy {
   }
 
   /**
-   * Check if a migration plugin should be auto-enabled because existing
-   * issue providers with the matching key exist in the store.
-   */
-  private async _shouldAutoEnableMigrationPlugin(
-    issueProviderKey: string,
-  ): Promise<boolean> {
-    try {
-      const allProviders = await this._store
-        .select(issueProvidersFeature.selectAll)
-        .pipe(take(1))
-        .toPromise();
-      return allProviders?.some((p) => p.issueProviderKey === issueProviderKey) ?? false;
-    } catch {
-      return false;
-    }
-  }
-
-  /**
    * Migrate domina mode (voice reminder) config to the voice-reminder plugin.
    * Returns true if migration was performed (domina mode was enabled).
    */
@@ -333,40 +281,6 @@ export class PluginService implements OnDestroy {
       PluginLog.err('Failed to migrate voice reminder config from domina mode:', e);
       return false;
     }
-  }
-
-  /**
-   * Returns discovered issue provider plugins that are NOT yet enabled.
-   * Used by the issue-provider setup overview to show available plugins.
-   */
-  getDisabledIssueProviderPlugins(): Array<{
-    pluginId: string;
-    name: string;
-    icon: string;
-    issueProviderKey: string;
-    useAgendaView: boolean;
-  }> {
-    const result: Array<{
-      pluginId: string;
-      name: string;
-      icon: string;
-      issueProviderKey: string;
-      useAgendaView: boolean;
-    }> = [];
-    for (const [, state] of this._pluginStates()) {
-      if (!state.isEnabled && state.manifest.type === 'issueProvider') {
-        result.push({
-          pluginId: state.manifest.id,
-          name: state.manifest.name,
-          icon: state.manifest.issueProvider?.icon || 'extension',
-          issueProviderKey:
-            state.manifest.issueProvider?.issueProviderKey ??
-            `plugin:${state.manifest.id}`,
-          useAgendaView: state.manifest.issueProvider?.useAgendaView ?? false,
-        });
-      }
-    }
-    return result;
   }
 
   /**
@@ -800,7 +714,6 @@ export class PluginService implements OnDestroy {
             minSupVersion: 'unknown',
             hooks: [],
             permissions: [],
-            type: 'standard',
           },
           loaded: false,
           isEnabled: false,
@@ -1262,7 +1175,6 @@ export class PluginService implements OnDestroy {
           minSupVersion: 'unknown',
           hooks: [],
           permissions: [],
-          type: 'standard',
         },
         loaded: false,
         isEnabled: false,
@@ -1370,13 +1282,6 @@ export class PluginService implements OnDestroy {
     const index = this._loadedPlugins.findIndex((p) => p.manifest.id === pluginId);
     if (index !== -1) {
       this._loadedPlugins.splice(index, 1);
-    }
-
-    // Unregister issue provider and sync adapter from their registries
-    const registeredKey = this._pluginIssueProviderRegistry.getRegisteredKey(pluginId);
-    this._pluginIssueProviderRegistry.unregister(pluginId);
-    if (registeredKey) {
-      this._syncAdapterRegistry.unregister(registeredKey);
     }
 
     // Unregister hooks, translations, and unload from runner

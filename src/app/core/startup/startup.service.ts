@@ -25,7 +25,6 @@ import { map, take } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { selectSyncConfig } from '../../features/config/store/global-config.reducer';
-import { selectEnabledIssueProviders } from '../../features/issue/store/issue-provider.selectors';
 import { SyncProviderId } from '../../op-log/sync-providers/provider.const';
 import { GlobalConfigState } from '../../features/config/global-config.model';
 import { IPC } from '../../../../electron/shared-with-frontend/ipc-events.const';
@@ -271,16 +270,12 @@ export class StartupService {
   }
 
   private _initOfflineBanner(): void {
-    const needsInternet$ = combineLatest([
-      this._store.select(selectSyncConfig),
-      this._store.select(selectEnabledIssueProviders),
-    ]).pipe(
-      map(([syncConfig, enabledIssueProviders]) => {
+    const needsInternet$ = this._store.select(selectSyncConfig).pipe(
+      map((syncConfig) => {
         const hasCloudSync =
           syncConfig.syncProvider !== null &&
           syncConfig.syncProvider !== SyncProviderId.LocalFile;
-        const hasIssueProviders = enabledIssueProviders.length > 0;
-        return hasCloudSync || hasIssueProviders;
+        return hasCloudSync;
       }),
     );
 

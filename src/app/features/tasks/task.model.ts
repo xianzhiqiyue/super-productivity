@@ -1,4 +1,4 @@
-import { IssueProviderKey } from '../issue/issue.model';
+import { IssueProviderKeyOrLegacy } from '../issue/issue.model';
 import { EntityState } from '@ngrx/entity';
 import { TaskAttachment } from './task-attachment/task-attachment.model';
 // Import the unified Task type from plugin-api
@@ -59,7 +59,7 @@ export interface IssueFieldsForTask {
   // NOTE: keep in mind that the issueId is not unique (especially for github)
   issueId?: string;
   issueProviderId?: string;
-  issueType?: IssueProviderKey;
+  issueType?: IssueProviderKeyOrLegacy;
   issueWasUpdated?: boolean;
   // TODO remove null again
   issueLastUpdated?: number | null;

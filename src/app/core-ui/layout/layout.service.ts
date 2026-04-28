@@ -1,11 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   hideAddTaskBar,
-  hideIssuePanel,
   hideNonTaskSidePanelContent,
   hideTaskViewCustomizerPanel,
   showAddTaskBar,
-  toggleIssuePanel,
   toggleShowNotes,
   toggleTaskViewCustomizerPanel,
   toggleScheduleDayPanel,
@@ -16,7 +14,6 @@ import { select, Store } from '@ngrx/store';
 import {
   LayoutState,
   selectIsShowAddTaskBar,
-  selectIsShowIssuePanel,
   selectIsShowNotes,
   selectIsShowTaskViewCustomizerPanel,
   selectIsShowScheduleDayPanel,
@@ -53,10 +50,6 @@ export class LayoutService {
   readonly isShowAddTaskBar$: Observable<boolean> = this._store$.pipe(
     select(selectIsShowAddTaskBar),
   );
-  readonly isShowIssuePanel$: Observable<boolean> = this._store$.pipe(
-    select(selectIsShowIssuePanel),
-  );
-
   readonly selectedTimeView = signal<'week' | 'month'>('week');
   readonly isWorkViewScrolled = signal<boolean>(false);
   readonly isShowAddTaskBar = toSignal(this.isShowAddTaskBar$, { initialValue: false });
@@ -93,8 +86,6 @@ export class LayoutService {
     this._store$.pipe(select(selectIsShowTaskViewCustomizerPanel)),
     { initialValue: false },
   );
-
-  readonly isShowIssuePanel = toSignal(this.isShowIssuePanel$, { initialValue: false });
 
   readonly isShowScheduleDayPanel = toSignal(
     this._store$.pipe(select(selectIsShowScheduleDayPanel)),
@@ -270,14 +261,6 @@ export class LayoutService {
 
   hideNotes(): void {
     this._store$.dispatch(hideNonTaskSidePanelContent());
-  }
-
-  toggleAddTaskPanel(): void {
-    this._store$.dispatch(toggleIssuePanel());
-  }
-
-  hideAddTaskPanel(): void {
-    this._store$.dispatch(hideIssuePanel());
   }
 
   toggleTaskViewCustomizerPanel(): void {

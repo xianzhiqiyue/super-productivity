@@ -20,6 +20,8 @@ describe('AddTaskBarParserService', () => {
       'updateEstimate',
       'updateDate',
       'updateAttachments',
+      'updatePreview',
+      'clearPreview',
       'isAutoDetected',
       'state',
     ]);
@@ -91,16 +93,20 @@ describe('AddTaskBarParserService', () => {
       mockStateService.setAutoDetectedProjectId.calls.reset();
       mockStateService.updateProjectId.calls.reset();
       mockStateService.updateAttachments.calls.reset();
+      mockStateService.updatePreview.calls.reset();
+      mockStateService.clearPreview.calls.reset();
     });
 
     it('should handle empty text', async () => {
       await service.parseAndUpdateText('', null, [], [], null as any);
       expect(mockStateService.updateCleanText).not.toHaveBeenCalled();
+      expect(mockStateService.clearPreview).toHaveBeenCalled();
     });
 
     it('should handle null config', async () => {
       await service.parseAndUpdateText('test task', null, [], [], null as any);
       expect(mockStateService.updateCleanText).not.toHaveBeenCalled();
+      expect(mockStateService.clearPreview).toHaveBeenCalled();
     });
 
     it('should ignore stale parse results after resetPreviousResult', async () => {
@@ -116,6 +122,27 @@ describe('AddTaskBarParserService', () => {
       await parsePromise;
 
       expect(mockStateService.updateCleanText).not.toHaveBeenCalled();
+      expect(mockStateService.updatePreview).not.toHaveBeenCalled();
+    });
+
+    it('should update preview after successful parse without changing submit behavior', async () => {
+      await service.parseAndUpdateText(
+        'Simple task',
+        mockConfig,
+        mockProjects,
+        mockTags,
+        mockDefaultProject,
+      );
+
+      expect(mockStateService.updatePreview).toHaveBeenCalled();
+      const preview = mockStateService.updatePreview.calls.mostRecent().args[0];
+      expect(preview?.draft.title).toBe('Simple task');
+      expect(preview?.visibleFields[0]).toEqual(
+        jasmine.objectContaining({
+          field: 'title',
+          value: 'Simple task',
+        }),
+      );
     });
 
     describe('Date Parsing', () => {
@@ -137,6 +164,7 @@ describe('AddTaskBarParserService', () => {
           remindOption: null,
           attachments: [],
           repeatQuickSetting: null,
+          preview: null,
         };
         mockStateService.state.and.returnValue(mockState);
 
@@ -175,6 +203,7 @@ describe('AddTaskBarParserService', () => {
           remindOption: null,
           attachments: [],
           repeatQuickSetting: null,
+          preview: null,
         };
         mockStateService.state.and.returnValue(mockState);
 
@@ -210,6 +239,7 @@ describe('AddTaskBarParserService', () => {
           remindOption: null,
           attachments: [],
           repeatQuickSetting: null,
+          preview: null,
         };
         mockStateService.state.and.returnValue(mockState);
 
@@ -433,6 +463,7 @@ describe('AddTaskBarParserService', () => {
   describe('resetPreviousResult', () => {
     it('should reset previous result without error', async () => {
       expect(() => service.resetPreviousResult()).not.toThrow();
+      expect(mockStateService.clearPreview).toHaveBeenCalled();
     });
   });
 
@@ -631,6 +662,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -666,6 +698,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -703,6 +736,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -738,6 +772,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -772,6 +807,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -890,6 +926,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -924,6 +961,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -958,6 +996,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -990,6 +1029,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -1023,6 +1063,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -1066,6 +1107,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -1094,6 +1136,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -1142,6 +1185,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 
@@ -1184,6 +1228,7 @@ describe('AddTaskBarParserService', () => {
         remindOption: null,
         attachments: [],
         repeatQuickSetting: null,
+        preview: null,
       };
       mockStateService.state.and.returnValue(mockState);
 

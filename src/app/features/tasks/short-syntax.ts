@@ -8,6 +8,7 @@ import { isImageUrlSimple } from '../../util/is-image-url';
 import { TaskAttachment } from './task-attachment/task-attachment.model';
 import { nanoid } from 'nanoid';
 import type { Chrono, ParsingContext, ParsingResult } from 'chrono-node';
+import { parseChineseDueDate } from './chinese-due-parser.util';
 type ProjectChanges = {
   title?: string;
   projectId?: string;
@@ -20,6 +21,7 @@ type DueChanges = {
   title?: string;
   dueWithTime?: number;
   dueDay?: string | null;
+  hasPlannedTime?: boolean;
 };
 
 const CH_TSP = '/';
@@ -424,6 +426,16 @@ const parseScheduledDate = async (
         // Strip out the short syntax for scheduled date and given date
         title: task.title.replace(textToReplace, '').trim(),
         ...(hasPlannedTime ? {} : { hasPlannedTime: false }),
+      };
+    }
+
+    const chineseDueDate = parseChineseDueDate(rr[0], now);
+    if (chineseDueDate) {
+      return {
+        dueWithTime: chineseDueDate.dueWithTime,
+        dueDay: null,
+        title: task.title.replace(rr[0], '').trim(),
+        ...(chineseDueDate.hasPlannedTime ? {} : { hasPlannedTime: false }),
       };
     }
 

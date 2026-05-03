@@ -14,7 +14,11 @@ import { SnackService } from '../../../core/snack/snack.service';
 import { WorkContextType } from '../../work-context/work-context.model';
 import { Project } from '../../project/project.model';
 import { WorkContext } from '../../work-context/work-context.model';
-import { LocalizationConfig, MiscConfig } from '../../config/global-config.model';
+import {
+  LocalizationConfig,
+  MiscConfig,
+  ShortSyntaxConfig,
+} from '../../config/global-config.model';
 import { first } from 'rxjs/operators';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { signal, Signal } from '@angular/core';
@@ -23,6 +27,7 @@ import { PlannerActions } from '../../planner/store/planner.actions';
 import { TaskCopy } from '../task.model';
 import { DateTimeFormatService } from 'src/app/core/date-time-format/date-time-format.service';
 import { DEFAULT_LOCALE } from 'src/app/core/locale.constants';
+import { AddTaskPreview } from './add-task-preview.model';
 
 type ProjectServiceSignals = {
   list$: Observable<Project[]>;
@@ -55,6 +60,7 @@ describe('AddTaskBarComponent', () => {
   let mockMatDialog: jasmine.SpyObj<MatDialog>;
   let mockSnackService: jasmine.SpyObj<SnackService>;
   let mockAddTaskBarLocalSearchService: jasmine.SpyObj<AddTaskBarLocalSearchService>;
+  let shortSyntaxConfig: ShortSyntaxConfig;
 
   // Mock data
   const mockProjects: Project[] = [
@@ -122,6 +128,38 @@ describe('AddTaskBarComponent', () => {
     isDisableAnimations: false,
   };
 
+  const createPreview = (partial: Partial<AddTaskPreview> = {}): AddTaskPreview => ({
+    draft: {
+      title: 'Write report',
+      projectId: null,
+      tagIds: [],
+      newTagTitles: [],
+      dueDay: null,
+      dueWithTime: null,
+      timeEstimate: null,
+      timeSpentOnDay: null,
+      reminder: null,
+      repeat: null,
+      priority: null,
+      attachments: [],
+      confidence: 'exact',
+      ambiguities: [],
+      consumedSyntax: [],
+      sourceTaskChanges: {},
+    },
+    visibleFields: [
+      {
+        field: 'title',
+        label: 'Title',
+        value: 'Write report',
+        source: 'default',
+        canClear: false,
+      },
+    ],
+    hasBlockingAmbiguity: false,
+    ...partial,
+  });
+
   const createProjectSignals = (projects: Project[]): ProjectServiceSignals => {
     const projects$ = of(projects);
     return {
@@ -153,6 +191,15 @@ describe('AddTaskBarComponent', () => {
   mockDateTimeFormatService.currentLocale.and.returnValue('en-US');
 
   beforeEach(async () => {
+    shortSyntaxConfig = {
+      isEnableProject: true,
+      isEnableDue: true,
+      isEnableTag: true,
+      urlBehavior: 'keep',
+      quickAddPreviewMode: 'smart',
+      isBlockQuickAddOnParserAmbiguity: false,
+    };
+
     // Create spies
     mockTaskService = jasmine.createSpyObj('TaskService', [
       'add',
@@ -184,8 +231,10 @@ describe('AddTaskBarComponent', () => {
       lang$: new BehaviorSubject<LocalizationConfig>(mockLocalizationConfig),
       misc$: new BehaviorSubject<MiscConfig>(mockMiscConfig),
       tasks$: new BehaviorSubject({ defaultProjectId: null }),
-      shortSyntax$: of({}),
+      shortSyntax$: of(shortSyntaxConfig),
       localization: () => ({ timeLocale: DEFAULT_LOCALE }),
+      shortSyntax: () => shortSyntaxConfig,
+      cfg: () => undefined,
     });
     mockStore = jasmine.createSpyObj('Store', ['select', 'dispatch', 'pipe']);
     mockStore.pipe.and.returnValue(of([]));
@@ -239,6 +288,7 @@ describe('AddTaskBarComponent', () => {
 
     fixture = TestBed.createComponent(AddTaskBarComponent);
     component = fixture.componentInstance;
+    mockTaskService.add.and.returnValue('task-1');
   });
 
   describe('onTaskSuggestionSelected', () => {
@@ -282,6 +332,119 @@ describe('AddTaskBarComponent', () => {
 
       await component.addTask();
 
+      expect(mockTaskService.add).not.toHaveBeenCalled();
+    });
+
+    it('should keep smart preview mode submit behavior unchanged', async () => {
+      component.stateService.updateInputTxt('Write report');
+      component.stateService.updateCleanText('Write report');
+      component.stateService.updatePreview(createPreview());
+
+      await component.addTask();
+
+      expect(mockTaskService.add).toHaveBeenCalledWith(
+        'Write report',
+        false,
+        jasmine.objectContaining({
+          projectId: 'INBOX_PROJECT',
+        }),
+        false,
+      );
+    });
+
+    it('should block the first submit in always preview mode and submit after confirmation', async () => {
+      shortSyntaxConfig = {
+        ...shortSyntaxConfig,
+        quickAddPreviewMode: 'always',
+      };
+      component.stateService.updateInputTxt('Write report');
+      component.stateService.updateCleanText('Write report');
+      component.stateService.updatePreview(createPreview());
+
+      await component.addTask();
+
+      expect(mockTaskService.add).not.toHaveBeenCalled();
+      expect(component.previewSubmitBlockReason()).toBe('alwaysPreview');
+
+      await component.addTask();
+
+      expect(mockTaskService.add).toHaveBeenCalledOnceWith(
+        'Write report',
+        false,
+        jasmine.objectContaining({
+          projectId: 'INBOX_PROJECT',
+        }),
+        false,
+      );
+    });
+
+    it('should block ambiguous previews when ambiguity blocking is enabled', async () => {
+      shortSyntaxConfig = {
+        ...shortSyntaxConfig,
+        isBlockQuickAddOnParserAmbiguity: true,
+      };
+      component.stateService.updateInputTxt('Schedule review @soon');
+      component.stateService.updateCleanText('Schedule review');
+      component.stateService.updatePreview(
+        createPreview({
+          draft: {
+            ...createPreview().draft,
+            title: 'Schedule review',
+            confidence: 'ambiguous',
+            ambiguities: [{ field: 'dueDay', reason: 'relative date is unclear' }],
+          },
+          visibleFields: [
+            {
+              field: 'title',
+              label: 'Title',
+              value: 'Schedule review',
+              source: 'default',
+              canClear: false,
+            },
+          ],
+          hasBlockingAmbiguity: true,
+        }),
+      );
+
+      await component.addTask();
+
+      expect(mockTaskService.add).not.toHaveBeenCalled();
+      expect(component.previewSubmitBlockReason()).toBe('blockingAmbiguity');
+    });
+  });
+
+  describe('clearPreviewField', () => {
+    it('should clear date syntax from input without submitting', () => {
+      component.stateService.updateInputTxt('Write report @today');
+      component.stateService.updateDate('2026-05-03');
+
+      component.clearPreviewField({
+        field: 'date',
+        label: 'Date',
+        value: '2026-05-03',
+        source: 'parser',
+        canClear: true,
+      });
+
+      expect(component.stateService.state().date).toBe(null);
+      expect(component.stateService.inputTxt()).toBe('Write report');
+      expect(mockTaskService.add).not.toHaveBeenCalled();
+    });
+
+    it('should clear tag syntax from input without submitting', () => {
+      component.stateService.updateInputTxt('Write report #urgent');
+      component.stateService.updateTagIdsFromTxt(['tag-1']);
+
+      component.clearPreviewField({
+        field: 'tag',
+        label: 'Tag',
+        value: 'urgent',
+        source: 'parser',
+        canClear: true,
+      });
+
+      expect(component.stateService.state().tagIdsFromTxt).toEqual([]);
+      expect(component.stateService.inputTxt()).toBe('Write report');
       expect(mockTaskService.add).not.toHaveBeenCalled();
     });
   });

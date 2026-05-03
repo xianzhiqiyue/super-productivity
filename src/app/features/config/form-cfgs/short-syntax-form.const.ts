@@ -48,5 +48,35 @@ export const SHORT_SYNTAX_FORM_CFG: ConfigFormSection<ShortSyntaxConfig> = {
         ],
       },
     },
+    {
+      key: 'quickAddPreviewMode',
+      type: 'select',
+      templateOptions: {
+        label: T.GCF.SHORT_SYNTAX.QUICK_ADD_PREVIEW_MODE_LABEL,
+        options: [
+          {
+            label: T.GCF.SHORT_SYNTAX.QUICK_ADD_PREVIEW_MODE_SMART,
+            value: 'smart',
+          },
+          {
+            label: T.GCF.SHORT_SYNTAX.QUICK_ADD_PREVIEW_MODE_ALWAYS,
+            value: 'always',
+          },
+          {
+            label: T.GCF.SHORT_SYNTAX.QUICK_ADD_PREVIEW_MODE_OFF,
+            value: 'off',
+          },
+        ],
+      },
+    },
+    {
+      key: 'isBlockQuickAddOnParserAmbiguity',
+      type: 'checkbox',
+      templateOptions: {
+        label: T.GCF.SHORT_SYNTAX.IS_BLOCK_QUICK_ADD_ON_PARSER_AMBIGUITY,
+        description:
+          T.GCF.SHORT_SYNTAX.IS_BLOCK_QUICK_ADD_ON_PARSER_AMBIGUITY_DESCRIPTION,
+      },
+    },
   ],
 };

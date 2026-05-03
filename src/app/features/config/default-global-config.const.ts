@@ -61,6 +61,8 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalConfigState = {
     isEnableDue: true,
     isEnableTag: true,
     urlBehavior: 'keep',
+    quickAddPreviewMode: 'smart',
+    isBlockQuickAddOnParserAmbiguity: false,
   },
   evaluation: {
     isHideEvaluationSheet: false,

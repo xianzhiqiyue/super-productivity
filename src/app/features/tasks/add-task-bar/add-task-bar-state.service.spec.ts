@@ -5,6 +5,7 @@ import { Tag } from '../../tag/tag.model';
 import { INITIAL_ADD_TASK_BAR_STATE } from './add-task-bar.const';
 import { SS } from '../../../core/persistence/storage-keys.const';
 import { getDbDateStr } from '../../../util/get-db-date-str';
+import { AddTaskPreview } from './add-task-preview.model';
 
 describe('AddTaskBarStateService', () => {
   let service: AddTaskBarStateService;
@@ -273,6 +274,40 @@ describe('AddTaskBarStateService', () => {
     });
   });
 
+  describe('preview', () => {
+    it('should update and clear preview state', () => {
+      const preview = {
+        draft: {
+          title: 'Preview task',
+          projectId: null,
+          tagIds: [],
+          newTagTitles: [],
+          attachments: [],
+          confidence: 'exact',
+          ambiguities: [],
+          consumedSyntax: [],
+          sourceTaskChanges: {},
+        },
+        visibleFields: [
+          {
+            field: 'title',
+            label: 'Title',
+            value: 'Preview task',
+            source: 'default',
+            canClear: false,
+          },
+        ],
+        hasBlockingAmbiguity: false,
+      } as AddTaskPreview;
+
+      service.updatePreview(preview);
+      expect(service.state().preview).toBe(preview);
+
+      service.clearPreview();
+      expect(service.state().preview).toBe(null);
+    });
+  });
+
   describe('updateInputTxt', () => {
     it('should update input text', () => {
       const inputText = 'New task #urgent @today';
@@ -358,6 +393,21 @@ describe('AddTaskBarStateService', () => {
       service.updateTagIds(mockTags.map((t) => t.id));
       service.updateNewTagTitles(['new-tag']);
       service.updateCleanText('Clean text');
+      service.updatePreview({
+        draft: {
+          title: 'Preview task',
+          projectId: null,
+          tagIds: [],
+          newTagTitles: [],
+          attachments: [],
+          confidence: 'exact',
+          ambiguities: [],
+          consumedSyntax: [],
+          sourceTaskChanges: {},
+        },
+        visibleFields: [],
+        hasBlockingAmbiguity: false,
+      } as AddTaskPreview);
       service.updateInputTxt('Input text');
 
       service.resetAfterAdd();
@@ -366,6 +416,7 @@ describe('AddTaskBarStateService', () => {
       expect(service.state().tagIds).toEqual([]);
       expect(service.state().newTagTitles).toEqual([]);
       expect(service.state().cleanText).toBe(null);
+      expect(service.state().preview).toBe(null);
       expect(service.inputTxt()).toBe('');
 
       // These should be preserved

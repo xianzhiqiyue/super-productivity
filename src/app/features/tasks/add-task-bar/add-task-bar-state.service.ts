@@ -6,6 +6,7 @@ import { SS } from '../../../core/persistence/storage-keys.const';
 import { TimeSpentOnDay, TaskReminderOptionId } from '../task.model';
 import { TaskAttachment } from '../task-attachment/task-attachment.model';
 import { RepeatQuickSetting } from '../../task-repeat-cfg/task-repeat-cfg.model';
+import { AddTaskPreview } from './add-task-preview.model';
 
 @Injectable()
 export class AddTaskBarStateService {
@@ -134,6 +135,14 @@ export class AddTaskBarStateService {
     this._taskInputState.update((state) => ({ ...state, repeatQuickSetting: null }));
   }
 
+  updatePreview(preview: AddTaskPreview | null): void {
+    this._taskInputState.update((state) => ({ ...state, preview }));
+  }
+
+  clearPreview(): void {
+    this.updatePreview(null);
+  }
+
   resetAfterAdd(): void {
     // Only clear input text and tags, preserve project, date, and estimate
     this._taskInputState.update((state) => ({
@@ -144,6 +153,7 @@ export class AddTaskBarStateService {
       cleanText: null,
       attachments: [],
       repeatQuickSetting: null,
+      preview: null,
     }));
     this.inputTxt.set('');
     // Keep isAutoDetected as is to preserve project selection

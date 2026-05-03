@@ -106,6 +106,12 @@
       </div>
     }
   } @else {
+    <add-task-preview
+      [preview]="stateService.state().preview"
+      [submitBlockReason]="previewSubmitBlockReason()"
+      (clearField)="clearPreviewField($event)"
+    ></add-task-preview>
+
     <add-task-bar-actions
       [isHideTagBtn]="!!planForDay()"
       [isHideDueBtn]="!!planForDay()"

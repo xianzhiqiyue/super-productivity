@@ -2,11 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { Project } from '../../project/project.model';
 import { Tag } from '../../tag/tag.model';
 import { AddTaskBarStateService } from './add-task-bar-state.service';
-import { SHORT_SYNTAX_TIME_REG_EX, shortSyntax } from '../short-syntax';
+import { SHORT_SYNTAX_TIME_REG_EX } from '../short-syntax';
 import { ShortSyntaxConfig } from '../../config/global-config.model';
 import { getDbDateStr } from '../../../util/get-db-date-str';
+import { parseCaptureCommand } from '../capture/capture-parser.util';
 import { TimeSpentOnDay } from '../task.model';
 import { TaskAttachment } from '../task-attachment/task-attachment.model';
+import { parsedTaskDraftToAddTaskPreview } from './parsed-task-draft-to-add-task-preview.util';
 
 interface PreviousParseResult {
   cleanText: string | null;
@@ -49,58 +51,52 @@ export class AddTaskBarParserService {
 
     if (!text || !config) {
       this._previousParseResult = null;
+      this._stateService.clearPreview();
       return;
     }
 
     // Get current tags from state to preserve pre-selected tags
     const currentState = this._stateService.state();
-    const parseResult = await shortSyntax(
-      { title: text, tagIds: currentState.tagIdsFromTxt },
+    const parseResult = await parseCaptureCommand({
+      command: {
+        rawText: text,
+        source: 'addTaskBar',
+        defaults: {
+          tagIds: currentState.tagIdsFromTxt,
+        },
+      },
       config,
       allTags,
       allProjects,
-      undefined,
-      'replace',
-    );
+      mode: 'replace',
+    });
 
     if (parseRunId !== this._parseRunId) {
       return;
     }
 
-    // Create current parse result data structure
-    let currentResult: PreviousParseResult;
+    const hasParsedSyntax = parseResult.consumedSyntax.length > 0;
+    const hasParsedProject = parseResult.consumedSyntax.some(
+      (syntax) => syntax.field === 'projectId',
+    );
+    const hasParsedDate = parseResult.consumedSyntax.some(
+      (syntax) => syntax.field === 'dueWithTime',
+    );
 
-    if (!parseResult) {
-      // No parse result means no short syntax found
-      // Preserve current user-selected values instead of falling back to defaults
+    let dueDate: string | null = null;
+    let dueTime: string | null = null;
 
-      currentResult = {
-        cleanText: text,
-        projectId: this._stateService.isAutoDetected()
-          ? defaultProject?.id || null
-          : null,
-        tagIds: currentState.tagIdsFromTxt, // Preserve pre-selected tags
-        newTagTitles: [],
-        timeSpentOnDay: null,
-        timeEstimate: null,
-        // Preserve current date/time if user has selected them, otherwise use defaults
-        dueDate: currentState.date || (defaultDate ? defaultDate : null),
-        dueTime: currentState.time || defaultTime || null,
-        attachments: [],
-      };
-    } else {
-      // Extract parsed values
-      const tagIds = parseResult.taskChanges.tagIds || currentState.tagIdsFromTxt;
-      const newTagTitles = parseResult.newTagTitles || currentState.newTagTitles;
+    if (hasParsedDate) {
+      dueDate = parseResult.dueDay || null;
 
-      let dueDate: string | null = null;
-      let dueTime: string | null = null;
+      if (parseResult.dueWithTime) {
+        const dueDateObj = new Date(parseResult.dueWithTime);
+        dueDate = parseResult.dueDay || parseResult.sourceTaskChanges.dueDay || null;
+        if (!dueDate) {
+          dueDate = parseResult.dueWithTime ? getDbDateStr(dueDateObj) : null;
+        }
 
-      if (parseResult.taskChanges.dueWithTime) {
-        const dueDateObj = new Date(parseResult.taskChanges.dueWithTime);
-        dueDate = getDbDateStr(dueDateObj);
-
-        if (parseResult.taskChanges.hasPlannedTime !== false) {
+        if (parseResult.hasPlannedTime !== false) {
           const hours = dueDateObj.getHours().toString().padStart(2, '0');
           const minutes = dueDateObj.getMinutes().toString().padStart(2, '0');
           const timeStr = `${hours}:${minutes}`;
@@ -109,23 +105,28 @@ export class AddTaskBarParserService {
             dueTime = timeStr;
           }
         }
-      } else if (defaultDate) {
-        dueDate = defaultDate;
-        dueTime = defaultTime || null;
       }
-
-      currentResult = {
-        cleanText: parseResult.taskChanges.title || text,
-        projectId: parseResult.projectId || null,
-        tagIds: tagIds,
-        newTagTitles: newTagTitles,
-        timeSpentOnDay: parseResult.taskChanges.timeSpentOnDay || null,
-        timeEstimate: parseResult.taskChanges.timeEstimate || null,
-        dueDate: dueDate,
-        dueTime: dueTime,
-        attachments: parseResult.attachments || [],
-      };
+    } else {
+      // Preserve current date/time if user has selected them, otherwise use defaults.
+      dueDate = currentState.date || (defaultDate ? defaultDate : null);
+      dueTime = currentState.time || defaultTime || null;
     }
+
+    const currentResult: PreviousParseResult = {
+      cleanText: hasParsedSyntax ? parseResult.title : text,
+      projectId: hasParsedProject
+        ? parseResult.projectId
+        : this._stateService.isAutoDetected()
+          ? defaultProject?.id || null
+          : null,
+      tagIds: parseResult.tagIds,
+      newTagTitles: parseResult.newTagTitles || currentState.newTagTitles,
+      timeSpentOnDay: parseResult.timeSpentOnDay || null,
+      timeEstimate: parseResult.timeEstimate || null,
+      dueDate,
+      dueTime,
+      attachments: parseResult.attachments || [],
+    };
 
     // Compare with previous result and only update changed values
     if (
@@ -211,6 +212,14 @@ export class AddTaskBarParserService {
       this._stateService.updateAttachments(currentResult.attachments);
     }
 
+    this._stateService.updatePreview(
+      parsedTaskDraftToAddTaskPreview({
+        draft: parseResult,
+        projectTitleById: Object.fromEntries(allProjects.map((p) => [p.id, p.title])),
+        tagTitleById: Object.fromEntries(allTags.map((t) => [t.id, t.title])),
+      }),
+    );
+
     // Store current result as previous for next comparison
     this._previousParseResult = currentResult;
   }
@@ -218,6 +227,7 @@ export class AddTaskBarParserService {
   resetPreviousResult(): void {
     this._parseRunId++;
     this._previousParseResult = null;
+    this._stateService.clearPreview();
   }
 
   removeShortSyntaxFromInput(

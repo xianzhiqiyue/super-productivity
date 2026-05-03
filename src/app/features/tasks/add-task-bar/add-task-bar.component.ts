@@ -78,6 +78,12 @@ import { BodyClass } from '../../../app.constants';
 import { DEFAULT_GLOBAL_CONFIG } from '../../config/default-global-config.const';
 import { Store } from '@ngrx/store';
 import { PlannerActions } from '../../planner/store/planner.actions';
+import { AddTaskPreviewComponent } from './add-task-preview/add-task-preview.component';
+import { AddTaskPreview, AddTaskPreviewField } from './add-task-preview.model';
+import {
+  getQuickAddSubmitDecision,
+  QuickAddSubmitDecisionReason,
+} from './quick-add-submit-decision.util';
 
 @Component({
   selector: 'add-task-bar',
@@ -100,6 +106,7 @@ import { PlannerActions } from '../../planner/store/planner.actions';
     MatProgressSpinner,
     TagComponent,
     AddTaskBarActionsComponent,
+    AddTaskPreviewComponent,
     TranslateModule,
   ],
   providers: [AddTaskBarStateService, AddTaskBarParserService],
@@ -146,6 +153,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   isAddToBacklog = signal(false);
   isSearchMode = signal(false);
   isSearchLoading = signal(false);
+  previewSubmitBlockReason = signal<QuickAddSubmitDecisionReason | null>(null);
   activatedSuggestion$ = new BehaviorSubject<AddTaskSuggestion | null>(null);
   isMentionListShown = signal(false);
   isScheduleDialogOpen = signal(false);
@@ -258,6 +266,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   private _autocompleteTimeout?: number;
   private _processingAutocompleteSelection = false;
   private _isAddingTask = false;
+  private _confirmedPreviewKey: string | null = null;
 
   ngOnInit(): void {
     this._setProjectInitially();
@@ -397,6 +406,21 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
 
     const title = currentState.cleanText || rawInput;
     if (!title) return;
+
+    const previewKey = this._getPreviewConfirmationKey(rawInput, currentState.preview);
+    const submitDecision = getQuickAddSubmitDecision({
+      preview: currentState.preview,
+      config:
+        this._globalConfigService.shortSyntax() ?? DEFAULT_GLOBAL_CONFIG.shortSyntax,
+      isPreviewConfirmed: previewKey !== null && this._confirmedPreviewKey === previewKey,
+    });
+
+    if (!submitDecision.shouldSubmit) {
+      this._confirmedPreviewKey = previewKey;
+      this.previewSubmitBlockReason.set(submitDecision.reason ?? null);
+      this.focusInput();
+      return;
+    }
 
     this._isAddingTask = true;
     try {
@@ -617,6 +641,8 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   onInputChange(event: Event): void {
     const target = event.target as HTMLInputElement;
     const value = target.value;
+    this._confirmedPreviewKey = null;
+    this.previewSubmitBlockReason.set(null);
     this.stateService.updateInputTxt(value);
   }
 
@@ -792,9 +818,24 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   private _resetAfterAdd(): void {
+    this._confirmedPreviewKey = null;
+    this.previewSubmitBlockReason.set(null);
     this.stateService.resetAfterAdd();
     // Reset parser state but don't reset project/date/estimate
     this._parserService.resetPreviousResult();
+  }
+
+  private _getPreviewConfirmationKey(
+    rawInput: string,
+    preview: AddTaskPreview | null,
+  ): string | null {
+    if (!preview) return null;
+
+    const fieldsKey = preview.visibleFields
+      .map((field) => `${field.field}:${field.value}:${field.source}`)
+      .join('|');
+
+    return `${rawInput}::${preview.draft.confidence}::${preview.hasBlockingAmbiguity}::${fieldsKey}`;
   }
 
   focusInput(selectAll: boolean = false): void {
@@ -828,6 +869,63 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
         }
       }, 50);
     }
+  }
+
+  clearPreviewField(field: AddTaskPreviewField): void {
+    this._confirmedPreviewKey = null;
+    this.previewSubmitBlockReason.set(null);
+    const currentInput = this.stateService.inputTxt();
+
+    switch (field.field) {
+      case 'tag':
+      case 'newTag': {
+        const cleanedInput = this._parserService.removeShortSyntaxFromInput(
+          currentInput,
+          'tags',
+          field.value,
+        );
+        this.stateService.clearTags(cleanedInput);
+        break;
+      }
+      case 'date':
+      case 'time':
+      case 'reminder': {
+        const cleanedInput = this._parserService.removeShortSyntaxFromInput(
+          currentInput,
+          'date',
+        );
+        this.stateService.clearDate(cleanedInput);
+        this.stateService.updateRemindOption(null);
+        break;
+      }
+      case 'estimate':
+      case 'spent': {
+        const cleanedInput = this._parserService.removeShortSyntaxFromInput(
+          currentInput,
+          'estimate',
+        );
+        this.stateService.clearEstimate(cleanedInput);
+        this.stateService.updateSpent(null);
+        break;
+      }
+      case 'attachment': {
+        const cleanedInput = this._parserService.removeShortSyntaxFromInput(
+          currentInput,
+          'urls',
+        );
+        this.stateService.clearAttachments(cleanedInput);
+        break;
+      }
+      case 'repeat':
+        this.stateService.clearRepeatSetting();
+        break;
+      case 'title':
+      case 'project':
+      case 'priority':
+        break;
+    }
+
+    this.focusInput();
   }
 
   updateListShown(isShown: boolean): void {

@@ -62,11 +62,15 @@ export type TasksConfig = Readonly<{
   notesTemplate: string;
 }>;
 
+export type QuickAddPreviewMode = 'smart' | 'always' | 'off';
+
 export type ShortSyntaxConfig = Readonly<{
   isEnableProject: boolean;
   isEnableDue: boolean;
   isEnableTag: boolean;
   urlBehavior?: 'keep' | 'extract' | 'keep-and-attach';
+  quickAddPreviewMode?: QuickAddPreviewMode;
+  isBlockQuickAddOnParserAmbiguity?: boolean;
 }>;
 
 export type TimeTrackingConfig = Readonly<{

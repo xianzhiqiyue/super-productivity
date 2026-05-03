@@ -22,8 +22,12 @@ export const formatMonthDay = (date: Date, locale: DateTimeLocale): string => {
     // Validate the date first
     if (!date || isNaN(date.getTime())) return '';
 
-    // Use the browser's native Intl.DateTimeFormat for proper locale support, use en-US as fallback
-    // This is more reliable than LocaleDatePipe for getting locale-specific formatting
+    if (Intl.DateTimeFormat.supportedLocalesOf([locale]).length === 0) {
+      throw new Error(`Unsupported locale: ${locale}`);
+    }
+
+    // Use the browser's native Intl.DateTimeFormat for proper locale support.
+    // This is more reliable than LocaleDatePipe for getting locale-specific formatting.
     try {
       const formatted = dateTimeFormatter(locale).format(date);
 
@@ -60,6 +64,6 @@ export const formatMonthDay = (date: Date, locale: DateTimeLocale): string => {
     Log.err(`formatMonthDay failed for locale ${locale}:`, error);
     const month = date.getMonth() + 1;
     const day = date.getDate();
-    return `${month}/${day}`;
+    return `${day}/${month}`;
   }
 };

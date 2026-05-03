@@ -23,7 +23,7 @@ const VAGUE_DATE_PATTERNS: ReadonlyArray<{
     reason: 'vague Chinese relative date',
   },
   {
-    pattern: /(?:本周|下周|本月|下个月|周末|本周末|下周末)/,
+    pattern: /^(?:本周|下周|本月|下个月|周末|本周末|下周末)$/,
     reason: 'Chinese date range without exact day',
   },
 ];

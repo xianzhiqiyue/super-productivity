@@ -20,6 +20,7 @@ describe('PluginI18nService', () => {
     });
 
     service = TestBed.inject(PluginI18nService);
+    service.setCurrentLanguage('en');
   });
 
   describe('loadPluginTranslationsFromContent', () => {

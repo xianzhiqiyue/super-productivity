@@ -353,6 +353,7 @@ describe('AddTaskBarComponent', () => {
     });
 
     it('should block the first submit in always preview mode and submit after confirmation', async () => {
+      fixture.detectChanges();
       shortSyntaxConfig = {
         ...shortSyntaxConfig,
         quickAddPreviewMode: 'always',
@@ -379,6 +380,7 @@ describe('AddTaskBarComponent', () => {
     });
 
     it('should block ambiguous previews when ambiguity blocking is enabled', async () => {
+      fixture.detectChanges();
       shortSyntaxConfig = {
         ...shortSyntaxConfig,
         isBlockQuickAddOnParserAmbiguity: true,
@@ -415,6 +417,7 @@ describe('AddTaskBarComponent', () => {
 
   describe('clearPreviewField', () => {
     it('should clear date syntax from input without submitting', () => {
+      fixture.detectChanges();
       component.stateService.updateInputTxt('Write report @today');
       component.stateService.updateDate('2026-05-03');
 
@@ -432,6 +435,7 @@ describe('AddTaskBarComponent', () => {
     });
 
     it('should clear tag syntax from input without submitting', () => {
+      fixture.detectChanges();
       component.stateService.updateInputTxt('Write report #urgent');
       component.stateService.updateTagIdsFromTxt(['tag-1']);
 

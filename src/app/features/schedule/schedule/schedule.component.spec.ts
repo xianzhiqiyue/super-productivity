@@ -24,6 +24,8 @@ describe('ScheduleComponent', () => {
   let mockGlobalConfigService: jasmine.SpyObj<GlobalConfigService>;
 
   beforeEach(async () => {
+    localStorage.setItem('SELECTED_TIME_VIEW', 'week');
+
     // Create mock services
     mockTaskService = jasmine.createSpyObj('TaskService', ['currentTaskId']);
     (mockTaskService as any).currentTaskId = signal(null);
@@ -137,8 +139,9 @@ describe('ScheduleComponent', () => {
         return `${y}-${m}-${day}`;
       });
       mockScheduleService.getMonthDaysToShow.and.returnValue(days);
+      component['_selectedDate'].set(new Date(2026, 3, 15));
       fixture.detectChanges();
-      expect(component.headerTitle()).toMatch(/April\s+2026/);
+      expect(component.headerTitle()).toBe('2026 年 4月');
     });
   });
 

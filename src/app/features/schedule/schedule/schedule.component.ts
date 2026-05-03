@@ -11,7 +11,6 @@ import {
 import { fromEvent } from 'rxjs';
 import { select, Store } from '@ngrx/store';
 import { debounceTime, map, startWith } from 'rxjs/operators';
-import { formatDate } from '@angular/common';
 import { TaskService } from '../../tasks/task.service';
 import { LayoutService } from '../../../core-ui/layout/layout.service';
 import { MatIconButton } from '@angular/material/button';
@@ -161,14 +160,18 @@ export class ScheduleComponent {
     const locale = this._dateTimeFormatService.currentLocale();
 
     if (this.isMonthView()) {
-      return formatDate(this.selectedMonthDate(), 'yyyy 年 M月', locale) ?? '';
+      return this._formatMonthTitle(this.selectedMonthDate());
     }
 
     const start = parseDbDateStr(days[0]);
     const end = parseDbDateStr(days[days.length - 1]);
     const weekNr = getWeekNumber(start); // ISO — default firstDayOfWeek=1
-    const startStr = formatDate(start, 'MMM d', locale) ?? '';
-    const endStr = formatDate(end, 'MMM d', locale) ?? '';
+    const rangeFormatter = new Intl.DateTimeFormat(locale, {
+      month: 'short',
+      day: 'numeric',
+    });
+    const startStr = rangeFormatter.format(start);
+    const endStr = rangeFormatter.format(end);
     const label = this._translate.instant(T.F.WORKLOG.CMP.WEEK_NR, { nr: weekNr });
     return `${label} · ${startStr} – ${endStr}`;
   });
@@ -183,7 +186,7 @@ export class ScheduleComponent {
       const date = new Date(today.getFullYear(), today.getMonth() + i, 1);
       options.push({
         date,
-        label: formatDate(date, 'yyyy 年 M月', locale) ?? '',
+        label: this._formatMonthTitle(date),
         isActive: this._isSameMonth(date, activeMonth),
       });
     }
@@ -316,6 +319,10 @@ export class ScheduleComponent {
 
   goToToday(): void {
     this._selectedDate.set(null); // Resets to "today" mode
+  }
+
+  private _formatMonthTitle(date: Date): string {
+    return `${date.getFullYear()} 年 ${date.getMonth() + 1}月`;
   }
 
   selectMonth(date: Date): void {

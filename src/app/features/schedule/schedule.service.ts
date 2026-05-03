@@ -24,6 +24,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TaskService } from '../tasks/task.service';
 import { startWith } from 'rxjs/operators';
 import { parseDbDateStr } from '../../util/parse-db-date-str';
+import { buildScheduleProjection } from './schedule-projection/schedule-projection.util';
+import { scheduleProjectionToScheduleDays } from './schedule-projection/schedule-projection-to-schedule-day.util';
 
 @Injectable({
   providedIn: 'root',
@@ -99,6 +101,44 @@ export class ScheduleService {
       timelineCfg?.isWorkStartEndEnabled ? createWorkStartEndCfg(timelineCfg) : undefined,
       timelineCfg?.isLunchBreakEnabled ? createLunchBreakCfg(timelineCfg) : undefined,
       realNow,
+    );
+  }
+
+  /**
+   * Opt-in projection-backed build path for behavior comparison before the runtime
+   * Schedule UI is rewired away from mapToScheduleDays().
+   */
+  buildScheduleDaysFromProjection(params: BuildScheduleDaysParams): ScheduleDay[] {
+    const {
+      now = Date.now(),
+      daysToShow,
+      timelineTasks,
+      taskRepeatCfgs,
+      calendarEvents,
+      plannerDayMap,
+    } = params;
+
+    if (!timelineTasks || !taskRepeatCfgs || !plannerDayMap) {
+      return [];
+    }
+
+    const projectionDays = buildScheduleProjection({
+      dayDates: daysToShow,
+      todayStr: this._dateService.todayStr(now),
+      startOfNextDayDiffMs: this._dateService.getStartOfNextDayDiffMs(),
+      tasks: [...timelineTasks.unPlanned, ...timelineTasks.planned],
+      plannerDayMap,
+      repeatCfgs: [...taskRepeatCfgs.withStartTime, ...taskRepeatCfgs.withoutStartTime],
+      calendarEntries: calendarEvents ?? [],
+      options: {
+        // Current ScheduleDay/SVE has no deadline-specific entry type yet.
+        includeDeadlines: false,
+      },
+    });
+
+    return scheduleProjectionToScheduleDays(
+      projectionDays,
+      this._dateService.todayStr(now),
     );
   }
 

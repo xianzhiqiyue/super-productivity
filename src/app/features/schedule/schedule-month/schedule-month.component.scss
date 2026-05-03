@@ -5,8 +5,10 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: auto repeat(var(--nr-of-weeks), 1fr);
-  gap: 1px;
-  height: calc(100vh - 120px);
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  background: var(--card-bg);
 
   .cdk-drag-dragging {
     z-index: 1000;
@@ -20,11 +22,12 @@
 
 .weekday-header {
   text-align: center;
-  font-weight: 600;
-  padding: 6px;
-  background: var(--bg);
-  color: var(--text-color);
-  border: 1px solid var(--grid-color);
+  font-weight: 500;
+  padding: var(--s);
+  background: var(--card-bg);
+  color: var(--palette-primary-700);
+  border: 0;
+  border-bottom: 1px solid var(--extra-border-color);
   grid-row: 1;
 
   @include mq(xs, max) {
@@ -56,11 +59,13 @@
 }
 
 .month-day-cell {
-  background: var(--bg);
-  border: 1px solid var(--grid-color);
+  background: var(--card-bg);
+  border: 0;
+  border-right: 1px solid var(--extra-border-color);
+  border-bottom: 1px solid var(--extra-border-color);
   display: flex;
   flex-direction: column;
-  min-height: 80px;
+  min-height: 0;
   position: relative;
   width: 100%;
   max-width: 100%;
@@ -107,15 +112,11 @@
   }
 
   &.today {
+    outline: 1px solid var(--palette-primary-500);
+    outline-offset: -1px;
+
     .month-day-number {
-      background: var(--c-primary);
-      color: white;
-      border-radius: 50%;
-      width: 24px;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      color: var(--palette-primary-700);
 
       @include mq(xs, max) {
         width: 20px;
@@ -127,7 +128,7 @@
 
   // Hover effect
   &:hover {
-    background: var(--bg-lighter);
+    background: var(--bg);
   }
 
   // Drag over effect
@@ -138,30 +139,43 @@
 }
 
 .month-day-header {
-  padding: var(--s);
+  padding: var(--s-half) var(--s);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--grid-color);
+  border-bottom: 0;
 
   @include mq(xs, max) {
     padding: var(--s-half);
   }
 
   .month-day-number {
-    font-weight: 600;
-    font-size: 14px;
+    color: var(--text-color);
+    font-weight: 400;
+    font-size: 13px;
 
     @include mq(xs, max) {
       font-size: 12px;
+    }
+  }
+
+  .month-day-secondary {
+    @include truncateText();
+    min-width: 0;
+    color: var(--text-color-muted);
+    font-size: 11px;
+    line-height: 1.2;
+
+    @include mq(xs, max) {
+      display: none;
     }
   }
 }
 
 .month-day-events {
   flex: 1;
-  padding: var(--s-half);
-  overflow-y: auto;
+  padding: 0 var(--s-half) var(--s-half);
+  overflow-y: hidden;
   overflow-x: hidden;
   max-height: calc(100% - 35px);
   width: 100%;
@@ -207,7 +221,7 @@
   }
 
   .month-event:nth-child(n + 4) {
-    display: none;
+    display: block;
 
     @media (min-height: 800px) {
       display: block;
@@ -234,12 +248,12 @@
 }
 
 .month-event {
-  margin-bottom: 1px;
+  margin-bottom: 2px;
 
   .month-schedule-event {
-    font-size: 11px;
-    padding: var(--s-quarter) var(--s-half);
-    border-radius: 3px;
+    font-size: 12px;
+    padding: 1px var(--s-half);
+    border-radius: var(--s-quarter);
     cursor: pointer;
     display: flex;
     width: 100%;

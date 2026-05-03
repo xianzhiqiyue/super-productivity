@@ -14,6 +14,7 @@
       >
         <div class="month-day-header">
           <span class="month-day-number">{{ day | localeDate: 'd' }}</span>
+          <span class="month-day-secondary">{{ getSecondaryDayLabel(day) }}</span>
         </div>
         <div class="month-day-events">
           @for (ev of getEventsForDay(day); track ev.id) {

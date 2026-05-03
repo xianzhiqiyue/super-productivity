@@ -41,7 +41,7 @@ import { fadeAnimation } from '../../../ui/animations/fade.ani';
 import { dateStrToUtcDate } from '../../../util/date-str-to-utc-date';
 import { DateAdapter, MatOption } from '@angular/material/core';
 import { MatTooltip } from '@angular/material/tooltip';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import {
   MatFormField,
@@ -63,7 +63,6 @@ const DEFAULT_TIME = '09:00';
   imports: [
     FormsModule,
     MatTooltip,
-    MatIconButton,
     MatIcon,
     MatFormField,
     MatSelect,

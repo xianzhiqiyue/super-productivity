@@ -11,6 +11,8 @@ import { CalendarIntegrationService } from '../calendar-integration/calendar-int
 import { TaskService } from '../tasks/task.service';
 import { ScheduleEvent } from './schedule.model';
 import { SVEType } from './schedule.const';
+import { createTask } from '../tasks/task.test-helper';
+import { TaskWithDueTime, TaskWithSubTasks } from '../tasks/task.model';
 
 describe('ScheduleService', () => {
   let service: ScheduleService;
@@ -325,6 +327,78 @@ describe('ScheduleService', () => {
       // Assert
       // Should work without throwing
       expect(result).toBeDefined();
+    });
+
+    it('buildScheduleDaysFromProjection should provide opt-in projection-backed ScheduleDay output', () => {
+      const dueWithTime = new Date('2026-05-03T09:00:00').getTime();
+      const result = service.buildScheduleDaysFromProjection({
+        now: dueWithTime,
+        daysToShow: ['2026-05-03'],
+        timelineTasks: {
+          unPlanned: [
+            {
+              ...createTask({
+                id: 'floating-task',
+                title: 'Floating task',
+                dueDay: '2026-05-03',
+              }),
+              subTasks: [],
+            } as TaskWithSubTasks,
+          ],
+          planned: [
+            createTask({
+              id: 'scheduled-task',
+              title: 'Scheduled task',
+              dueWithTime,
+              timeEstimate: 60 * 60 * 1000,
+            }) as TaskWithDueTime,
+          ],
+        },
+        taskRepeatCfgs: { withStartTime: [], withoutStartTime: [] },
+        calendarEvents: [],
+        plannerDayMap: {},
+        timelineCfg: null,
+        currentTaskId: null,
+      });
+
+      expect(result[0]).toEqual(
+        jasmine.objectContaining({
+          dayDate: '2026-05-03',
+          beyondBudgetTasks: [],
+          isToday: true,
+        }),
+      );
+      expect(result[0].entries.map(({ id, type }) => ({ id, type }))).toEqual([
+        { id: 'floating-task', type: SVEType.TaskPlannedForDay },
+        { id: 'scheduled-task', type: SVEType.ScheduledTask },
+      ]);
+    });
+
+    it('buildScheduleDaysFromProjection should not map deadlines into current SVE entries', () => {
+      const result = service.buildScheduleDaysFromProjection({
+        now: new Date('2026-05-03T09:00:00').getTime(),
+        daysToShow: ['2026-05-03'],
+        timelineTasks: {
+          unPlanned: [
+            {
+              ...createTask({
+                id: 'deadline-task',
+                title: 'Deadline task',
+                deadlineDay: '2026-05-03',
+              }),
+              subTasks: [],
+            } as TaskWithSubTasks,
+          ],
+          planned: [],
+        },
+        taskRepeatCfgs: { withStartTime: [], withoutStartTime: [] },
+        calendarEvents: [],
+        plannerDayMap: {},
+        timelineCfg: null,
+        currentTaskId: null,
+      });
+
+      expect(result[0].entries).toEqual([]);
     });
   });
 

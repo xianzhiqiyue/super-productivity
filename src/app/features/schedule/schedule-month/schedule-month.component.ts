@@ -14,9 +14,43 @@ import { LocaleDatePipe } from 'src/app/ui/pipes/locale-date.pipe';
 import { DateTimeFormatService } from 'src/app/core/date-time-format/date-time-format.service';
 import { parseDbDateStr } from 'src/app/util/parse-db-date-str';
 
+const LUNAR_DAY_LABELS = [
+  '',
+  '初一',
+  '初二',
+  '初三',
+  '初四',
+  '初五',
+  '初六',
+  '初七',
+  '初八',
+  '初九',
+  '初十',
+  '十一',
+  '十二',
+  '十三',
+  '十四',
+  '十五',
+  '十六',
+  '十七',
+  '十八',
+  '十九',
+  '二十',
+  '廿一',
+  '廿二',
+  '廿三',
+  '廿四',
+  '廿五',
+  '廿六',
+  '廿七',
+  '廿八',
+  '廿九',
+  '三十',
+] as const;
+
 @Component({
   selector: 'schedule-month',
-  imports: [ScheduleEventComponent, LocaleDatePipe, LocaleDatePipe],
+  imports: [ScheduleEventComponent, LocaleDatePipe],
   templateUrl: './schedule-month.component.html',
   styleUrl: './schedule-month.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +59,13 @@ import { parseDbDateStr } from 'src/app/util/parse-db-date-str';
 export class ScheduleMonthComponent {
   private _scheduleService = inject(ScheduleService);
   private _dateTimeFormatService = inject(DateTimeFormatService);
+  private readonly _chineseCalendarFormatter = new Intl.DateTimeFormat(
+    'zh-CN-u-ca-chinese',
+    {
+      month: 'long',
+      day: 'numeric',
+    },
+  );
 
   readonly events = input<ScheduleEvent[] | null>([]);
   readonly daysToShow = input<string[]>([]);
@@ -83,5 +124,17 @@ export class ScheduleMonthComponent {
 
   getEventDayStr(ev: ScheduleEvent): string | null {
     return this._scheduleService.getEventDayStr(ev);
+  }
+
+  getSecondaryDayLabel(day: string): string {
+    const raw = this._chineseCalendarFormatter.format(parseDbDateStr(day));
+    const match = raw.match(/^(.*?)(\d+)日$/);
+    if (!match) {
+      return raw;
+    }
+
+    const lunarMonth = match[1];
+    const lunarDay = Number(match[2]);
+    return lunarDay === 1 ? lunarMonth : (LUNAR_DAY_LABELS[lunarDay] ?? raw);
   }
 }

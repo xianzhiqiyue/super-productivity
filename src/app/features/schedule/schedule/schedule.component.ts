@@ -17,6 +17,7 @@ import { LayoutService } from '../../../core-ui/layout/layout.service';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { GlobalTrackingIntervalService } from '../../../core/global-tracking-interval/global-tracking-interval.service';
 import { LS } from 'src/app/core/persistence/storage-keys.const';
 import { selectTimelineWorkStartEndHours } from '../../config/store/global-config.reducer';
@@ -43,6 +44,9 @@ import { parseDbDateStr } from '../../../util/parse-db-date-str';
     MatIconButton,
     MatIcon,
     MatTooltip,
+    MatMenu,
+    MatMenuItem,
+    MatMenuTrigger,
     TranslatePipe,
   ],
   templateUrl: './schedule.component.html',
@@ -145,14 +149,19 @@ export class ScheduleComponent {
 
   weeksToShow = computed(() => Math.ceil(this.daysToShow().length / 7));
 
+  selectedMonthDate = computed(() => {
+    const days = this.daysToShow();
+    if (!days.length) return new Date();
+    return parseDbDateStr(days[Math.floor(days.length / 2)]);
+  });
+
   headerTitle = computed(() => {
     const days = this.daysToShow();
     if (!days.length) return '';
     const locale = this._dateTimeFormatService.currentLocale();
 
     if (this.isMonthView()) {
-      const mid = parseDbDateStr(days[Math.floor(days.length / 2)]);
-      return formatDate(mid, 'LLLL yyyy', locale) ?? '';
+      return formatDate(this.selectedMonthDate(), 'yyyy 年 M月', locale) ?? '';
     }
 
     const start = parseDbDateStr(days[0]);
@@ -162,6 +171,24 @@ export class ScheduleComponent {
     const endStr = formatDate(end, 'MMM d', locale) ?? '';
     const label = this._translate.instant(T.F.WORKLOG.CMP.WEEK_NR, { nr: weekNr });
     return `${label} · ${startStr} – ${endStr}`;
+  });
+
+  monthMenuOptions = computed(() => {
+    const locale = this._dateTimeFormatService.currentLocale();
+    const today = new Date();
+    const activeMonth = this.selectedMonthDate();
+    const options: { date: Date; label: string; isActive: boolean }[] = [];
+
+    for (let i = 0; i < 12; i++) {
+      const date = new Date(today.getFullYear(), today.getMonth() + i, 1);
+      options.push({
+        date,
+        label: formatDate(date, 'yyyy 年 M月', locale) ?? '',
+        isActive: this._isSameMonth(date, activeMonth),
+      });
+    }
+
+    return options;
   });
 
   firstDayOfWeek = computed(() => {
@@ -291,6 +318,20 @@ export class ScheduleComponent {
     this._selectedDate.set(null); // Resets to "today" mode
   }
 
+  selectMonth(date: Date): void {
+    const today = new Date();
+    if (this._isSameMonth(date, today)) {
+      this.goToToday();
+      return;
+    }
+
+    this._selectedDate.set(new Date(date.getFullYear(), date.getMonth(), 1));
+  }
+
+  private _isSameMonth(a: Date, b: Date): boolean {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+  }
+
   selectTimeView(view: 'week' | 'month'): void {
     this.layoutService.selectedTimeView.set(view);
     localStorage.setItem(LS.SELECTED_TIME_VIEW, view);
@@ -298,7 +339,7 @@ export class ScheduleComponent {
 
   private getTimeView(): 'week' | 'month' {
     const preservedView = localStorage.getItem(LS.SELECTED_TIME_VIEW);
-    return preservedView === 'month' ? 'month' : 'week';
+    return preservedView === 'week' ? 'week' : 'month';
   }
 
   constructor() {

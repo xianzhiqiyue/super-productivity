@@ -10,18 +10,17 @@
   --offset-short-event: 15px;
   --standard-border-radius: 6px;
 
-  border-radius: var(--standard-border-radius);
-  margin: 0 var(--margin-right) var(--margin-bottom) 0;
+  border-radius: var(--s-quarter);
+  margin: 0;
   scroll-margin-top: 120px;
   scroll-padding-top: 120px;
   line-height: 1;
-  min-height: 20px;
+  min-height: var(--s2);
   display: flex;
   align-items: flex-start;
-  border: 1px solid var(--separator-color);
-  border-left: 3px solid var(--project-color, var(--separator-color));
-  background: var(--schedule-event-bg);
-  color: var(--text-color);
+  border: 0;
+  background: var(--bg);
+  color: var(--text-color-muted);
   position: relative;
   z-index: 2;
   user-select: none;
@@ -281,12 +280,12 @@
 }
 
 .title {
-  font-size: 14px;
+  font-size: 12px;
   @include truncateText();
   flex: 1 1 auto;
-  padding: 6px;
+  padding: 1px var(--s-half);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.2;
   max-height: 100%;
   text-align: left;
   column-width: 250px;

@@ -4,16 +4,19 @@
 :host {
   --nr-of-days: 5;
   --nr-of-weeks: 6;
-  background: transparent;
+  background: var(--card-bg);
   display: flex;
   flex-direction: column;
+  min-height: 100%;
 }
 
 // we need this to prevent problems with route ani and scroll behavior
 .scroll-wrapper {
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
   width: 100%;
-  overflow-y: scroll;
+  overflow-y: hidden;
   overflow-x: hidden;
   box-sizing: border-box;
 
@@ -50,24 +53,46 @@
   display: flex;
   align-items: center;
   gap: var(--s);
-  min-height: 48px;
+  min-height: var(--bar-height-large);
   color: var(--text-color);
-  background: transparent;
-  padding-right: $schedule-header-scrollbar-padding;
-  @include extraBorder('-top');
-  @include extraBorder('-bottom');
+  background: var(--card-bg);
+  padding: var(--s) var(--s3) var(--s) var(--s2);
+  border-bottom: 1px solid var(--extra-border-color);
 
   .title {
-    margin-left: auto;
-    padding-right: var(--s);
-    font-weight: 600;
-    font-size: 18px;
-    text-align: right;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-half);
+    min-width: calc(var(--s8) + var(--s4));
+    flex: 0 0 auto;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--s-half);
+    padding: 0 var(--s-half);
+    background: transparent;
+    color: var(--palette-primary-700);
+    font-weight: 500;
+    font-size: 13px;
+    text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    cursor: pointer;
 
-    @include mq(xs, max) {
+    &:hover,
+    &:focus-visible {
+      background: var(--card-bg);
+    }
+
+    mat-icon {
+      width: var(--s2);
+      height: var(--s2);
+      font-size: 16px;
+      line-height: var(--s2);
+    }
+
+    .title-caret {
+      color: var(--text-color-muted);
       font-size: 14px;
     }
   }
@@ -83,48 +108,51 @@
   .date-nav-group {
     display: flex;
     align-items: center;
-  }
-
-  .week-month-selector {
-    display: flex;
+    gap: var(--s-half);
     margin-left: var(--s);
-    border-radius: var(--card-border-radius);
-    overflow: hidden;
-    box-shadow: var(--whiteframe-shadow-2dp);
+    padding: 0 var(--s);
+    min-height: var(--bar-height-small);
+    border-radius: var(--s-half);
+    background: var(--bg);
+
+    button {
+      width: calc(var(--s3) + var(--s-half));
+      height: calc(var(--s3) + var(--s-half));
+      border-radius: var(--s-half);
+    }
   }
 
-  .week-month-btn {
-    border: none;
-    border-radius: 0;
-    transition: var(--transition-standard);
+  .schedule-command-input {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--s);
+    min-width: 0;
+    height: var(--bar-height-small);
+    padding: 0 var(--s);
+    border: 1px solid var(--extra-border-color);
+    border-radius: var(--s-half);
+    background: var(--card-bg);
+    color: var(--text-color-muted);
+    font-size: 13px;
+  }
 
-    @include lightTheme() {
-      &.active {
-        background: var(--c-primary);
-        color: white;
-      }
-    }
+  .schedule-command-dot {
+    width: var(--s2);
+    height: var(--s2);
+    border: 1px solid var(--palette-primary-500);
+    border-radius: 50%;
+    flex: 0 0 auto;
+  }
 
-    @include darkTheme() {
-      background: var(--bg-lighter);
-      color: var(--text-color);
+  .schedule-tool-btn {
+    color: var(--text-color-muted);
 
-      &:hover {
-        background: var(--dark8);
-      }
-
-      &.active {
-        background: var(--c-primary);
-        color: white;
-      }
-    }
-
-    &:first-child {
-      border-right: 1px solid rgba(255, 255, 255, 0.2);
-
-      @include darkTheme() {
-        border-right-color: var(--c-light-10);
-      }
+    &.active,
+    &:focus,
+    &:hover {
+      color: var(--palette-primary-700);
+      background: var(--bg);
     }
   }
 }

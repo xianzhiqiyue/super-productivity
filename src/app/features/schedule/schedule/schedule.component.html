@@ -1,26 +1,32 @@
 <div class="schedule-nav-controls">
-  <div class="week-month-selector">
-    <button
-      mat-icon-button
-      class="week-month-btn"
-      [class.active]="!isMonthView()"
-      (click)="selectTimeView('week')"
-      matTooltip="View Week"
-      aria-label="View Week"
-    >
-      <mat-icon>view_week</mat-icon>
-    </button>
-    <button
-      mat-icon-button
-      class="week-month-btn"
-      [class.active]="isMonthView()"
-      (click)="selectTimeView('month')"
-      matTooltip="View Month"
-      aria-label="View Month"
-    >
-      <mat-icon>calendar_month</mat-icon>
-    </button>
+  <div class="schedule-command-input">
+    <span
+      class="schedule-command-dot"
+      aria-hidden="true"
+    ></span>
+    <span>在此添加内容，按回车创建事件</span>
   </div>
+
+  <button
+    mat-icon-button
+    class="schedule-tool-btn"
+    [class.active]="!isMonthView()"
+    (click)="selectTimeView('week')"
+    matTooltip="View Week"
+    aria-label="View Week"
+  >
+    <mat-icon>tune</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    class="schedule-tool-btn"
+    [class.active]="isMonthView()"
+    (click)="selectTimeView('month')"
+    matTooltip="View Month"
+    aria-label="View Month"
+  >
+    <mat-icon>more_vert</mat-icon>
+  </button>
 
   <div class="date-nav-group">
     <button
@@ -33,16 +39,44 @@
       <mat-icon>chevron_left</mat-icon>
     </button>
 
-    <button
-      mat-icon-button
-      class="today-btn"
-      (click)="goToToday()"
-      [disabled]="isViewingToday()"
-      [attr.aria-label]="T.G.TODAY_TAG_TITLE | translate"
-      [matTooltip]="T.G.TODAY_TAG_TITLE | translate"
-    >
-      <mat-icon>radio_button_unchecked</mat-icon>
-    </button>
+    @if (isMonthView()) {
+      <button
+        type="button"
+        class="title"
+        [matMenuTriggerFor]="monthMenu"
+        matTooltip="选择月份"
+        aria-label="选择月份"
+      >
+        <mat-icon>calendar_month</mat-icon>
+        <span>{{ headerTitle() }}</span>
+        <mat-icon class="title-caret">expand_more</mat-icon>
+      </button>
+    } @else {
+      <div class="title">
+        <span>{{ headerTitle() }}</span>
+      </div>
+    }
+
+    <mat-menu #monthMenu="matMenu">
+      <button
+        mat-menu-item
+        (click)="goToToday()"
+      >
+        <mat-icon>today</mat-icon>
+        <span>回到本月</span>
+      </button>
+      @for (option of monthMenuOptions(); track option.label) {
+        <button
+          mat-menu-item
+          (click)="selectMonth(option.date)"
+        >
+          <mat-icon>{{
+            option.isActive ? 'radio_button_checked' : 'radio_button_unchecked'
+          }}</mat-icon>
+          <span>{{ option.label }}</span>
+        </button>
+      }
+    </mat-menu>
 
     <button
       mat-icon-button
@@ -53,8 +87,6 @@
       <mat-icon>chevron_right</mat-icon>
     </button>
   </div>
-
-  <div class="title">{{ headerTitle() }}</div>
 </div>
 
 <div

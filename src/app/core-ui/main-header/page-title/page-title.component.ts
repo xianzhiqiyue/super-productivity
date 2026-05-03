@@ -229,7 +229,7 @@ export class PageTitleComponent {
   // Override title for special routes
   displayTitle = computed(() => {
     if (this.isScheduleSection()) {
-      return this._translateService.instant(T.MH.SCHEDULE);
+      return '日程概览';
     }
     if (this.isPlannerSection()) {
       return this._translateService.instant(T.MH.PLANNER);

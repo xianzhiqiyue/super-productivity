@@ -17,6 +17,7 @@
       class="nav-icon"
       [style.color]="workContextIconColor() ?? null"
       [class.nav-icon-emoji]="isWorkContextEmojiIcon()"
+      [class.nav-icon-color-dot]="workContextIconColor() !== null"
       [class.drag-handle]="defaultIcon() !== 'today' && defaultIcon() !== 'inbox'"
       >{{ workContext()!.icon || defaultIcon() }}
     </mat-icon>
@@ -26,7 +27,7 @@
       [class.label-hidden]="!showLabels()"
       [attr.aria-hidden]="!showLabels() ? 'true' : 'false'"
     >
-      {{ workContext()!.title }}
+      {{ label() || workContext()!.title }}
     </span>
   </button>
 

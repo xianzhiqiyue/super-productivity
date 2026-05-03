@@ -76,6 +76,7 @@ export interface NavTreeItem extends NavBaseItem {
   label: string;
   icon: string;
   treeKind: MenuTreeKind;
+  leadingItems?: NavRouteItem[];
   additionalButtons?: NavAdditionalButton[];
   contextMenuItems?: NavContextItem[];
   action?: () => void; // optional external toggle logic

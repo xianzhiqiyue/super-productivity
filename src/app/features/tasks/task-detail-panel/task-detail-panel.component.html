@@ -21,6 +21,7 @@
         !isDialogMode()
       "
       [type]="'panel'"
+      class="--content-panel --subtasks"
     >
       <ng-container panel-header>
         <mat-icon class="panel-header-icon">list</mat-icon>
@@ -65,7 +66,7 @@
       "
       (keyPress)="onItemKeyPress($event)"
       [inputIcon]="'arrow_forward'"
-      class="input-item --estimate"
+      class="input-item --context-meta"
     >
       <ng-container input-title>
         <mat-icon>subdirectory_arrow_right</mat-icon>
@@ -82,7 +83,7 @@
       (editActionTriggered)="estimateTime()"
       (keyPress)="onItemKeyPress($event)"
       [inputIcon]="'edit'"
-      class="input-item --estimate"
+      class="input-item --advanced-meta --estimate"
     >
       <ng-container input-title>
         <mat-icon>timer</mat-icon>
@@ -108,7 +109,7 @@
     (editActionTriggered)="scheduleTask()"
     (keyPress)="onItemKeyPress($event)"
     [inputIcon]="task().dueWithTime || task().dueDay ? 'edit' : 'add'"
-    class="input-item"
+    class="input-item --primary-meta"
     [class.color-warn]="isOverdue()"
   >
     <ng-container input-title>
@@ -151,7 +152,7 @@
     (editActionTriggered)="openDeadlineDialog()"
     (keyPress)="onItemKeyPress($event)"
     [inputIcon]="task().deadlineWithTime || task().deadlineDay ? 'edit' : 'add'"
-    class="input-item"
+    class="input-item --primary-meta"
     [class.color-warn]="isDeadlineOverdue()"
   >
     <ng-container input-title>
@@ -188,6 +189,7 @@
     (keyPress)="onItemKeyPress($event)"
     [expanded]="isExpandedNotesPanel() && !isDialogMode()"
     [type]="'panel'"
+    class="--content-panel --notes"
   >
     <ng-container panel-header>
       @if (isMarkdownChecklist()) {
@@ -228,6 +230,7 @@
       (keyPress)="onItemKeyPress($event)"
       [expanded]="panelState.isExpandedAttachmentPanel() && !isDialogMode()"
       [type]="'panel'"
+      class="--content-panel --attachments"
     >
       <ng-container panel-header>
         <mat-icon>attachment</mat-icon>
@@ -260,7 +263,7 @@
       (editActionTriggered)="addAttachment()"
       (keyPress)="onItemKeyPress($event)"
       [inputIcon]="'add'"
-      class="input-item"
+      class="input-item --content-panel --attachments"
     >
       <ng-container input-title>
         <mat-icon>attachment</mat-icon>
@@ -275,7 +278,7 @@
       (editActionTriggered)="editTaskRepeatCfg()"
       (keyPress)="onItemKeyPress($event)"
       [inputIcon]="task().repeatCfgId ? 'edit' : 'add'"
-      class="input-item"
+      class="input-item --primary-meta"
     >
       <ng-container input-title>
         <mat-icon svgIcon="repeat"></mat-icon>
@@ -300,7 +303,7 @@
     (keyPress)="onItemKeyPress($event)"
     (editActionTriggered)="tagEditElRef.focusInput()"
     type="fullSizeInput"
-    class="input-item --estimate"
+    class="input-item --primary-meta --tags"
   >
     <ng-container input-title>
       <mat-icon>style</mat-icon>

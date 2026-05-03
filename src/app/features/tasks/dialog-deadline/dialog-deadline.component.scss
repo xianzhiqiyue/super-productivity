@@ -76,22 +76,44 @@ mat-dialog-content {
 
 .quick-access {
   display: flex;
-  justify-content: space-evenly;
+  gap: var(--s-half);
   @include extraBorder('-bottom');
-  height: 48px;
+  min-height: var(--bar-height);
+  padding: var(--s-half);
 
   > button {
-    height: 48px;
+    min-height: var(--bar-height-small);
     flex-grow: 1;
     border-radius: var(--card-border-radius) !important;
+    padding: 0 var(--s-half);
+    line-height: 1.2;
 
     ::ng-deep .mat-mdc-button-persistent-ripple {
       border-radius: var(--card-border-radius) !important;
     }
   }
 
-  button + button {
-    @include extraBorder('-left');
+  .quick-access-btn {
+    ::ng-deep .mdc-button__label {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--s-quarter);
+      min-width: 0;
+      color: var(--text-color);
+    }
+
+    mat-icon {
+      margin: 0;
+    }
+
+    span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+    }
   }
 }
 

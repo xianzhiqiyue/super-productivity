@@ -47,6 +47,8 @@ import { FocusButtonComponent } from './focus-button/focus-button.component';
 import { UserProfileService } from '../../features/user-profile/user-profile.service';
 import { FocusModeService } from '../../features/focus-mode/focus-mode.service';
 
+const DEFAULT_FOCUS_FOOTER_DURATION = 25 * 60 * 1000;
+
 @Component({
   selector: 'main-header',
   templateUrl: './main-header.component.html',
@@ -127,6 +129,12 @@ export class MainHeaderComponent implements OnDestroy {
     startWith(true), // Always true since right-panel is now global
   );
   isRouteWithSidePanel = toSignal(this._isRouteWithSidePanel$, { initialValue: true });
+  private readonly _isScheduleRoute$ = this._router.events.pipe(
+    filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+    map((event) => !!event.urlAfterRedirects.match(/\/schedule$/)),
+    startWith(!!this._router.url.match(/\/schedule$/)),
+  );
+  readonly isScheduleRoute = toSignal(this._isScheduleRoute$, { initialValue: false });
 
   // Convert more observables to signals
 
@@ -154,6 +162,26 @@ export class MainHeaderComponent implements OnDestroy {
   focusSummaryToday = computed(() =>
     this._metricService.getFocusSummaryForDay(this._dateService.todayStr()),
   );
+  readonly isReferenceScheduleFooter = computed(
+    () => this.showDesktopButtons() && this.isScheduleRoute(),
+  );
+  readonly focusHarvestToday = computed(() => this.focusSummaryToday()?.count ?? 0);
+  readonly focusFooterStatusLabel = computed(() => {
+    if (this._focusModeService.isSessionPaused()) {
+      return '已暂停';
+    }
+    if (this._focusModeService.isSessionRunning()) {
+      return '专注中';
+    }
+    return '待开始';
+  });
+  readonly focusFooterTimeLabel = computed(() => {
+    const duration = this._focusModeService.isSessionRunning()
+      ? this._focusModeService.timeRemaining()
+      : (this._focusModeService.pomodoroConfig()?.duration ??
+        DEFAULT_FOCUS_FOOTER_DURATION);
+    return this._formatMinuteClock(duration);
+  });
   readonly isTimeTrackingEnabled = computed(() => {
     return this.globalConfigService.appFeatures().isTimeTrackingEnabled;
   });
@@ -241,5 +269,16 @@ export class MainHeaderComponent implements OnDestroy {
 
   get kb(): KeyboardConfig {
     return (this._configService.cfg()?.keyboard as KeyboardConfig) || {};
+  }
+
+  private _formatMinuteClock(duration: number): string {
+    const safeDuration = Math.max(duration, 0);
+    const secondsTotal = Math.ceil(safeDuration / 1000);
+    const minutes = Math.floor(secondsTotal / 60);
+    const seconds = secondsTotal % 60;
+
+    return `${minutes.toString().padStart(2, '0')}:${seconds
+      .toString()
+      .padStart(2, '0')}`;
   }
 }

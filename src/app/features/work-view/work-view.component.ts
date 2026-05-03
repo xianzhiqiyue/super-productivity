@@ -17,7 +17,7 @@ import { TaskService } from '../tasks/task.service';
 import { expandAnimation, expandFadeAnimation } from '../../ui/animations/expand.ani';
 import { LayoutService } from '../../core-ui/layout/layout.service';
 import { TakeABreakService } from '../take-a-break/take-a-break.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   animationFrameScheduler,
   from,
@@ -28,7 +28,7 @@ import {
   timer,
   zip,
 } from 'rxjs';
-import { TaskWithSubTasks } from '../tasks/task.model';
+import { Task, TaskWithSubTasks } from '../tasks/task.model';
 import { delay, filter, map, observeOn, switchMap } from 'rxjs/operators';
 import { fadeAnimation } from '../../ui/animations/fade.ani';
 import { T } from '../../t.const';
@@ -43,12 +43,14 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatMiniFabButton } from '@angular/material/button';
 import { TaskListComponent } from '../tasks/task-list/task-list.component';
+import { AddTaskBarComponent } from '../tasks/add-task-bar/add-task-bar.component';
 import { SplitComponent } from './split/split.component';
 import { BacklogComponent } from './backlog/backlog.component';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { MsToStringPipe } from '../../ui/duration/ms-to-string.pipe';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
+  selectAllTasksWithSubTasks,
   selectLaterTodayTasksWithSubTasks,
   selectOverdueTasksWithSubTasks,
 } from '../tasks/store/task.selectors';
@@ -68,6 +70,8 @@ import {
 import { TaskRepeatCfg } from '../task-repeat-cfg/task-repeat-cfg.model';
 import { RepeatCfgPreviewComponent } from '../task-repeat-cfg/repeat-cfg-preview/repeat-cfg-preview.component';
 import { recordSearchNavDebug } from '../../util/search-nav-debug';
+import { DateService } from '../../core/date/date.service';
+import { getDbDateStr, isDBDateStr } from '../../util/get-db-date-str';
 
 @Component({
   selector: 'work-view',
@@ -88,6 +92,7 @@ import { recordSearchNavDebug } from '../../util/search-nav-debug';
     MatMiniFabButton,
     MatButton,
     TaskListComponent,
+    AddTaskBarComponent,
     SplitComponent,
     BacklogComponent,
     AsyncPipe,
@@ -110,11 +115,13 @@ export class WorkViewComponent implements OnInit, OnDestroy {
   customizerService = inject(TaskViewCustomizerService);
   workContextService = inject(WorkContextService);
   private _activatedRoute = inject(ActivatedRoute);
+  private _router = inject(Router);
   private _projectService = inject(ProjectService);
   private _cd = inject(ChangeDetectorRef);
   private _store = inject(Store);
   private _snackService = inject(SnackService);
   private _globalConfigService = inject(GlobalConfigService);
+  private _dateService = inject(DateService);
 
   isFinishDayEnabled = computed(
     () => this._globalConfigService.appFeatures().isFinishDayEnabled,
@@ -127,6 +134,9 @@ export class WorkViewComponent implements OnInit, OnDestroy {
   laterTodayTasks = toSignal(this._store.select(selectLaterTodayTasksWithSubTasks), {
     initialValue: [],
   });
+  allTasksWithSubTasks = toSignal(this._store.select(selectAllTasksWithSubTasks), {
+    initialValue: [],
+  });
   undoneTasks = input.required<TaskWithSubTasks[]>();
   customizedUndoneTasks = toSignal(
     this.customizerService.customizeUndoneTasks(this.workContextService.undoneTasks$),
@@ -136,25 +146,99 @@ export class WorkViewComponent implements OnInit, OnDestroy {
   backlogTasks = input.required<TaskWithSubTasks[]>();
   isShowBacklog = input<boolean>(false);
 
-  hasDoneTasks = computed(() => this.doneTasks().length > 0);
+  isDateProjectionActive = computed(
+    () => this.isOnTodayList() && !!this.selectedDateStr(),
+  );
+  displayedUndoneTasks = computed(() =>
+    this.isDateProjectionActive()
+      ? this._tasksForSelectedDate(false)
+      : this.undoneTasks(),
+  );
+  displayedDoneTasks = computed(() =>
+    this.isDateProjectionActive() ? this._tasksForSelectedDate(true) : this.doneTasks(),
+  );
+
+  hasDoneTasks = computed(() => this.displayedDoneTasks().length > 0);
 
   totalTodoCount = computed(
     () =>
-      this.undoneTasks().length +
-      this.laterTodayTasks().length +
-      this.overdueTasks().length +
-      this.doneTasks().length,
+      this.displayedUndoneTasks().length +
+      (this.isDateProjectionActive() ? 0 : this.laterTodayTasks().length) +
+      (this.isDateProjectionActive() ? 0 : this.overdueTasks().length) +
+      this.displayedDoneTasks().length,
   );
   openTodoCount = computed(
     () =>
-      this.undoneTasks().length +
-      this.laterTodayTasks().length +
-      this.overdueTasks().length,
+      this.displayedUndoneTasks().length +
+      (this.isDateProjectionActive() ? 0 : this.laterTodayTasks().length) +
+      (this.isDateProjectionActive() ? 0 : this.overdueTasks().length),
   );
   todayDueTodoCount = computed(
-    () => this.undoneTasks().length + this.laterTodayTasks().length,
+    () =>
+      this.displayedUndoneTasks().length +
+      (this.isDateProjectionActive() ? 0 : this.laterTodayTasks().length),
   );
-  doneTodoCount = computed(() => this.doneTasks().length);
+  doneTodoCount = computed(() => this.displayedDoneTasks().length);
+  todoCompletionRatio = computed(() => {
+    const total = this.totalTodoCount();
+    return total ? this.doneTodoCount() / total : 0;
+  });
+  todoCompletionPercent = computed(() => Math.round(this.todoCompletionRatio() * 100));
+  selectedDateStr = signal<string | null>(null);
+  selectedDate = computed(() => {
+    const selectedDateStr = this.selectedDateStr();
+    return selectedDateStr
+      ? new Date(`${selectedDateStr}T00:00:00`)
+      : this._dateService.getLogicalTodayDate();
+  });
+  desktopDateStrip = computed(() => {
+    const selectedDate = this.selectedDate();
+    const todayStr = this._dateService.todayStr();
+    return [-3, -2, -1, 0, 1, 2, 3].map((offset) => {
+      const date = new Date(selectedDate);
+      date.setDate(selectedDate.getDate() + offset);
+      const dateStr = getDbDateStr(date);
+      return {
+        dayLabel: date.getDate().toString().padStart(2, '0'),
+        dateStr,
+        isToday: dateStr === todayStr,
+        isSelected: offset === 0,
+      };
+    });
+  });
+  desktopDateLabel = computed(() =>
+    new Intl.DateTimeFormat('zh-CN', {
+      month: 'long',
+      day: 'numeric',
+      weekday: 'short',
+    }).format(this.selectedDate()),
+  );
+  desktopDateShortLabel = computed(() =>
+    new Intl.DateTimeFormat('zh-CN', {
+      month: 'numeric',
+      day: 'numeric',
+    }).format(this.selectedDate()),
+  );
+
+  onTaskAdded({ taskId }: { taskId: string; isAddToBottom: boolean }): void {
+    this.layoutService.setPendingFocusTaskId(taskId);
+    this.layoutService.scrollToNewTask(taskId);
+  }
+
+  navigateDate(offset: number): void {
+    const date = new Date(this.selectedDate());
+    date.setDate(date.getDate() + offset);
+    this.setSelectedDate(getDbDateStr(date));
+  }
+
+  setSelectedDate(dateStr: string): void {
+    const todayStr = this._dateService.todayStr();
+    this._router.navigate([], {
+      relativeTo: this._activatedRoute,
+      queryParams: { date: dateStr === todayStr ? null : dateStr },
+      queryParamsHandling: 'merge',
+    });
+  }
 
   todayRemainingInProject = toSignal(this.workContextService.todayRemainingInProject$, {
     initialValue: 0,
@@ -246,8 +330,8 @@ export class WorkViewComponent implements OnInit, OnDestroy {
       const currentSelectedId = this.selectedTaskId();
       if (!currentSelectedId) return;
 
-      if (this._hasTaskInList(this.undoneTasks(), currentSelectedId)) return;
-      if (this._hasTaskInList(this.doneTasks(), currentSelectedId)) return;
+      if (this._hasTaskInList(this.displayedUndoneTasks(), currentSelectedId)) return;
+      if (this._hasTaskInList(this.displayedDoneTasks(), currentSelectedId)) return;
       if (this._hasTaskInList(this.laterTodayTasks(), currentSelectedId)) return;
 
       if (
@@ -325,6 +409,11 @@ export class WorkViewComponent implements OnInit, OnDestroy {
         } else {
           this._pendingFocusItemTaskId = null;
         }
+        this.selectedDateStr.set(
+          typeof params?.date === 'string' && isDBDateStr(params.date)
+            ? params.date
+            : null,
+        );
         // NOTE: otherwise this is not triggered right away
         this._cd.detectChanges();
       }),
@@ -347,7 +436,7 @@ export class WorkViewComponent implements OnInit, OnDestroy {
   }
 
   async moveDoneToArchive(): Promise<void> {
-    const doneTasks = this.doneTasks();
+    const doneTasks = this.displayedDoneTasks();
 
     if (!doneTasks || doneTasks.length === 0) {
       return;
@@ -383,6 +472,44 @@ export class WorkViewComponent implements OnInit, OnDestroy {
         }
       }),
     );
+  }
+
+  private _tasksForSelectedDate(isDone: boolean): TaskWithSubTasks[] {
+    const selectedDateStr = this.selectedDateStr();
+    if (!selectedDateStr) {
+      return [];
+    }
+    const startOfNextDayDiffMs = this._dateService.getStartOfNextDayDiffMs();
+    return this.allTasksWithSubTasks().filter(
+      (task) =>
+        !!task &&
+        task.isDone === isDone &&
+        this._isTaskOrSubTaskDueOnDay(task, selectedDateStr, startOfNextDayDiffMs),
+    );
+  }
+
+  private _isTaskOrSubTaskDueOnDay(
+    task: TaskWithSubTasks,
+    dayStr: string,
+    startOfNextDayDiffMs: number,
+  ): boolean {
+    return (
+      this._isTaskDueOnDay(task, dayStr, startOfNextDayDiffMs) ||
+      !!task.subTasks?.some((subTask) =>
+        this._isTaskDueOnDay(subTask, dayStr, startOfNextDayDiffMs),
+      )
+    );
+  }
+
+  private _isTaskDueOnDay(
+    task: TaskWithSubTasks | Task,
+    dayStr: string,
+    startOfNextDayDiffMs: number,
+  ): boolean {
+    if (task.dueWithTime) {
+      return getDbDateStr(task.dueWithTime - startOfNextDayDiffMs) === dayStr;
+    }
+    return task.dueDay === dayStr;
   }
 
   private _focusItemInWorkViewWhenReady(

@@ -413,7 +413,8 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     this._moveToProjectListSub?.unsubscribe();
   }
 
-  scheduleTask(): void {
+  scheduleTask(ev?: MouseEvent): void {
+    this._preventRowOpen(ev);
     this._storeNextFocusEl();
     this._matDialog
       .open(DialogScheduleTaskComponent, {
@@ -427,7 +428,8 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
       });
   }
 
-  openDeadlineDialog(): void {
+  openDeadlineDialog(ev?: MouseEvent): void {
+    this._preventRowOpen(ev);
     this._storeNextFocusEl();
     this._matDialog
       .open(DialogDeadlineComponent, {
@@ -668,7 +670,8 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     });
   }
 
-  estimateTime(): void {
+  estimateTime(ev?: MouseEvent): void {
+    this._preventRowOpen(ev);
     if (this.task().subTaskIds?.length > 0) {
       return;
     }
@@ -723,7 +726,20 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   }
 
   showDetailPanel(): void {
-    this._taskService.setSelectedId(this.task().id);
+    if (!this.isSelected()) {
+      this._taskService.setSelectedId(this.task().id);
+    }
+    this.focusSelf();
+  }
+
+  openTaskDetailFromRow(ev?: MouseEvent): void {
+    const targetEl = ev?.target as HTMLElement | null;
+    if (targetEl?.closest('button, a, input, textarea, select, mat-menu')) {
+      return;
+    }
+    if (!this.isSelected()) {
+      this._taskService.setSelectedId(this.task().id);
+    }
     this.focusSelf();
   }
 
@@ -757,7 +773,8 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     }
   }
 
-  toggleShowAttachments(): void {
+  toggleShowAttachments(ev?: MouseEvent): void {
+    this._preventRowOpen(ev);
     this._taskService.setSelectedId(this.task().id, TaskDetailTargetPanel.Attachments);
     this.focusSelf();
   }
@@ -812,16 +829,17 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     );
   }
 
+  private _preventRowOpen(ev?: MouseEvent): void {
+    ev?.stopPropagation();
+  }
+
   titleBarClick(event: MouseEvent): void {
     const targetEl = event.target as HTMLElement;
-    if (targetEl.closest('task-title')) {
+    if (targetEl.closest('task-title') && this.isSelected()) {
       return;
     }
-    if (isTouchActive() && this.task().title.length) {
-      this.toggleShowDetailPanel(event);
-    } else {
-      this.focusSelf();
-    }
+    this.openTaskDetailFromRow(event);
+    event.stopPropagation();
   }
 
   focusPrevious(isFocusReverseIfNotPossible: boolean = false): void {

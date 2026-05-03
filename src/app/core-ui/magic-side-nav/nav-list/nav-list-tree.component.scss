@@ -110,6 +110,10 @@
   // Angular animations handle expand/collapse - no CSS transitions needed
 }
 
+.nav-leading-items {
+  margin-bottom: var(--s-half);
+}
+
 // Drop indicator styles - line with circle like Atlaskit examples
 .drop-indicator {
   position: relative;

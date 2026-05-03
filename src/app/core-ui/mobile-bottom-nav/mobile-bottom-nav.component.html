@@ -11,6 +11,7 @@
     [routerLinkActiveOptions]="{ exact: false }"
   >
     <mat-icon>wb_sunny</mat-icon>
+    <span>{{ T.G.TODAY_TAG_TITLE | translate }}</span>
   </button>
 
   <button
@@ -20,6 +21,7 @@
     routerLinkActive="active"
   >
     <mat-icon>edit_calendar</mat-icon>
+    <span>{{ T.MH.PLANNER | translate }}</span>
   </button>
 
   <button
@@ -40,6 +42,7 @@
     [attr.aria-label]="T.MH.SIDE_PANEL_MENU | translate"
   >
     <mat-icon>bottom_panel_open</mat-icon>
+    <span>{{ T.MH.SIDE_PANEL_MENU | translate }}</span>
   </button>
 
   <button
@@ -48,6 +51,7 @@
     (click)="toggleMobileNav()"
   >
     <mat-icon>menu</mat-icon>
+    <span>{{ T.MH.PROJECT_MENU | translate }}</span>
   </button>
 </nav>
 

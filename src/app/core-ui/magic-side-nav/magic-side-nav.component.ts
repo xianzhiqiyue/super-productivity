@@ -36,6 +36,10 @@ import { WorkContextType } from '../../features/work-context/work-context.model'
 import { HISTORY_STATE } from '../../app.constants';
 import { SwipeDirective } from '../../ui/swipe-gesture/swipe.directive';
 import { DataInitStateService } from '../../core/data-init/data-init-state.service';
+import { MatIcon } from '@angular/material/icon';
+import { TranslatePipe } from '@ngx-translate/core';
+import { T } from '../../t.const';
+import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
 
 const COLLAPSED_WIDTH = 64;
 const MOBILE_NAV_WIDTH = 300;
@@ -52,6 +56,8 @@ const INITIAL_ENTER_ANIMATION_DURATION_MS = 425;
     MatMenuModule,
     NavMatMenuComponent,
     SwipeDirective,
+    MatIcon,
+    TranslatePipe,
   ],
   templateUrl: './magic-side-nav.component.html',
   styleUrl: './magic-side-nav.component.scss',
@@ -72,6 +78,7 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
   private readonly _taskService = inject(TaskService);
   private readonly _layoutService = inject(LayoutService);
   private readonly _dataInitStateService = inject(DataInitStateService);
+  private readonly _syncWrapperService = inject(SyncWrapperService);
   private readonly _router = inject(Router);
   private _dragDropRegistry = inject(DragDropRegistry);
   private _externalDragService = inject(ScheduleExternalDragService);
@@ -87,6 +94,10 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
     () => this._isDataLoaded() && this._sideNavConfigService.areInitialTreesReady(),
   );
   readonly WorkContextType = WorkContextType;
+  readonly T = T;
+  readonly isSyncReady = toSignal(this._syncWrapperService.isEnabledAndReady$, {
+    initialValue: false,
+  });
   private readonly _initialState = this._getInitialState();
 
   activeWorkContextId = input<string | null>(null);
@@ -398,6 +409,26 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
     // Handle via service for actions/hrefs
     this._sideNavConfigService.onNavItemClick(item);
 
+    if (this.isMobile()) {
+      this.showMobileMenuOverlay.set(false);
+    }
+  }
+
+  openSearch(): void {
+    this._router.navigate(['/search']);
+    if (this.isMobile()) {
+      this.showMobileMenuOverlay.set(false);
+    }
+  }
+
+  triggerSync(): void {
+    if (this.isSyncReady()) {
+      this._syncWrapperService.sync();
+    }
+  }
+
+  openSettings(): void {
+    this._router.navigate(['/config']);
     if (this.isMobile()) {
       this.showMobileMenuOverlay.set(false);
     }

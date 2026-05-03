@@ -5,7 +5,10 @@
   position: relative;
   z-index: 1;
   display: block;
-  padding-bottom: var(--s);
+  padding-bottom: 0;
+  min-height: 100%;
+  background: var(--card-bg);
+  border-left: 1px solid var(--extra-border-color);
 
   task-list {
     padding: 0;
@@ -19,6 +22,10 @@ progress-bar {
 }
 
 .wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--card-bg);
   transition: var(--transition-standard);
 
   @media (max-width: #{$layout-xs}) {
@@ -28,40 +35,61 @@ progress-bar {
 }
 
 .task-title-wrapper {
-  min-height: var(--bar-height);
+  order: 0;
+  min-height: auto;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   z-index: var(--z-right-panel);
-  border-radius: var(--card-border-radius);
-  margin: var(--s);
-  border-bottom: 2px solid var(--c-primary) !important;
+  border-bottom: 1px solid var(--extra-border-color);
+  border-radius: 0;
+  margin: 0;
+  padding: var(--s2) var(--s2) var(--s);
+  background: transparent;
+  box-shadow: none;
 
   ::ng-deep textarea {
-    border: 2px solid red;
+    border-color: var(--palette-primary-400);
     font-weight: 600 !important;
   }
 
   task-title {
-    padding-top: var(--s-half);
-    padding-bottom: var(--s-half);
+    padding-top: 0;
+    padding-bottom: 0;
     margin-top: 0;
     color: var(--text-color);
   }
 }
 
+task-detail-item {
+  &.--primary-meta {
+    order: 1;
+  }
+
+  &.--context-meta {
+    order: 2;
+  }
+
+  &.--content-panel {
+    order: 3;
+  }
+
+  &.--advanced-meta {
+    order: 4;
+  }
+}
+
 .task-title.task-title {
-  font-weight: bold;
+  font-weight: 600;
   transform-origin: top center;
-  padding: var(--s);
+  padding: 0;
   margin: 0;
   flex-grow: 1;
-  margin-top: var(--s-half);
   line-height: 1.4;
-  min-height: 40px;
-  font-size: 17px;
+  min-height: var(--bar-height-small);
+  font-size: 15px;
 
   @include mq(xs) {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   &:focus {
@@ -78,9 +106,10 @@ progress-bar {
 
 .created,
 .date-info {
-  padding: var(--s);
+  order: 5;
+  padding: var(--s) var(--s2);
   opacity: 0.5;
-  text-align: center;
+  text-align: left;
   color: var(--text-color-muted);
 }
 
@@ -111,6 +140,8 @@ progress-bar {
 
 .quick-chip {
   margin-left: var(--s-quarter);
+  transform: scale(0.92);
+  transform-origin: left center;
 }
 
 .attachment-list-panel-content-wrapper {

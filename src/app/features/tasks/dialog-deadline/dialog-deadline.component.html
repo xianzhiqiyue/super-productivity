@@ -1,32 +1,40 @@
 <div class="quick-access">
   <button
-    mat-icon-button
+    mat-button
+    class="quick-access-btn"
     (click)="quickAccessBtnClick($event, 'today')"
     [matTooltip]="T.F.TASK.D_DEADLINE.QA_TODAY | translate"
   >
     <mat-icon>wb_sunny</mat-icon>
+    <span>{{ T.F.TASK.D_DEADLINE.QA_TODAY | translate }}</span>
   </button>
 
   <button
-    mat-icon-button
+    mat-button
+    class="quick-access-btn"
     (click)="quickAccessBtnClick($event, 'tomorrow')"
     [matTooltip]="T.F.TASK.D_DEADLINE.QA_TOMORROW | translate"
   >
     <mat-icon svgIcon="tomorrow"></mat-icon>
+    <span>{{ T.F.TASK.D_DEADLINE.QA_TOMORROW | translate }}</span>
   </button>
   <button
-    mat-icon-button
+    mat-button
+    class="quick-access-btn"
     (click)="quickAccessBtnClick($event, 'nextWeek')"
     [matTooltip]="T.F.TASK.D_DEADLINE.QA_NEXT_WEEK | translate"
   >
     <mat-icon svgIcon="next_week"></mat-icon>
+    <span>{{ T.F.TASK.D_DEADLINE.QA_NEXT_WEEK | translate }}</span>
   </button>
   <button
-    mat-icon-button
+    mat-button
+    class="quick-access-btn"
     (click)="quickAccessBtnClick($event, 'nextMonth')"
     [matTooltip]="T.F.TASK.D_DEADLINE.QA_NEXT_MONTH | translate"
   >
     <mat-icon>bedtime</mat-icon>
+    <span>{{ T.F.TASK.D_DEADLINE.QA_NEXT_MONTH | translate }}</span>
   </button>
 </div>
 

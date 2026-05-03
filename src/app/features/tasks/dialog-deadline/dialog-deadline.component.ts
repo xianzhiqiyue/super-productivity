@@ -32,7 +32,7 @@ import { dateStrToUtcDate } from '../../../util/date-str-to-utc-date';
 import { DateService } from '../../../core/date/date.service';
 import { DateAdapter, MatOption } from '@angular/material/core';
 import { MatTooltip } from '@angular/material/tooltip';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import {
   MatFormField,
@@ -55,7 +55,6 @@ type QuickDeadline = 'today' | 'tomorrow' | 'nextWeek' | 'nextMonth';
   imports: [
     FormsModule,
     MatTooltip,
-    MatIconButton,
     MatIcon,
     MatFormField,
     MatSelect,

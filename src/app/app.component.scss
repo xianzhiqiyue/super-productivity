@@ -53,6 +53,21 @@
     display: none !important;
   }
 
+  .header-wrapper {
+    order: 2;
+    border-top: 1px solid var(--extra-border-color);
+    border-bottom: 0;
+    background: var(--bg);
+
+    &.isNotScrolled {
+      border-top-color: var(--extra-border-color) !important;
+    }
+  }
+
+  right-panel {
+    order: 1;
+  }
+
   magic-side-nav {
     ::ng-deep .nav-sidenav {
       position: relative !important;

@@ -34,7 +34,7 @@
     align-items: center;
     justify-content: center;
     height: var(--bottom-nav-height);
-    min-width: 64px;
+    min-width: 0;
     border-radius: 16px;
     transition: var(--transition-standard);
 
@@ -43,11 +43,23 @@
     }
 
     mat-icon {
-      font-size: 24px;
-      width: 24px;
-      height: 24px;
+      font-size: var(--s3);
+      width: var(--s3);
+      height: var(--s3);
       padding: 0;
       margin: 0;
+    }
+
+    span {
+      max-width: 100%;
+      margin-top: var(--s-quarter);
+      overflow: hidden;
+      color: var(--text-color-muted);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     // Active state styling - reuse magic side nav theme variables
@@ -58,6 +70,10 @@
       margin-bottom: var(--s-quarter);
 
       mat-icon {
+        color: var(--sidenav-active-text);
+      }
+
+      span {
         color: var(--sidenav-active-text);
       }
 
@@ -96,7 +112,7 @@
       height: 40px;
       margin-left: var(--s);
       margin-right: var(--s);
-      margin-bottom: 0px;
+      margin-bottom: 0;
     }
 
     mat-icon {

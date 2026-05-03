@@ -79,11 +79,66 @@
       ></div>
       @if (showText()) {
         <div class="brand-copy">
-          <strong>AI Todo</strong>
-          <span>本地个人待办</span>
+          <strong>夏知雨</strong>
+        </div>
+      }
+
+      @if (showText()) {
+        <div class="brand-actions">
+          <button
+            class="brand-action-btn"
+            type="button"
+            [disabled]="!isSyncReady()"
+            (click)="triggerSync()"
+          >
+            <mat-icon>sync</mat-icon>
+          </button>
+          <button
+            class="brand-action-btn"
+            type="button"
+            [matMenuTriggerFor]="navHeaderMenu"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
         </div>
       }
     </div>
+
+    @if (showText()) {
+      <button
+        class="nav-search"
+        type="button"
+        (click)="openSearch()"
+      >
+        <mat-icon>search</mat-icon>
+        <span>搜索</span>
+      </button>
+    }
+
+    <mat-menu #navHeaderMenu="matMenu">
+      <button
+        mat-menu-item
+        (click)="openSearch()"
+      >
+        <mat-icon>search</mat-icon>
+        <span>{{ T.F.SEARCH_BAR.PLACEHOLDER | translate }}</span>
+      </button>
+      <button
+        mat-menu-item
+        [disabled]="!isSyncReady()"
+        (click)="triggerSync()"
+      >
+        <mat-icon>sync</mat-icon>
+        <span>{{ T.F.SYNC.BTN_SYNC_NOW | translate }}</span>
+      </button>
+      <button
+        mat-menu-item
+        (click)="openSettings()"
+      >
+        <mat-icon>settings</mat-icon>
+        <span>{{ T.MH.SETTINGS | translate }}</span>
+      </button>
+    </mat-menu>
 
     @if (isDataLoaded()) {
       <!-- Navigation Items -->
@@ -128,6 +183,7 @@
                 @switch (item.type) {
                   @case ('workContext') {
                     <nav-item
+                      [label]="item.label"
                       [workContext]="item.workContext"
                       [type]="item.workContextType"
                       [defaultIcon]="item.defaultIcon"

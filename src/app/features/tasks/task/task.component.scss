@@ -14,3 +14,101 @@
     box-shadow: none;
   }
 }
+
+// TickTick-like row density pass: keep the existing controls, but make the
+// default scan path read as done toggle -> title -> compact metadata.
+.first-line {
+  align-items: center;
+  gap: var(--s-half);
+  cursor: pointer;
+}
+
+.title-and-left-btns-wrapper {
+  justify-content: flex-start;
+  min-height: var(--bar-height-small);
+}
+
+.title-and-tags-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  ::ng-deep .tags-container {
+    margin-top: var(--s-quarter);
+  }
+
+  ::ng-deep tag {
+    min-height: calc(var(--s2) + var(--s-quarter));
+    padding: 0 var(--s-half);
+    border: 1px solid var(--extra-border-color);
+    background: var(--bg-lighter);
+    gap: var(--s-quarter);
+  }
+
+  ::ng-deep .tag-title {
+    max-width: 18ch;
+    font-weight: 500;
+    color: var(--text-color-muted);
+  }
+}
+
+.parent-title {
+  align-self: flex-start;
+
+  .title {
+    padding: 0 var(--s-half);
+    border: 1px solid var(--extra-border-color);
+    border-radius: var(--s2);
+    background: var(--bg-lighter);
+    color: var(--text-color-muted);
+    font-weight: 500;
+  }
+}
+
+.all-controls-wrapper {
+  align-items: center;
+  gap: var(--s-half);
+  margin-left: var(--s-half);
+}
+
+.controls {
+  align-items: center;
+
+  button {
+    min-height: var(--bar-height-small);
+    height: var(--bar-height-small) !important;
+  }
+}
+
+.time-wrapper {
+  opacity: var(--muted-alpha);
+  transition: opacity var(--transition-fast);
+}
+
+:host:hover .time-wrapper,
+:host.isSelected .time-wrapper,
+:host.isCurrent .time-wrapper {
+  opacity: 1;
+}
+
+.schedule-btn,
+.deadline-btn {
+  transition:
+    background var(--transition-fast),
+    opacity var(--transition-fast);
+
+  .time-badge {
+    padding: var(--s-quarter) var(--s-half);
+    border-color: var(--extra-border-color);
+    background: var(--bg-lighter);
+    color: var(--text-color);
+    font-weight: 600;
+  }
+}
+
+:host:not(:hover):not(.isSelected):not(.isCurrent) {
+  .show-additional-info-btn,
+  .attachment-btn {
+    opacity: var(--muted-alpha);
+  }
+}

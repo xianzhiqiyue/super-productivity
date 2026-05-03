@@ -2,7 +2,7 @@
 
 // Folder expand/collapse icon animation
 .folder-icon {
-  transition: transform 0.3s ease-in-out;
+  transition: transform var(--transition-duration-m) var(--ani-standard-timing);
 
   &.expanded {
     transform: rotate(90deg);
@@ -56,8 +56,8 @@
 
   .additional-btn {
     flex-shrink: 0;
-    width: 40px !important;
-    min-width: 40px !important;
+    width: var(--s4) !important;
+    min-width: var(--s4) !important;
   }
 
   &.isHidden {
@@ -82,10 +82,15 @@
   line-height: 1;
   text-align: center;
   font-size: 11px;
-  right: var(--s2);
+  right: var(--s);
+  min-width: calc(var(--s2) + var(--s-quarter));
+  height: calc(var(--s2) + var(--s-quarter));
+  justify-content: center;
+  border-radius: var(--s2);
+  background: var(--c-dark-20);
+  color: var(--card-bg);
   display: flex;
   align-items: center;
-  color: var(--text-color-muted);
   font-weight: 600;
   // avoid affecting drag handle
   pointer-events: none;
@@ -110,15 +115,15 @@
 // Active state visuals - ensure they override Angular Material styles
 //button[mat-menu-item].nav-link[routerlinkactive="active"],
 button[mat-menu-item].nav-link.active {
-  color: var(--card-bg) !important;
-  background: var(--text-color-most-intense) !important;
+  color: var(--text-color-most-intense) !important;
+  background: var(--card-bg) !important;
 
   .nav-label {
-    color: var(--card-bg) !important;
+    color: var(--text-color-most-intense) !important;
   }
 
-  .nav-icon {
-    color: var(--card-bg) !important;
+  .nav-icon:not(.nav-icon-color-dot) {
+    color: var(--palette-primary-500) !important;
   }
 }
 
@@ -168,11 +173,11 @@ button[mat-menu-item].nav-link.active {
   display: flex;
   align-items: center;
   gap: var(--s);
-  min-height: 34px;
+  min-height: calc(var(--s3) + var(--s-half));
   padding: var(--s-half) var(--s);
   color: var(--text-color);
   text-decoration: none;
-  border-radius: var(--card-border-radius);
+  border-radius: calc(var(--card-border-radius) / 2);
   transition: var(--transition-standard);
   cursor: pointer;
   background: transparent;
@@ -181,7 +186,7 @@ button[mat-menu-item].nav-link.active {
   text-align: left;
   font-size: 13px;
   font-family: inherit;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: normal;
 
   // Override Angular Material mat-menu-item defaults so buttons/anchors match our palette
@@ -195,7 +200,7 @@ button[mat-menu-item].nav-link.active {
 
   &:focus,
   &:hover {
-    background: var(--bg-lighter);
+    background: var(--card-bg);
     color: var(--text-color-most-intense) !important;
 
     .nav-label {
@@ -217,37 +222,38 @@ button[mat-menu-item].nav-link.active {
   }
 
   &.active {
-    background: var(--text-color-most-intense);
-    color: var(--card-bg);
-    border-color: var(--text-color-most-intense);
+    background: var(--card-bg);
+    color: var(--text-color-most-intense);
+    border-color: transparent;
     box-shadow: none;
 
-    .nav-icon {
-      color: var(--card-bg);
+    .nav-icon:not(.nav-icon-color-dot) {
+      color: var(--palette-primary-500);
     }
 
     .nav-label {
-      color: var(--card-bg);
+      color: var(--text-color-most-intense);
     }
 
     // Prevent Material focus styles from reducing contrast on active items
     &:focus,
     &:focus-visible {
-      background: var(--text-color-most-intense);
-      color: var(--card-bg) !important;
+      background: var(--card-bg);
+      color: var(--text-color-most-intense) !important;
 
       .nav-label,
-      .nav-icon,
+      .nav-icon:not(.nav-icon-color-dot),
       .mat-mdc-menu-item-text {
-        color: var(--card-bg) !important;
+        color: var(--text-color-most-intense) !important;
       }
     }
   }
 
   .nav-icon {
-    width: 20px;
-    height: 20px;
+    width: var(--s3);
+    height: var(--s3);
     font-size: 17px;
+    color: var(--palette-primary-500);
   }
 
   .nav-label {
@@ -285,10 +291,23 @@ button[mat-menu-item].nav-link.active {
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
+
+  &.nav-icon-color-dot {
+    font-size: 0;
+
+    &::before {
+      content: '';
+      display: block;
+      width: calc(var(--s) + var(--s-quarter));
+      height: calc(var(--s) + var(--s-quarter));
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
 }
 
 .expand-icon {
-  transition: transform 0.2s ease;
+  transition: transform var(--transition-duration-s) var(--ani-standard-timing);
 }
 
 .expanded .expand-icon {
@@ -325,8 +344,8 @@ button[mat-menu-item].nav-link.active {
     }
 
     &.active {
-      color: var(--card-bg) !important;
-      background: var(--text-color-most-intense) !important;
+      color: var(--text-color-most-intense) !important;
+      background: var(--card-bg) !important;
       box-shadow: none;
 
       &::after {
@@ -334,12 +353,12 @@ button[mat-menu-item].nav-link.active {
         inset: 4px;
       }
 
-      .nav-icon {
-        color: var(--card-bg) !important;
+      .nav-icon:not(.nav-icon-color-dot) {
+        color: var(--palette-primary-500) !important;
       }
 
       .nav-label {
-        color: var(--card-bg) !important;
+        color: var(--text-color-most-intense) !important;
       }
     }
   }

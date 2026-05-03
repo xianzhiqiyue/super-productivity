@@ -11,312 +11,408 @@
       cdkScrollable
     >
       <header class="work-view-header todo-home-header">
-        <div class="todo-title-row">
-          <div>
-            <h1>今天</h1>
-            <p>只展示 Todo List 相关信息</p>
-          </div>
+        <div class="todo-date-strip">
           <button
-            (click)="layoutService.showAddTaskBar()"
-            class="todo-primary-btn"
-            mat-flat-button
+            class="todo-date-nav"
+            type="button"
+            (click)="navigateDate(-1)"
           >
-            <mat-icon>add</mat-icon>
-            新任务
+            <mat-icon>chevron_left</mat-icon>
           </button>
+          @for (day of desktopDateStrip(); track day.dateStr) {
+            <button
+              class="todo-date-day"
+              type="button"
+              [class.is-today]="day.isToday"
+              [class.is-selected]="day.isSelected"
+              (click)="setSelectedDate(day.dateStr)"
+            >
+              {{ day.dayLabel }}
+            </button>
+          }
+          <button
+            class="todo-date-nav"
+            type="button"
+            (click)="navigateDate(1)"
+          >
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+          <strong>{{ desktopDateLabel() }}</strong>
         </div>
 
-        <button
-          (click)="layoutService.showAddTaskBar()"
-          class="todo-quick-add"
-          mat-button
-        >
-          <mat-icon>add_box</mat-icon>
-          <span>添加任务：例如「明天 15:00 写同步方案 #计划 /p1」</span>
-        </button>
-
-        <div class="todo-metrics">
-          <div class="metric">
-            <span class="dot todo"></span>
-            <span class="label">全部</span>
-            <strong>{{ totalTodoCount() }}</strong>
-          </div>
-          <div class="metric">
-            <span class="dot todo"></span>
-            <span class="label">未完成</span>
-            <strong>{{ openTodoCount() }}</strong>
-          </div>
-          <div class="metric">
-            <span class="dot due"></span>
-            <span class="label">今天到期</span>
-            <strong>{{ todayDueTodoCount() }}</strong>
-          </div>
-          <div class="metric">
-            <span class="dot risk"></span>
-            <span class="label">过期</span>
-            <strong>{{ overdueTasks().length }}</strong>
-          </div>
-          <div class="metric">
-            <span class="dot done"></span>
-            <span class="label">已完成</span>
-            <strong>{{ doneTodoCount() }}</strong>
-          </div>
+        <div class="todo-command-panel todo-top-add-panel">
+          <add-task-bar
+            [isDisableAutoFocus]="true"
+            [planForDay]="selectedDateStr() || undefined"
+            (afterTaskAdd)="onTaskAdded($event)"
+          ></add-task-bar>
         </div>
       </header>
 
-      <div class="task-list-wrapper">
+      <div class="task-list-wrapper todo-task-list-wrapper">
         <div class="todo-home-grid">
           <main class="todo-list-card">
             <div class="todo-list-toolbar">
               <div>
-                <h2>Todo List</h2>
+                <h2>{{ T.MH.TASK_LIST | translate }}</h2>
                 <span>首页只展示任务列表相关信息</span>
               </div>
               <div class="todo-filter-pills">
-                <span class="is-active">全部</span>
-                <span>今天</span>
-                <span>过期</span>
-                <span>已完成</span>
+                <span class="is-active">{{
+                  T.F.BOARDS.FORM.BACKLOG_TASK_FILTER_ALL | translate
+                }}</span>
+                <span>{{ T.G.TODAY_TAG_TITLE | translate }}</span>
+                <span>{{ T.G.OVERDUE | translate }}</span>
+                <span>{{ T.WW.DONE_TASKS | translate }}</span>
               </div>
             </div>
-            @if (!(workContextService.isHasTasksToWorkOn$ | async)) {
-              <div
-                @expandFade
-                class="add-more-or-finish"
-              >
-                <div class="no-tasks-illu-wrapper">
-                  <div class="inline-block-container">
-                    <img
-                      class="show-light-only"
-                      src="assets/illu/horizon.svg"
-                      alt=""
-                    />
-                    <img
-                      class="show-dark-only"
-                      src="assets/illu/horizon-dark.svg"
-                      alt=""
-                    />
-                  </div>
-                  <h2 class="no-tasks-label">
-                    @if (
-                      hasDoneTasks() || (workContextService.doneTodayArchived$ | async)
-                    ) {
-                      {{ T.WW.NO_PLANNED_TASK_ALL_DONE | translate }}
-                    } @else {
-                      {{ T.WW.NO_PLANNED_TASKS | translate }}
-                    }
-                  </h2>
-                </div>
-
-                @if (!overdueTasks().length) {
-                  <div class="btn-wrapper">
-                    <button
-                      (click)="layoutService.showAddTaskBar()"
-                      color=""
-                      mat-stroked-button
-                      tabindex="1"
-                    >
-                      <mat-icon>playlist_add</mat-icon>
-                      {{ T.WW.ADD_MORE | translate }}
-                    </button>
-                  </div>
-                }
+            <div class="todo-progress-card">
+              <div class="todo-progress-copy">
+                <span>{{ desktopDateShortLabel() }}进度</span>
+                <strong>{{ todoCompletionPercent() }}%</strong>
               </div>
-            }
-            @if (customizedUndoneTasks(); as customized) {
-              @if (customized.grouped) {
-                @for (group of customized.grouped | keyvalue; track group.key) {
-                  <collapsible
-                    [title]="group.key | scheduledDateGroup"
-                    [isIconBefore]="true"
-                    [isExpanded]="true"
-                  >
-                    <task-list
-                      [tasks]="group.value"
-                      listId="PARENT"
-                      listModelId="UNDONE"
-                    ></task-list>
-                  </collapsible>
-                }
-              } @else {
+              <div
+                class="todo-progress-track"
+                aria-hidden="true"
+              >
+                <span [style.transform]="'scaleX(' + todoCompletionRatio() + ')'"></span>
+              </div>
+            </div>
+            <section
+              class="todo-inline-add"
+              aria-label="快速添加任务"
+            >
+              <button
+                (click)="layoutService.showAddTaskBar()"
+                class="todo-quick-add"
+                mat-button
+              >
+                <mat-icon>add_box</mat-icon>
+                <span>添加任务：例如「明天 15:00 写同步方案 #计划 /p1」</span>
+              </button>
+            </section>
+            <div class="todo-list-scroll">
+              @if (
+                isDateProjectionActive()
+                  ? totalTodoCount() === 0
+                  : !(workContextService.isHasTasksToWorkOn$ | async)
+              ) {
+                <div
+                  @expandFade
+                  class="add-more-or-finish"
+                >
+                  <div class="no-tasks-illu-wrapper">
+                    <div
+                      class="todo-empty-icon"
+                      aria-hidden="true"
+                    >
+                      <mat-icon>checklist</mat-icon>
+                    </div>
+                    <div class="inline-block-container">
+                      <img
+                        class="show-light-only"
+                        src="assets/illu/horizon.svg"
+                        alt=""
+                      />
+                      <img
+                        class="show-dark-only"
+                        src="assets/illu/horizon-dark.svg"
+                        alt=""
+                      />
+                    </div>
+                    <h2 class="no-tasks-label">
+                      @if (isDateProjectionActive()) {
+                        {{ desktopDateLabel() }} · {{ T.WW.NO_PLANNED_TASKS | translate }}
+                      } @else {
+                        @if (
+                          hasDoneTasks() ||
+                          (workContextService.doneTodayArchived$ | async)
+                        ) {
+                          {{ T.WW.NO_PLANNED_TASK_ALL_DONE | translate }}
+                        } @else {
+                          {{ T.WW.NO_PLANNED_TASKS | translate }}
+                        }
+                      }
+                    </h2>
+                  </div>
+
+                  @if (!overdueTasks().length) {
+                    <div class="btn-wrapper">
+                      <button
+                        (click)="layoutService.showAddTaskBar()"
+                        color=""
+                        mat-stroked-button
+                        tabindex="1"
+                      >
+                        <mat-icon>playlist_add</mat-icon>
+                        {{ T.WW.ADD_MORE | translate }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (openTodoCount() > 0) {
+                <div class="todo-section-heading">
+                  <div>
+                    <span class="todo-section-kicker">{{ T.MH.TASKS | translate }}</span>
+                    <h3>{{ T.F.BOARDS.FORM.TASK_DONE_STATE_UNDONE | translate }}</h3>
+                  </div>
+                  <strong>{{ openTodoCount() }}</strong>
+                </div>
+              }
+              @if (isDateProjectionActive()) {
                 <task-list
                   class="tour-undoneList"
-                  [tasks]="customized.list"
+                  [tasks]="displayedUndoneTasks()"
+                  [isSortingDisabled]="true"
                   listId="PARENT"
                   listModelId="UNDONE"
                 ></task-list>
-              }
-            }
-
-            @if (isShowOverduePanel()) {
-              <section
-                class="overdue-tasks"
-                @expandFade
-              >
-                <!-- OVERDUE Outline -->
-                <collapsible
-                  [title]="(T.G.OVERDUE | translate) + ' (' + overdueTasks().length + ')'"
-                  [isExpanded]="!isOverdueHidden()"
-                  (isExpandedChange)="isOverdueHidden.set(!$event)"
-                  [isIconBefore]="true"
-                >
-                  <div class="overdue-btn-wrapper">
-                    <button
-                      mat-stroked-button
-                      color="primary"
-                      tabindex="1"
-                      (click)="addAllOverdueToMyDay()"
-                    >
-                      <mat-icon>wb_sunny</mat-icon>
-                      {{ T.F.TASK.CMP.ADD_TO_MY_DAY | translate }}
-                    </button>
-                    <!--                <button-->
-                    <!--                  mat-stroked-button-->
-                    <!--                  color="primary"-->
-                    <!--                  tabindex="1"-->
-                    <!--                >-->
-                    <!--                  <mat-icon>edit_calendar</mat-icon>-->
-                    <!--                  {{ T.F.PLANNER.D.ADD_PLANNED.RE_PLAN_ALL | translate }}-->
-                    <!--                </button>-->
-                  </div>
-
-                  <div>
-                    <task-list
-                      [tasks]="overdueTasks()"
-                      [isSortingDisabled]="true"
-                      listId="PARENT"
-                      listModelId="OVERDUE"
-                    ></task-list>
-                  </div>
-                </collapsible>
-              </section>
-            }
-
-            @if (laterTodayTasks().length > 0 && isOnTodayList()) {
-              <div
-                @expand
-                class="collapsible-section"
-              >
-                <collapsible
-                  [title]="
-                    (T.WW.LATER_TODAY | translate) +
-                    ' (' +
-                    (laterTodayTasks()?.length || 0) +
-                    ')'
-                  "
-                  [isExpanded]="!isLaterTodayHidden()"
-                  (isExpandedChange)="isLaterTodayHidden.set(!$event)"
-                  [isIconBefore]="true"
-                >
-                  <task-list
-                    [tasks]="laterTodayTasks()"
-                    [isSortingDisabled]="true"
-                    listId="PARENT"
-                    listModelId="LATER_TODAY"
-                  ></task-list>
-                </collapsible>
-              </div>
-            }
-
-            @if (hasDoneTasks()) {
-              @let nrOfDoneArchived =
-                doneTasks()?.length === 0
-                  ? (workContextService.doneTodayArchived$ | async)
-                  : 0;
-              <div
-                @expand
-                class="collapsible-section"
-              >
-                <collapsible
-                  [title]="
-                    (T.WW.DONE_TASKS | translate) +
-                    ' (' +
-                    (doneTasks()?.length || 0) +
-                    (nrOfDoneArchived ? ' + ' + nrOfDoneArchived : '') +
-                    ')'
-                  "
-                  [isExpanded]="!isDoneHidden()"
-                  (isExpandedChange)="isDoneHidden.set(!$event)"
-                  [isIconBefore]="true"
-                >
-                  <task-list
-                    class="tour-doneList"
-                    [noTasksMsg]="
-                      (nrOfDoneArchived ? T.WW.DONE_TASKS_IN_ARCHIVE : T.WW.NO_DONE_TASKS)
-                        | translate
-                    "
-                    [tasks]="doneTasks()"
-                    listId="PARENT"
-                    listModelId="DONE"
-                  ></task-list>
-                  <div class="finish-day-button-wrapper">
-                    @if (hasDoneTasks() && (!isOnTodayList() || !isFinishDayEnabled())) {
-                      <button
-                        class="e2e-move-done-to-archive"
-                        mat-stroked-button
-                        (click)="moveDoneToArchive()"
-                        tabindex="1"
+              } @else {
+                @if (customizedUndoneTasks(); as customized) {
+                  @if (customized.grouped) {
+                    @for (group of customized.grouped | keyvalue; track group.key) {
+                      <collapsible
+                        [title]="group.key | scheduledDateGroup"
+                        [isIconBefore]="true"
+                        [isExpanded]="true"
                       >
-                        <mat-icon>done_all</mat-icon>
-                        {{ T.WW.MOVE_DONE_TO_ARCHIVE | translate }}
-                      </button>
+                        <task-list
+                          [tasks]="group.value"
+                          listId="PARENT"
+                          listModelId="UNDONE"
+                        ></task-list>
+                      </collapsible>
                     }
-                  </div>
-                </collapsible>
-              </div>
-            }
+                  } @else {
+                    <task-list
+                      class="tour-undoneList"
+                      [tasks]="customized.list"
+                      listId="PARENT"
+                      listModelId="UNDONE"
+                    ></task-list>
+                  }
+                }
+              }
 
-            @if (isShowRepeatCfgsPanel()) {
-              <div
-                @expand
-                class="collapsible-section"
-              >
-                <collapsible
-                  [title]="
-                    (T.WW.RECURRING_TASKS | translate) +
-                    ' (' +
-                    repeatCfgsForContext().length +
-                    ')'
-                  "
-                  [isExpanded]="!isRepeatCfgsHidden()"
-                  (isExpandedChange)="isRepeatCfgsHidden.set(!$event)"
-                  [isIconBefore]="true"
+              @if (!isDateProjectionActive()) {
+                @if (isShowOverduePanel()) {
+                  <section
+                    class="overdue-tasks"
+                    @expandFade
+                  >
+                    <!-- OVERDUE Outline -->
+                    <collapsible
+                      [title]="
+                        (T.G.OVERDUE | translate) + ' (' + overdueTasks().length + ')'
+                      "
+                      [isExpanded]="!isOverdueHidden()"
+                      (isExpandedChange)="isOverdueHidden.set(!$event)"
+                      [isIconBefore]="true"
+                    >
+                      <div class="overdue-btn-wrapper">
+                        <button
+                          mat-stroked-button
+                          color="primary"
+                          tabindex="1"
+                          (click)="addAllOverdueToMyDay()"
+                        >
+                          <mat-icon>wb_sunny</mat-icon>
+                          {{ T.F.TASK.CMP.ADD_TO_MY_DAY | translate }}
+                        </button>
+                        <!--                <button-->
+                        <!--                  mat-stroked-button-->
+                        <!--                  color="primary"-->
+                        <!--                  tabindex="1"-->
+                        <!--                >-->
+                        <!--                  <mat-icon>edit_calendar</mat-icon>-->
+                        <!--                  {{ T.F.PLANNER.D.ADD_PLANNED.RE_PLAN_ALL | translate }}-->
+                        <!--                </button>-->
+                      </div>
+
+                      <div>
+                        <task-list
+                          [tasks]="overdueTasks()"
+                          [isSortingDisabled]="true"
+                          listId="PARENT"
+                          listModelId="OVERDUE"
+                        ></task-list>
+                      </div>
+                    </collapsible>
+                  </section>
+                }
+
+                @if (laterTodayTasks().length > 0 && isOnTodayList()) {
+                  <div
+                    @expand
+                    class="collapsible-section"
+                  >
+                    <collapsible
+                      [title]="
+                        (T.WW.LATER_TODAY | translate) +
+                        ' (' +
+                        (laterTodayTasks()?.length || 0) +
+                        ')'
+                      "
+                      [isExpanded]="!isLaterTodayHidden()"
+                      (isExpandedChange)="isLaterTodayHidden.set(!$event)"
+                      [isIconBefore]="true"
+                    >
+                      <task-list
+                        [tasks]="laterTodayTasks()"
+                        [isSortingDisabled]="true"
+                        listId="PARENT"
+                        listModelId="LATER_TODAY"
+                      ></task-list>
+                    </collapsible>
+                  </div>
+                }
+              }
+
+              @if (hasDoneTasks()) {
+                @let nrOfDoneArchived =
+                  displayedDoneTasks()?.length === 0
+                    ? (workContextService.doneTodayArchived$ | async)
+                    : 0;
+                <div
+                  @expand
+                  class="collapsible-section"
                 >
-                  <div class="repeat-cfg-list">
-                    @for (repeatCfg of repeatCfgsForContext(); track repeatCfg.id) {
-                      <repeat-cfg-preview [repeatCfg]="repeatCfg"></repeat-cfg-preview>
-                    }
-                  </div>
-                </collapsible>
-              </div>
-            }
+                  <collapsible
+                    [title]="
+                      (T.WW.DONE_TASKS | translate) +
+                      ' (' +
+                      (displayedDoneTasks()?.length || 0) +
+                      (nrOfDoneArchived ? ' + ' + nrOfDoneArchived : '') +
+                      ')'
+                    "
+                    [isExpanded]="!isDoneHidden()"
+                    (isExpandedChange)="isDoneHidden.set(!$event)"
+                    [isIconBefore]="true"
+                  >
+                    <task-list
+                      class="tour-doneList"
+                      [noTasksMsg]="
+                        (nrOfDoneArchived
+                          ? T.WW.DONE_TASKS_IN_ARCHIVE
+                          : T.WW.NO_DONE_TASKS
+                        ) | translate
+                      "
+                      [tasks]="displayedDoneTasks()"
+                      listId="PARENT"
+                      listModelId="DONE"
+                    ></task-list>
+                    <div class="finish-day-button-wrapper">
+                      @if (
+                        hasDoneTasks() &&
+                        !isDateProjectionActive() &&
+                        (!isOnTodayList() || !isFinishDayEnabled())
+                      ) {
+                        <button
+                          class="e2e-move-done-to-archive"
+                          mat-stroked-button
+                          (click)="moveDoneToArchive()"
+                          tabindex="1"
+                        >
+                          <mat-icon>done_all</mat-icon>
+                          {{ T.WW.MOVE_DONE_TO_ARCHIVE | translate }}
+                        </button>
+                      }
+                    </div>
+                  </collapsible>
+                </div>
+              }
 
-            @if (isOnTodayList() && isFinishDayEnabled()) {
-              <finish-day-btn [hasDoneTasks]="hasDoneTasks()"></finish-day-btn>
-            }
+              @if (!isDateProjectionActive()) {
+                @if (isShowRepeatCfgsPanel()) {
+                  <div
+                    @expand
+                    class="collapsible-section"
+                  >
+                    <collapsible
+                      [title]="
+                        (T.WW.RECURRING_TASKS | translate) +
+                        ' (' +
+                        repeatCfgsForContext().length +
+                        ')'
+                      "
+                      [isExpanded]="!isRepeatCfgsHidden()"
+                      (isExpandedChange)="isRepeatCfgsHidden.set(!$event)"
+                      [isIconBefore]="true"
+                    >
+                      <div class="repeat-cfg-list">
+                        @for (repeatCfg of repeatCfgsForContext(); track repeatCfg.id) {
+                          <repeat-cfg-preview
+                            [repeatCfg]="repeatCfg"
+                          ></repeat-cfg-preview>
+                        }
+                      </div>
+                    </collapsible>
+                  </div>
+                }
+
+                @if (isOnTodayList() && isFinishDayEnabled()) {
+                  <finish-day-btn [hasDoneTasks]="hasDoneTasks()"></finish-day-btn>
+                }
+              }
+            </div>
           </main>
 
           <aside class="todo-list-tools">
+            <section class="tool-action-section">
+              <button
+                (click)="layoutService.showAddTaskBar()"
+                class="tool-action-card"
+                mat-button
+              >
+                <mat-icon>add_task</mat-icon>
+                <span>
+                  <strong>{{ T.MH.ADD_NEW_TASK | translate }}</strong>
+                  <small>创建{{ desktopDateShortLabel() }}的新任务</small>
+                </span>
+              </button>
+            </section>
             <section>
               <h3>当前视图</h3>
-              <p>列表：今日</p>
-              <p>分组：未完成 / 已完成</p>
-              <p>排序：手动排序</p>
+              <div class="tool-meta-list">
+                <span>列表</span>
+                <strong>{{ desktopDateShortLabel() }}</strong>
+                <span>分组</span>
+                <strong>未完成 / 已完成</strong>
+                <span>排序</span>
+                <strong>手动排序</strong>
+              </div>
             </section>
             <section>
               <h3>筛选</h3>
               <div class="tool-pills">
-                <span class="is-active">全部</span>
-                <span>今天</span>
-                <span>过期</span>
-                <span>已完成</span>
+                <span class="is-active">{{
+                  T.F.BOARDS.FORM.BACKLOG_TASK_FILTER_ALL | translate
+                }}</span>
+                <span>{{ T.G.TODAY_TAG_TITLE | translate }}</span>
+                <span>{{ T.G.OVERDUE | translate }}</span>
+                <span>{{ T.WW.DONE_TASKS | translate }}</span>
               </div>
             </section>
             <section>
-              <h3>今日摘要</h3>
-              <p>未完成 {{ openTodoCount() }} 项</p>
-              <p>过期 {{ overdueTasks().length }} 项</p>
-              <p>已完成 {{ doneTodoCount() }} 项</p>
+              <h3>{{ desktopDateShortLabel() }}摘要</h3>
+              <div class="summary-list">
+                <div class="summary-row">
+                  <span class="dot todo"></span>
+                  <span>{{ T.F.BOARDS.FORM.TASK_DONE_STATE_UNDONE | translate }}</span>
+                  <strong>{{ openTodoCount() }}</strong>
+                </div>
+                <div class="summary-row">
+                  <span class="dot risk"></span>
+                  <span>{{ T.G.OVERDUE | translate }}</span>
+                  <strong>{{ overdueTasks().length }}</strong>
+                </div>
+                <div class="summary-row">
+                  <span class="dot done"></span>
+                  <span>{{ T.WW.DONE_TASKS | translate }}</span>
+                  <strong>{{ doneTodoCount() }}</strong>
+                </div>
+              </div>
             </section>
           </aside>
         </div>

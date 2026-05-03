@@ -10,6 +10,7 @@
     <div class="box"></div>
 
     <div
+      (click)="openTaskDetailFromRow($event)"
       (mouseenter)="isFirstLineHover = true"
       (mouseleave)="isFirstLineHover = false"
       class="first-line"
@@ -36,6 +37,7 @@
 
           <task-title
             [resetToLastExternalValueTrigger]="t"
+            [readonly]="!isSelected()"
             [style.pointer-events]="isTouchActive() && t.title.length ? 'none' : 'auto'"
             #taskTitleEditEl
             (valueEdited)="updateTaskTitleIfChanged($event)"
@@ -54,7 +56,7 @@
 
       <div class="all-controls-wrapper">
         <div
-          (click)="estimateTime()"
+          (click)="estimateTime($event)"
           [class.hasNoTimeSpentOrEstimate]="!t.timeSpent && !t.timeEstimate"
           [class.isEditable]="!t.subTasks?.length"
           class="time-wrapper"
@@ -108,7 +110,7 @@
           }
           @if (t.attachments?.length || t.issueAttachmentNr) {
             <button
-              (click)="toggleShowAttachments()"
+              (click)="toggleShowAttachments($event)"
               [title]="T.F.TASK.CMP.TOGGLE_ATTACHMENTS | translate"
               class="ico-btn attachment-btn"
               color=""
@@ -119,7 +121,7 @@
           }
           @if (t.remindAt) {
             <button
-              (click)="scheduleTask()"
+              (click)="scheduleTask($event)"
               [title]="T.F.TASK.CMP.EDIT_SCHEDULED | translate"
               class="ico-btn schedule-btn"
               [color]="isOverdue() ? 'warn' : ''"
@@ -133,7 +135,7 @@
             </button>
           } @else if (t.dueWithTime) {
             <button
-              (click)="scheduleTask()"
+              (click)="scheduleTask($event)"
               [title]="T.F.TASK.CMP.EDIT_SCHEDULED | translate"
               class="ico-btn schedule-btn"
               [color]="isOverdue() ? 'warn' : ''"
@@ -151,7 +153,7 @@
             </button>
           } @else if (isShowDueDayBtn()) {
             <button
-              (click)="scheduleTask()"
+              (click)="scheduleTask($event)"
               [title]="T.F.TASK.CMP.EDIT_SCHEDULED | translate"
               class="ico-btn schedule-btn"
               [color]="isOverdue() ? 'warn' : ''"
@@ -171,7 +173,7 @@
           }
           @if (hasDeadline()) {
             <button
-              (click)="openDeadlineDialog()"
+              (click)="openDeadlineDialog($event)"
               [title]="T.F.TASK.ADDITIONAL_INFO.DEADLINE | translate"
               class="ico-btn deadline-btn"
               [color]="
@@ -196,7 +198,7 @@
           <div>
             @if (isShowToggleButton()) {
               <button
-                (click)="toggleShowDetailPanel()"
+                (click)="toggleShowDetailPanel($event)"
                 title="{{ T.F.TASK.CMP.TOGGLE_DETAIL_PANEL | translate }}  {{
                   kb.taskToggleDetailPanelOpen
                     ? '[' + kb.taskToggleDetailPanelOpen + ']'

@@ -6,11 +6,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { WorkContextType } from '../../features/work-context/work-context.model';
 import { WorkContextService } from '../../features/work-context/work-context.service';
 import { TagService } from '../../features/tag/tag.service';
-import { ShepherdService } from '../../features/shepherd/shepherd.service';
-import { TourId } from '../../features/shepherd/shepherd-steps.const';
 import { T } from '../../t.const';
 import { LS } from '../../core/persistence/storage-keys.const';
-import { getGithubErrorUrl } from '../../core/error-handler/global-error-handler.util';
 import { DialogPromptComponent } from '../../ui/dialog-prompt/dialog-prompt.component';
 import {
   DialogCreateTagComponent,
@@ -23,8 +20,6 @@ import {
 } from '../../features/project/store/project.selectors';
 import { toggleHideFromMenu } from '../../features/project/store/project.actions';
 import { NavConfig, NavItem } from './magic-side-nav.model';
-import { PluginBridgeService } from '../../plugins/plugin-bridge.service';
-import { PluginService } from '../../plugins/plugin.service';
 import { lsGetBoolean, lsSetItem } from '../../util/ls-util';
 import { MenuTreeService } from '../../features/menu-tree/menu-tree.service';
 import { Router } from '@angular/router';
@@ -35,7 +30,7 @@ import {
 import { GlobalConfigService } from '../../features/config/global-config.service';
 import { AppFeaturesConfig } from '../../features/config/global-config.model';
 import { SnackService } from '../../core/snack/snack.service';
-import { IS_IOS_NATIVE } from '../../util/is-native-platform';
+import { TODAY_TAG } from '../../features/tag/tag.const';
 
 @Injectable({
   providedIn: 'root',
@@ -43,11 +38,8 @@ import { IS_IOS_NATIVE } from '../../util/is-native-platform';
 export class MagicNavConfigService {
   private readonly _workContextService = inject(WorkContextService);
   private readonly _tagService = inject(TagService);
-  private readonly _shepherdService = inject(ShepherdService);
   private readonly _matDialog = inject(MatDialog);
   private readonly _store = inject(Store);
-  private readonly _pluginBridge = inject(PluginBridgeService);
-  private readonly _pluginService = inject(PluginService);
   private readonly _menuTreeService = inject(MenuTreeService);
   private readonly _configService = inject(GlobalConfigService);
   private readonly _snackService = inject(SnackService);
@@ -60,10 +52,6 @@ export class MagicNavConfigService {
   private readonly _isTagsExpanded = signal(lsGetBoolean(LS.IS_TAG_LIST_EXPANDED, true));
 
   // Data signals
-  private readonly _mainWorkContext = toSignal(
-    this._workContextService.mainWorkContext$,
-    { initialValue: null },
-  );
   private readonly _inboxContext = toSignal(this._workContextService.inboxWorkContext$, {
     initialValue: null,
   });
@@ -88,22 +76,6 @@ export class MagicNavConfigService {
   );
   private readonly _tagNavTree = computed<MenuTreeViewNode[]>(() =>
     this._menuTreeService.buildTagViewTree(this._tags()),
-  );
-  private readonly _pluginMenuEntries = this._pluginBridge.menuEntries;
-  private readonly isSchedulerEnabled = computed(
-    () => this._configService.appFeatures().isSchedulerEnabled,
-  );
-  private readonly isPlannerEnabled = computed(
-    () => this._configService.appFeatures().isPlannerEnabled,
-  );
-  private readonly isBoardsEnabled = computed(
-    () => this._configService.appFeatures().isBoardsEnabled,
-  );
-  private readonly isHabitsEnabled = computed(
-    () => this._configService.appFeatures().isHabitsEnabled,
-  );
-  private readonly isSearchEnabled = computed(
-    () => this._configService.appFeatures().isSearchEnabled,
   );
   readonly areInitialTreesReady = computed(() => {
     const visibleProjects = this._visibleProjects();
@@ -137,25 +109,16 @@ export class MagicNavConfigService {
   // Main navigation configuration
   readonly navConfig = computed<NavConfig>(() => ({
     items: [
-      // Work Context Items
-      ...this._buildWorkContextItems(),
-
-      // Separator
-
-      // Main Routes
-      ...this._buildMainRoutesItems(),
-
-      // Plugin entries
-      ...this._buildPluginItems(),
+      ...this._buildReferencePrimaryItems(),
 
       // Separator
       { type: 'separator', id: 'sep-2' },
 
-      // Projects Section
+      // Reference "分类" section
       {
         type: 'tree',
         id: 'projects',
-        label: T.MH.PROJECTS,
+        label: '分类',
         icon: 'expand_more',
         treeKind: MenuTreeKind.PROJECT,
         tree:
@@ -188,13 +151,22 @@ export class MagicNavConfigService {
         ],
       },
 
-      // Tags Section
+      // Reference "标签" section
       {
         type: 'tree',
         id: 'tags',
-        label: T.MH.TAGS,
+        label: '标签',
         icon: 'expand_more',
         treeKind: MenuTreeKind.TAG,
+        leadingItems: [
+          {
+            type: 'route',
+            id: 'all-tags-reference',
+            label: '所有标签',
+            icon: 'sell',
+            route: '/search',
+          },
+        ],
         tree:
           this._tagNavTree().length > 0
             ? this._tagNavTree()
@@ -222,84 +194,19 @@ export class MagicNavConfigService {
       // Separator
       { type: 'separator', id: 'sep-3', mtAuto: true },
 
-      // App Section
-      ...(this.isSearchEnabled()
-        ? [
-            {
-              type: 'route',
-              id: 'search',
-              label: T.MH.SEARCH,
-              icon: 'search',
-              route: '/search',
-              featureConfigKey: 'isSearchEnabled',
-            } as NavItem,
-          ]
-        : []),
       {
         type: 'route',
-        id: 'scheduled-list',
-        label: T.MH.ALL_PLANNED_LIST,
-        icon: 'list',
-        route: '/scheduled-list',
+        id: 'done-reference',
+        label: '已达成',
+        icon: 'checklist',
+        route: `/tag/${TODAY_TAG.id}/quick-history`,
       },
-
-      // Help Menu (rendered as mat-menu)
-      {
-        type: 'menu',
-        id: 'help',
-        label: T.MH.HELP,
-        icon: 'help_center',
-        children: [
-          {
-            type: 'href',
-            id: 'help-online',
-            label: T.MH.HM.GET_HELP_ONLINE,
-            icon: 'help_center',
-            href: 'https://github.com/super-productivity/super-productivity/blob/master/README.md#question-how-to-use-it',
-          },
-          {
-            type: 'action',
-            id: 'help-report',
-            label: T.MH.HM.REPORT_A_PROBLEM,
-            icon: 'bug_report',
-            action: () => this._openBugReport(),
-          },
-          // Not allowed to display donation stuff on iOS per App Store guidelines
-          ...(!IS_IOS_NATIVE
-            ? [
-                {
-                  type: 'href' as const,
-                  id: 'help-contribute',
-                  label: T.MH.HM.CONTRIBUTE,
-                  icon: 'volunteer_activism',
-                  href: 'https://github.com/super-productivity/super-productivity/blob/master/CONTRIBUTING.md',
-                },
-              ]
-            : []),
-          {
-            type: 'href',
-            id: 'help-reddit',
-            label: T.MH.HM.REDDIT_COMMUNITY,
-            icon: 'forum',
-            href: 'https://www.reddit.com/r/superProductivity/',
-          },
-          {
-            type: 'action',
-            id: 'tour-keyboard',
-            label: T.MH.HM.KEYBOARD,
-            icon: 'directions',
-            action: () => this._startTour(TourId.KeyboardNav),
-          },
-        ],
-      },
-
       {
         type: 'route',
-        id: 'settings',
-        label: T.MH.SETTINGS,
-        icon: 'settings',
-        route: '/config',
-        tourClass: 'tour-settingsMenuBtn',
+        id: 'trash-reference',
+        label: '回收站',
+        icon: 'delete',
+        route: `/tag/${TODAY_TAG.id}/quick-history`,
       },
     ],
     fullModeByDefault: true,
@@ -308,7 +215,7 @@ export class MagicNavConfigService {
     resizable: true,
     minWidth: 190,
     maxWidth: 400,
-    defaultWidth: 260,
+    defaultWidth: 216,
     collapseThreshold: 150,
     expandThreshold: 180,
   }));
@@ -329,29 +236,39 @@ export class MagicNavConfigService {
   }
 
   // Private helpers
-  private _buildWorkContextItems(): NavItem[] {
+  private _buildReferencePrimaryItems(): NavItem[] {
     const items: NavItem[] = [];
-    const mainContext = this._mainWorkContext();
     const inboxContext = this._inboxContext();
 
-    if (mainContext) {
-      items.push({
-        type: 'workContext',
-        id: `main-${mainContext.id}`,
-        label: mainContext.title,
-        icon: mainContext.icon || 'today',
-        route: `/tag/${mainContext.id}/tasks`,
-        workContext: mainContext,
-        workContextType: WorkContextType.TAG,
-        defaultIcon: 'today',
-      });
-    }
+    items.push({
+      type: 'route',
+      id: 'day-todo-reference',
+      label: 'Day Todo',
+      icon: 'wb_sunny',
+      route: `/tag/${TODAY_TAG.id}/tasks`,
+    });
+
+    items.push({
+      type: 'route',
+      id: 'recent-reference',
+      label: '最近待办',
+      icon: 'calendar_today',
+      route: '/scheduled-list',
+    });
+
+    items.push({
+      type: 'route',
+      id: 'schedule-reference',
+      label: '日程概览',
+      icon: 'calendar_month',
+      route: '/schedule',
+    });
 
     if (inboxContext) {
       items.push({
         type: 'workContext',
         id: `inbox-${inboxContext.id}`,
-        label: inboxContext.title,
+        label: '待办箱',
         icon: inboxContext.icon || 'inbox',
         route: `/project/${inboxContext.id}/tasks`,
         workContext: inboxContext,
@@ -360,88 +277,15 @@ export class MagicNavConfigService {
       });
     }
 
-    return items;
-  }
-
-  private _buildMainRoutesItems(): NavItem[] {
-    const items: NavItem[] = [];
-
-    if (this.isPlannerEnabled()) {
-      items.push({
-        type: 'route',
-        id: 'planner',
-        label: T.MH.PLANNER,
-        icon: 'edit_calendar',
-        route: '/planner',
-        featureConfigKey: 'isPlannerEnabled',
-      });
-    }
-
-    if (this.isSchedulerEnabled()) {
-      items.push({
-        type: 'route',
-        id: 'schedule',
-        label: T.MH.SCHEDULE,
-        icon: 'schedule',
-        route: '/schedule',
-        featureConfigKey: 'isSchedulerEnabled',
-      });
-    }
-
-    if (this.isBoardsEnabled()) {
-      items.push({
-        type: 'route',
-        id: 'boards',
-        label: T.MH.BOARDS,
-        icon: 'grid_view',
-        route: '/boards',
-        featureConfigKey: 'isBoardsEnabled',
-      });
-    }
-
-    if (this.isHabitsEnabled()) {
-      items.push({
-        type: 'route',
-        id: 'habits',
-        label: T.MH.HABITS,
-        icon: 'check_box',
-        svgIcon: 'habit',
-        route: '/habits',
-        featureConfigKey: 'isHabitsEnabled',
-      });
-    }
-
-    return items;
-  }
-
-  private _buildPluginItems(): NavItem[] {
-    const pluginEntries = this._pluginMenuEntries();
-    const pluginStates = this._pluginService.getAllPluginStates();
-    const pluginIcons = this._pluginService.getPluginIconsSignal()();
-
-    return pluginEntries.map((entry) => {
-      // Prefer custom SVG icon if available, otherwise check if entry.icon is SVG path
-      const hasCustomSvgIcon = pluginIcons.has(entry.pluginId);
-      const isIconSvgPath = /\.svg$/i.test(entry.icon || '');
-      const isUploadedPlugin = pluginStates.get(entry.pluginId)?.type === 'uploaded';
-
-      let svgIcon: string | undefined;
-      if (hasCustomSvgIcon) {
-        svgIcon = `plugin-${entry.pluginId}-icon`;
-      } else if (isIconSvgPath && !isUploadedPlugin) {
-        svgIcon = `assets/bundled-plugins/${entry.pluginId}/${entry.icon}`;
-      }
-
-      return {
-        type: 'plugin' as const,
-        id: `plugin-${entry.pluginId}-${entry.label}`,
-        label: entry.label,
-        icon: entry.icon || 'extension',
-        ...(svgIcon && { svgIcon }),
-        pluginId: entry.pluginId,
-        action: entry.onClick,
-      };
+    items.push({
+      type: 'route',
+      id: 'data-review-reference',
+      label: '数据复盘',
+      icon: 'auto_graph',
+      route: `/tag/${TODAY_TAG.id}/metrics`,
     });
+
+    return items;
   }
 
   // Public computed signals for expansion state (for component to check)
@@ -540,14 +384,6 @@ export class MagicNavConfigService {
           });
         }
       });
-  }
-
-  private _openBugReport(): void {
-    window.open(getGithubErrorUrl('', undefined, true), '_blank');
-  }
-
-  private _startTour(tourId: TourId): void {
-    void this._shepherdService.show(tourId);
   }
 
   private _openProjectVisibilityMenu(): void {

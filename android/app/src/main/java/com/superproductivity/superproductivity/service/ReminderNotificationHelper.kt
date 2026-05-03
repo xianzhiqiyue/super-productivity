@@ -159,6 +159,7 @@ object ReminderNotificationHelper {
         val contentIntent = Intent(context, CapacitorMainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("REMINDER_TASK_ID", relatedId)
+            putExtra("REMINDER_TYPE", reminderType)
         }
         val contentPendingIntent = PendingIntent.getActivity(
             context, notificationId, contentIntent,
@@ -169,7 +170,7 @@ object ReminderNotificationHelper {
         // gets a unique request code without integer overflow risk.
         // notificationId is used directly for the content intent.
 
-        // Done action - handled by BroadcastReceiver, queues task ID
+        // Complete task action - handled by BroadcastReceiver, queues task ID
         val doneIntent = Intent(context, ReminderActionReceiver::class.java).apply {
             action = ReminderActionReceiver.ACTION_DONE
             putExtra(ReminderActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
@@ -224,12 +225,13 @@ object ReminderNotificationHelper {
             .setContentTitle(title)
             .setContentText(when (reminderType) {
                 "TASK" -> "Task reminder"
+                "TASK_DEADLINE" -> "Deadline reminder"
                 "DUE_DATE" -> "Due date reminder"
                 else -> "Task reminder"
             })
             .setContentIntent(contentPendingIntent)
             .setAutoCancel(true)
-            .addAction(0, "Done", donePendingIntent)
+            .addAction(0, "Complete task", donePendingIntent)
             .addAction(0, "Snooze 10m", snoozePendingIntent)
             .addAction(0, "Snooze 1h", snooze1hPendingIntent)
             .setGroup(GROUP_KEY)

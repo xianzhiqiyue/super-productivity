@@ -5,6 +5,18 @@ import android.util.Log
 
 private const val TAG = "ReminderSyncHelper"
 private const val DUE_DAY_SUFFIX = "_dueday"
+private const val DEADLINE_SUFFIX = "_deadline"
+const val REMINDER_TYPE_TASK = "TASK"
+const val REMINDER_TYPE_TASK_DEADLINE = "TASK_DEADLINE"
+const val REMINDER_TYPE_DUE_DATE = "DUE_DATE"
+
+/**
+ * A reminder identity detected from sync operations.
+ */
+data class ReminderKey(
+    val taskId: String,
+    val reminderType: String
+)
 
 /**
  * A reminder detected from sync operations that should be scheduled as an AlarmManager alarm.
@@ -13,28 +25,40 @@ data class ReminderToSchedule(
     val taskId: String,
     val title: String,
     val remindAt: Long,
+    val reminderType: String = REMINDER_TYPE_TASK
+) {
     val isDueDate: Boolean
-)
+        get() = reminderType == REMINDER_TYPE_DUE_DATE
+}
+
+private fun reminderIdFor(taskId: String, reminderType: String): String = when (reminderType) {
+    REMINDER_TYPE_DUE_DATE -> taskId + DUE_DAY_SUFFIX
+    REMINDER_TYPE_TASK_DEADLINE -> taskId + DEADLINE_SUFFIX
+    else -> taskId
+}
 
 /**
- * Cancel both reminder variants (standard + due-day) for a task.
+ * Cancel a specific reminder variant for a task.
+ */
+fun cancelReminderForKey(context: Context, key: ReminderKey) {
+    try {
+        val reminderId = reminderIdFor(key.taskId, key.reminderType)
+        val notificationId = SuperSyncBackgroundProvider.generateNotificationId(reminderId)
+        ReminderNotificationHelper.cancelReminder(context, notificationId)
+        Log.d(TAG, "Cancelled ${key.reminderType} reminder for ${key.taskId} (id=$notificationId)")
+    } catch (e: Exception) {
+        Log.w(TAG, "Failed to cancel ${key.reminderType} reminder for ${key.taskId}", e)
+    }
+}
+
+/**
+ * Cancel all native reminder variants for a task.
  * Each cancellation is independent — one failure won't block the other.
  */
 fun cancelRemindersForTask(context: Context, taskId: String) {
-    try {
-        val notificationId = SuperSyncBackgroundProvider.generateNotificationId(taskId)
-        ReminderNotificationHelper.cancelReminder(context, notificationId)
-        Log.d(TAG, "Cancelled standard reminder for $taskId (id=$notificationId)")
-    } catch (e: Exception) {
-        Log.w(TAG, "Failed to cancel standard reminder for $taskId", e)
-    }
-    try {
-        val dueDayNotificationId = SuperSyncBackgroundProvider.generateNotificationId(taskId + DUE_DAY_SUFFIX)
-        ReminderNotificationHelper.cancelReminder(context, dueDayNotificationId)
-        Log.d(TAG, "Cancelled dueday reminder for $taskId (id=$dueDayNotificationId)")
-    } catch (e: Exception) {
-        Log.w(TAG, "Failed to cancel dueday reminder for $taskId", e)
-    }
+    cancelReminderForKey(context, ReminderKey(taskId, REMINDER_TYPE_TASK))
+    cancelReminderForKey(context, ReminderKey(taskId, REMINDER_TYPE_DUE_DATE))
+    cancelReminderForKey(context, ReminderKey(taskId, REMINDER_TYPE_TASK_DEADLINE))
 }
 
 /**
@@ -45,12 +69,11 @@ fun cancelRemindersForTask(context: Context, taskId: String) {
  */
 fun scheduleReminderFromSync(context: Context, reminder: ReminderToSchedule) {
     try {
-        val reminderId = if (reminder.isDueDate) reminder.taskId + DUE_DAY_SUFFIX else reminder.taskId
+        val reminderId = reminderIdFor(reminder.taskId, reminder.reminderType)
         val notificationId = SuperSyncBackgroundProvider.generateNotificationId(reminderId)
-        val reminderType = if (reminder.isDueDate) "DUE_DATE" else "TASK"
         ReminderNotificationHelper.scheduleReminder(
             context, notificationId, reminderId, reminder.taskId, reminder.title,
-            reminderType, reminder.remindAt, useAlarmStyle = false, isOngoing = false
+            reminder.reminderType, reminder.remindAt, useAlarmStyle = false, isOngoing = false
         )
     } catch (e: Exception) {
         Log.w(TAG, "Failed to schedule reminder for task=${reminder.taskId}", e)
@@ -60,17 +83,26 @@ fun scheduleReminderFromSync(context: Context, reminder: ReminderToSchedule) {
 /**
  * Result from a background sync provider's reminder change detection.
  *
- * @param taskIdsToCancel Set of task IDs whose reminders should be cancelled
+ * @param taskIdsToCancel Set of task IDs whose all reminder variants should be cancelled
+ * @param reminderKeysToCancel Set of specific reminder variants that should be cancelled
  * @param remindersToSchedule List of reminders to schedule as AlarmManager alarms
  * @param latestSeq The latest server sequence number processed
  * @param hasMore Whether more operations are available (pagination)
  */
 data class ReminderChangeResult(
     val taskIdsToCancel: Set<String>,
+    val reminderKeysToCancel: Set<ReminderKey>,
     val remindersToSchedule: List<ReminderToSchedule>,
     val latestSeq: Long,
     val hasMore: Boolean
-)
+) {
+    constructor(
+        taskIdsToCancel: Set<String>,
+        remindersToSchedule: List<ReminderToSchedule>,
+        latestSeq: Long,
+        hasMore: Boolean
+    ) : this(taskIdsToCancel, emptySet(), remindersToSchedule, latestSeq, hasMore)
+}
 
 /**
  * Interface for background sync providers that can detect reminder-relevant changes.

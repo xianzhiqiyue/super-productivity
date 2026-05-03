@@ -4,7 +4,12 @@ import { tap } from 'rxjs/operators';
 import { SnackService } from '../../../core/snack/snack.service';
 import { IS_ANDROID_WEB_VIEW } from '../../../util/is-android-web-view';
 import { DroidLog } from '../../../core/log';
-import { androidInterface } from '../android-interface';
+import {
+  androidInterface,
+  parseReminderDoneQueue,
+  parseReminderSnoozeQueue,
+  parseReminderTapQueue,
+} from '../android-interface';
 import { TaskService } from '../../tasks/task.service';
 import { TaskAttachmentService } from '../../tasks/task-attachment/task-attachment.service';
 
@@ -89,10 +94,10 @@ export class AndroidEffects {
             try {
               const doneQueue = androidInterface.getReminderDoneQueue?.();
               if (doneQueue) {
-                const taskIds: string[] = JSON.parse(doneQueue);
-                DroidLog.log('Resume: found reminder done queue', taskIds);
-                for (const id of taskIds) {
-                  androidInterface.onReminderDone$.next(id);
+                const events = parseReminderDoneQueue(doneQueue);
+                DroidLog.log('Resume: found reminder done queue', events);
+                for (const event of events) {
+                  androidInterface.onReminderDone$.next(event);
                 }
               }
             } catch (e) {
@@ -102,8 +107,7 @@ export class AndroidEffects {
             try {
               const snoozeQueue = androidInterface.getReminderSnoozeQueue?.();
               if (snoozeQueue) {
-                const events: { taskId: string; newRemindAt: number }[] =
-                  JSON.parse(snoozeQueue);
+                const events = parseReminderSnoozeQueue(snoozeQueue);
                 DroidLog.log('Resume: found reminder snooze queue', events);
                 for (const event of events) {
                   androidInterface.onReminderSnooze$.next(event);
@@ -116,8 +120,9 @@ export class AndroidEffects {
             try {
               const tapTaskId = androidInterface.getReminderTapQueue?.();
               if (tapTaskId) {
-                DroidLog.log('Resume: found reminder tap queue', tapTaskId);
-                androidInterface.onReminderTap$.next(tapTaskId);
+                const event = parseReminderTapQueue(tapTaskId);
+                DroidLog.log('Resume: found reminder tap queue', event);
+                androidInterface.onReminderTap$.next(event);
               }
             } catch (e) {
               DroidLog.err('Failed to process reminder tap queue on resume', e);

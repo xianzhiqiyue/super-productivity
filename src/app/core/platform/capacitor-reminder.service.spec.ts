@@ -1,9 +1,32 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { LocalNotificationsWeb } from '@capacitor/local-notifications/dist/esm/web';
-import { CapacitorReminderService } from './capacitor-reminder.service';
+import {
+  buildReminderNotificationBody,
+  CapacitorReminderService,
+} from './capacitor-reminder.service';
 import { CapacitorPlatformService } from './capacitor-platform.service';
 import { CapacitorNotificationService } from './capacitor-notification.service';
+
+describe('buildReminderNotificationBody', () => {
+  it('builds task reminder body', () => {
+    expect(buildReminderNotificationBody('TASK', 'Write report')).toBe(
+      'Task reminder: Write report',
+    );
+  });
+
+  it('builds deadline reminder body', () => {
+    expect(buildReminderNotificationBody('TASK_DEADLINE', 'Write report')).toBe(
+      'Deadline reminder: Write report',
+    );
+  });
+
+  it('builds due-date reminder body', () => {
+    expect(buildReminderNotificationBody('DUE_DATE', 'Write report')).toBe(
+      'Due date reminder: Write report',
+    );
+  });
+});
 
 describe('CapacitorReminderService', () => {
   let service: CapacitorReminderService;
@@ -193,6 +216,32 @@ describe('CapacitorReminderService', () => {
     it('should call notificationService.ensurePermissions when ensuring permissions', async () => {
       await nativeService.ensurePermissions();
       expect(notificationServiceSpy.ensurePermissions).toHaveBeenCalled();
+    });
+
+    it('should use reminder-type specific body when scheduling on iOS', async () => {
+      await nativeService.scheduleReminder({
+        notificationId: 43,
+        reminderId: 'task-1_deadline',
+        relatedId: 'task-1',
+        title: 'Test Reminder',
+        reminderType: 'TASK_DEADLINE',
+        reminderKind: 'TASK_DEADLINE',
+        triggerAtMs: Date.now() + 60000,
+      });
+
+      expect(scheduleSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          notifications: [
+            jasmine.objectContaining({
+              body: 'Deadline reminder: Test Reminder',
+              extra: jasmine.objectContaining({
+                reminderKind: 'TASK_DEADLINE',
+                reminderType: 'TASK_DEADLINE',
+              }),
+            }),
+          ],
+        }),
+      );
     });
 
     it('should include sound property when scheduling on iOS', async () => {

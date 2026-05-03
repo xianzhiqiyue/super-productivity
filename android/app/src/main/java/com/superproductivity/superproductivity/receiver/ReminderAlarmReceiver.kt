@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.superproductivity.superproductivity.service.BackgroundSyncCredentialStore
+import com.superproductivity.superproductivity.service.ReminderKey
 import com.superproductivity.superproductivity.service.ReminderNotificationHelper
 import com.superproductivity.superproductivity.service.SuperSyncBackgroundProvider
 import kotlinx.coroutines.CoroutineScope
@@ -84,7 +85,12 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
      * @param triggerAtMs The alarm's scheduled trigger time. Used to distinguish
      *   "this is the current schedule" from "this was rescheduled to a different time".
      */
-    private suspend fun isTaskStale(context: Context, taskId: String, triggerAtMs: Long, reminderType: String): Boolean {
+    private suspend fun isTaskStale(
+        context: Context,
+        taskId: String,
+        triggerAtMs: Long,
+        reminderType: String
+    ): Boolean {
         val credentials = BackgroundSyncCredentialStore.get(context) ?: return false
         val lastSeq = BackgroundSyncCredentialStore.getLastServerSeq(
             context, credentials.baseUrl
@@ -94,21 +100,23 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             credentials.baseUrl, credentials.accessToken, lastSeq
         ) ?: return false  // Error -> fail-open
 
-        // Stale if explicitly cancelled (deleted/done/dismissed/unscheduled)
+        // Stale if explicitly cancelled task-wide (deleted/done/archived) or for this reminder kind.
         if (taskId in result.taskIdsToCancel) return true
+        if (ReminderKey(taskId, reminderType) in result.reminderKeysToCancel) return true
 
-        // Check if the task was rescheduled to a DIFFERENT time on another device.
+        // Check if this reminder kind was rescheduled to a DIFFERENT time on another device.
         // If the schedule op's remindAt matches this alarm's triggerAtMs, this IS
-        // the current schedule — not stale. Only suppress if times differ.
-        // Match on isDueDate too: a task can have both a standard reminder and a
-        // deadline reminder with different times — don't let one suppress the other.
+        // the current schedule — not stale. Match on reminderType so task-time,
+        // deadline, and due-date-auto reminders do not suppress each other.
         if (triggerAtMs > 0L) {
-            val isDueDate = reminderType == "DUE_DATE"
             val rescheduled = result.remindersToSchedule.any {
-                it.taskId == taskId && it.isDueDate == isDueDate && it.remindAt != triggerAtMs
+                it.taskId == taskId && it.reminderType == reminderType && it.remindAt != triggerAtMs
             }
             if (rescheduled) {
-                Log.d(TAG, "Task $taskId was rescheduled (trigger=$triggerAtMs), suppressing")
+                Log.d(
+                    TAG,
+                    "Task $taskId $reminderType was rescheduled (trigger=$triggerAtMs), suppressing"
+                )
                 return true
             }
         }

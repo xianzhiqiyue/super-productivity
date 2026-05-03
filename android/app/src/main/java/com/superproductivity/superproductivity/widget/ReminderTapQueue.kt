@@ -2,6 +2,7 @@ package com.superproductivity.superproductivity.widget
 
 import android.content.Context
 import android.content.SharedPreferences
+import org.json.JSONObject
 
 /**
  * SharedPreferences-backed queue for persisting reminder tap events.
@@ -18,8 +19,12 @@ object ReminderTapQueue {
     }
 
     @Synchronized
-    fun setTaskId(context: Context, taskId: String) {
-        getPrefs(context).edit().putString(KEY_TAP_TASK_ID, taskId).commit()
+    fun setTaskId(context: Context, taskId: String, reminderType: String = "TASK") {
+        val event = JSONObject().apply {
+            put("taskId", taskId)
+            put("reminderKind", reminderKindForReminderType(reminderType))
+        }
+        getPrefs(context).edit().putString(KEY_TAP_TASK_ID, event.toString()).commit()
     }
 
     @Synchronized
@@ -30,5 +35,11 @@ object ReminderTapQueue {
             prefs.edit().remove(KEY_TAP_TASK_ID).commit()
         }
         return data
+    }
+
+    private fun reminderKindForReminderType(reminderType: String): String = when (reminderType) {
+        "TASK_DEADLINE" -> "TASK_DEADLINE"
+        "DUE_DATE" -> "DUE_DATE_AUTO"
+        else -> "TASK_TIME"
     }
 }

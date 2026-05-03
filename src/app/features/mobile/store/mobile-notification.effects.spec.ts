@@ -68,5 +68,9 @@ describe('MobileNotificationEffects', () => {
     it('should have scheduleDueDateNotifications$ as false on non-native', () => {
       expect(effects.scheduleDueDateNotifications$).toBe(false);
     });
+
+    it('should have scheduleDeadlineNotifications$ as false on non-native', () => {
+      expect(effects.scheduleDeadlineNotifications$).toBe(false);
+    });
   });
 });

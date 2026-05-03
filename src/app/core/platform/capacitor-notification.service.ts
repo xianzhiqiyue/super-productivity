@@ -22,6 +22,12 @@ export const NOTIFICATION_ACTION = {
  */
 export const REMINDER_ACTION_TYPE_ID = 'reminder-actions';
 
+export const REMINDER_ACTION_LABEL = {
+  DONE: 'Complete task',
+  SNOOZE_10M: 'Snooze 10m',
+  SNOOZE_1H: 'Snooze 1h',
+} as const;
+
 export interface ScheduleNotificationOptions {
   id: number;
   title: string;
@@ -92,7 +98,7 @@ export class CapacitorNotificationService {
     }
 
     try {
-      // Register action types with Done, Snooze 10m, and Snooze 1h buttons
+      // Register action types with explicit complete/snooze buttons
       await LocalNotifications.registerActionTypes({
         types: [
           {
@@ -100,16 +106,16 @@ export class CapacitorNotificationService {
             actions: [
               {
                 id: NOTIFICATION_ACTION.DONE,
-                title: 'Done',
+                title: REMINDER_ACTION_LABEL.DONE,
                 destructive: true,
               },
               {
                 id: NOTIFICATION_ACTION.SNOOZE_10M,
-                title: 'Snooze 10m',
+                title: REMINDER_ACTION_LABEL.SNOOZE_10M,
               },
               {
                 id: NOTIFICATION_ACTION.SNOOZE_1H,
-                title: 'Snooze 1h',
+                title: REMINDER_ACTION_LABEL.SNOOZE_1H,
               },
             ],
           },

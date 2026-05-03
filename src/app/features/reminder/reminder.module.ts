@@ -41,6 +41,12 @@ import {
 import { Log } from '../../core/log';
 import { IS_ANDROID_WEB_VIEW } from '../../util/is-android-web-view';
 import { androidInterface } from '../android/android-interface';
+import { NativeReminderKind } from './native-reminder-payload.util';
+import {
+  buildSnoozeReminderAction,
+  buildTapReminderCleanupAction,
+  nativeReminderKindFromReminderType,
+} from './reminder-action.util';
 
 const SNOOZE_10M_MS = 10 * 60 * 1000;
 const SNOOZE_1H_MS = 60 * 60 * 1000;
@@ -250,6 +256,11 @@ export class ReminderModule {
     event: NotificationActionEvent,
   ): Promise<void> {
     const taskId = event.extra?.['relatedId'] as string | undefined;
+    const reminderKind =
+      (event.extra?.['reminderKind'] as NativeReminderKind | undefined) ??
+      nativeReminderKindFromReminderType(
+        event.extra?.['reminderType'] as string | undefined,
+      );
     if (!taskId) {
       Log.warn('ReminderModule: No task ID in notification action', event);
       return;
@@ -271,14 +282,7 @@ export class ReminderModule {
             ? SNOOZE_10M_MS
             : SNOOZE_1H_MS;
         const newRemindAt = Date.now() + snoozeMs;
-        this._store.dispatch(
-          TaskSharedActions.reScheduleTaskWithTime({
-            task,
-            remindAt: newRemindAt,
-            dueWithTime: task.dueWithTime ?? newRemindAt,
-            isMoveToBacklog: false,
-          }),
-        );
+        this._store.dispatch(buildSnoozeReminderAction(task, newRemindAt, reminderKind));
         Log.log('ReminderModule: Task snoozed via iOS notification', {
           taskId,
           snoozeMs,
@@ -288,7 +292,7 @@ export class ReminderModule {
       await this._handleDoneAction(taskId);
     } else {
       // Tap on notification body (actionId is 'tap' in Capacitor)
-      await this._handleTapAction(taskId);
+      await this._handleTapAction(taskId, reminderKind);
     }
   }
 
@@ -301,25 +305,26 @@ export class ReminderModule {
       return;
     }
 
-    androidInterface.onReminderTap$.subscribe((taskId: string) => {
-      this._handleTapAction(taskId);
+    androidInterface.onReminderTap$.subscribe((event) => {
+      this._handleTapAction(event.taskId, event.reminderKind);
     });
 
-    androidInterface.onReminderDone$.subscribe((taskId: string) => {
-      this._handleDoneAction(taskId);
+    androidInterface.onReminderDone$.subscribe((event) => {
+      this._handleDoneAction(event.taskId);
     });
 
-    androidInterface.onReminderSnooze$.subscribe(
-      (event: { taskId: string; newRemindAt: number }) => {
-        this._handleSnoozeAction(event.taskId, event.newRemindAt);
-      },
-    );
+    androidInterface.onReminderSnooze$.subscribe((event) => {
+      this._handleSnoozeAction(event.taskId, event.newRemindAt, event.reminderKind);
+    });
   }
 
   /**
    * Handle notification tap: sync, then navigate to task or show "already done".
    */
-  private async _handleTapAction(taskId: string): Promise<void> {
+  private async _handleTapAction(
+    taskId: string,
+    reminderKind: NativeReminderKind = 'TASK_TIME',
+  ): Promise<void> {
     Log.log('ReminderModule: Handling notification tap', { taskId });
     try {
       await this._syncWrapperService.sync();
@@ -336,7 +341,7 @@ export class ReminderModule {
       return;
     }
 
-    this._store.dispatch(TaskSharedActions.dismissReminderOnly({ id: taskId }));
+    this._store.dispatch(buildTapReminderCleanupAction(taskId, reminderKind));
     try {
       this._taskService.focusTask(taskId);
     } catch (e) {
@@ -374,7 +379,11 @@ export class ReminderModule {
   /**
    * Handle snooze from Android notification: update NgRx state to match native alarm.
    */
-  private async _handleSnoozeAction(taskId: string, newRemindAt: number): Promise<void> {
+  private async _handleSnoozeAction(
+    taskId: string,
+    newRemindAt: number,
+    reminderKind: NativeReminderKind = 'TASK_TIME',
+  ): Promise<void> {
     Log.log('ReminderModule: Handling snooze action from Android', {
       taskId,
       newRemindAt,
@@ -389,13 +398,6 @@ export class ReminderModule {
     if (!task || task.isDone) {
       return;
     }
-    this._store.dispatch(
-      TaskSharedActions.reScheduleTaskWithTime({
-        task,
-        remindAt: newRemindAt,
-        dueWithTime: task.dueWithTime ?? newRemindAt,
-        isMoveToBacklog: false,
-      }),
-    );
+    this._store.dispatch(buildSnoozeReminderAction(task, newRemindAt, reminderKind));
   }
 }

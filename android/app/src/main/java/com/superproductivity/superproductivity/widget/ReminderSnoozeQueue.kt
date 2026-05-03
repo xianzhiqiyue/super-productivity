@@ -18,13 +18,19 @@ object ReminderSnoozeQueue {
     }
 
     @Synchronized
-    fun addSnoozeEvent(context: Context, taskId: String, newRemindAt: Long) {
+    fun addSnoozeEvent(
+        context: Context,
+        taskId: String,
+        newRemindAt: Long,
+        reminderType: String = "TASK"
+    ) {
         val prefs = getPrefs(context)
         val existing = prefs.getString(KEY_SNOOZE_EVENTS, null)
         val array = if (existing != null) JSONArray(existing) else JSONArray()
         val entry = JSONObject().apply {
             put("taskId", taskId)
             put("newRemindAt", newRemindAt)
+            put("reminderKind", reminderKindForReminderType(reminderType))
         }
         array.put(entry)
         prefs.edit().putString(KEY_SNOOZE_EVENTS, array.toString()).commit()
@@ -38,5 +44,11 @@ object ReminderSnoozeQueue {
             prefs.edit().remove(KEY_SNOOZE_EVENTS).commit()
         }
         return data
+    }
+
+    private fun reminderKindForReminderType(reminderType: String): String = when (reminderType) {
+        "TASK_DEADLINE" -> "TASK_DEADLINE"
+        "DUE_DATE" -> "DUE_DATE_AUTO"
+        else -> "TASK_TIME"
     }
 }

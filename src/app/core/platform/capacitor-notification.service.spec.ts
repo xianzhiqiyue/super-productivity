@@ -1,6 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { CapacitorNotificationService } from './capacitor-notification.service';
+import {
+  CapacitorNotificationService,
+  REMINDER_ACTION_LABEL,
+} from './capacitor-notification.service';
 import { CapacitorPlatformService } from './capacitor-platform.service';
+
+describe('REMINDER_ACTION_LABEL', () => {
+  it('uses explicit task-completion wording for Done action semantics', () => {
+    expect(REMINDER_ACTION_LABEL.DONE).toBe('Complete task');
+    expect(REMINDER_ACTION_LABEL.SNOOZE_10M).toBe('Snooze 10m');
+    expect(REMINDER_ACTION_LABEL.SNOOZE_1H).toBe('Snooze 1h');
+  });
+});
 
 describe('CapacitorNotificationService', () => {
   let service: CapacitorNotificationService;

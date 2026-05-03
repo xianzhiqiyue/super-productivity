@@ -56,9 +56,15 @@ class SyncReminderWorker(
                 return Result.retry()
             }
 
-            // Cancel reminders for each affected task
+            // Cancel all reminder variants for task-wide cancellations.
             for (taskId in result.taskIdsToCancel) {
                 cancelRemindersForTask(applicationContext, taskId)
+                totalCancelled++
+            }
+
+            // Cancel specific reminder variants for reminder-only cancellations.
+            for (reminderKey in result.reminderKeysToCancel) {
+                cancelReminderForKey(applicationContext, reminderKey)
                 totalCancelled++
             }
 

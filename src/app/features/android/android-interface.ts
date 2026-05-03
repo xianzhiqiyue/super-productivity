@@ -3,6 +3,16 @@ import { nanoid } from 'nanoid';
 import { BehaviorSubject, merge, Observable, ReplaySubject, Subject } from 'rxjs';
 import { mapTo } from 'rxjs/operators';
 import { DroidLog } from '../../core/log';
+import { NativeReminderKind } from '../reminder/native-reminder-payload.util';
+
+export interface AndroidReminderActionEvent {
+  taskId: string;
+  reminderKind: NativeReminderKind;
+}
+
+export interface AndroidReminderSnoozeEvent extends AndroidReminderActionEvent {
+  newRemindAt: number;
+}
 
 export interface AndroidInterface {
   getVersion?(): string;
@@ -117,9 +127,9 @@ export interface AndroidInterface {
   onFocusModeTimerComplete$: Subject<boolean>; // boolean indicates isBreak
 
   // Reminder notification action callbacks
-  onReminderTap$: ReplaySubject<string>; // emits taskId
-  onReminderDone$: ReplaySubject<string>; // emits taskId
-  onReminderSnooze$: ReplaySubject<{ taskId: string; newRemindAt: number }>; // emits snooze events
+  onReminderTap$: ReplaySubject<AndroidReminderActionEvent>;
+  onReminderDone$: ReplaySubject<AndroidReminderActionEvent>;
+  onReminderSnooze$: ReplaySubject<AndroidReminderSnoozeEvent>;
   getReminderSnoozeQueue?(): string | null;
 
   // Background sync credential bridge (for WorkManager-based reminder cancellation)
@@ -130,6 +140,72 @@ export interface AndroidInterface {
 // setInterval(() => {
 //   androidInterface.updatePermanentNotification?.(new Date().toString(), '', -1);
 // }, 7000);
+
+export const parseReminderTapQueue = (queueValue: string): AndroidReminderActionEvent => {
+  const parsed = _safeJsonParse(queueValue);
+  return _normalizeReminderActionEvent(parsed ?? queueValue);
+};
+
+export const parseReminderDoneQueue = (
+  queueValue: string,
+): AndroidReminderActionEvent[] =>
+  (JSON.parse(queueValue) as unknown[]).map(_normalizeReminderActionEvent);
+
+export const parseReminderSnoozeQueue = (
+  queueValue: string,
+): AndroidReminderSnoozeEvent[] =>
+  (JSON.parse(queueValue) as unknown[]).map((entry) => ({
+    ..._normalizeReminderActionEvent(entry),
+    newRemindAt: _readNewRemindAt(entry),
+  }));
+
+const _normalizeReminderActionEvent = (entry: unknown): AndroidReminderActionEvent => {
+  if (typeof entry === 'string') {
+    return {
+      taskId: entry,
+      reminderKind: 'TASK_TIME',
+    };
+  }
+
+  const event = entry as Partial<AndroidReminderActionEvent> | null;
+  if (!event?.taskId) {
+    throw new Error('Invalid reminder action queue entry');
+  }
+
+  return {
+    taskId: event.taskId,
+    reminderKind: _normalizeReminderKind(event.reminderKind),
+  };
+};
+
+const _readNewRemindAt = (entry: unknown): number => {
+  const event = entry as Partial<AndroidReminderSnoozeEvent> | null;
+  if (typeof event?.newRemindAt !== 'number') {
+    throw new Error('Invalid reminder snooze queue entry');
+  }
+  return event.newRemindAt;
+};
+
+const _normalizeReminderKind = (
+  reminderKind: NativeReminderKind | undefined,
+): NativeReminderKind => {
+  switch (reminderKind) {
+    case 'TASK_DEADLINE':
+    case 'DUE_DATE_AUTO':
+    case 'TASK_TIME':
+      return reminderKind;
+    default:
+      return 'TASK_TIME';
+  }
+};
+
+const _safeJsonParse = (value: string): unknown | null => {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+};
 
 export const androidInterface: AndroidInterface = (window as any).SUPAndroid;
 
@@ -230,8 +306,9 @@ if (IS_ANDROID_WEB_VIEW) {
   try {
     const tapTaskId = androidInterface.getReminderTapQueue?.();
     if (tapTaskId) {
-      DroidLog.log('Pulled reminder tap queue from SharedPreferences', tapTaskId);
-      androidInterface.onReminderTap$.next(tapTaskId);
+      const event = parseReminderTapQueue(tapTaskId);
+      DroidLog.log('Pulled reminder tap queue from SharedPreferences', event);
+      androidInterface.onReminderTap$.next(event);
     }
   } catch (e) {
     DroidLog.err('Failed to parse reminder tap queue', e);
@@ -241,10 +318,10 @@ if (IS_ANDROID_WEB_VIEW) {
   try {
     const doneQueue = androidInterface.getReminderDoneQueue?.();
     if (doneQueue) {
-      const taskIds: string[] = JSON.parse(doneQueue);
-      DroidLog.log('Pulled reminder done queue from SharedPreferences', taskIds);
-      for (const id of taskIds) {
-        androidInterface.onReminderDone$.next(id);
+      const events = parseReminderDoneQueue(doneQueue);
+      DroidLog.log('Pulled reminder done queue from SharedPreferences', events);
+      for (const event of events) {
+        androidInterface.onReminderDone$.next(event);
       }
     }
   } catch (e) {
@@ -255,7 +332,7 @@ if (IS_ANDROID_WEB_VIEW) {
   try {
     const snoozeQueue = androidInterface.getReminderSnoozeQueue?.();
     if (snoozeQueue) {
-      const events: { taskId: string; newRemindAt: number }[] = JSON.parse(snoozeQueue);
+      const events = parseReminderSnoozeQueue(snoozeQueue);
       DroidLog.log('Pulled reminder snooze queue from SharedPreferences', events);
       for (const event of events) {
         androidInterface.onReminderSnooze$.next(event);

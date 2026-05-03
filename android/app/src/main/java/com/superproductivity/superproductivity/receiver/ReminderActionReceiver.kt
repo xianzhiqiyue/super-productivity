@@ -83,7 +83,7 @@ class ReminderActionReceiver : BroadcastReceiver() {
                 }
 
                 // Queue task ID for the frontend to pick up
-                ReminderDoneQueue.addTaskId(context, relatedId)
+                ReminderDoneQueue.addTaskId(context, relatedId, reminderType)
             }
         }
     }
@@ -104,7 +104,7 @@ class ReminderActionReceiver : BroadcastReceiver() {
             title, reminderType, newTriggerTime, useAlarmStyle, isOngoing,
         )
         // Queue for frontend to update NgRx state on next app open
-        ReminderSnoozeQueue.addSnoozeEvent(context, relatedId, newTriggerTime)
+        ReminderSnoozeQueue.addSnoozeEvent(context, relatedId, newTriggerTime, reminderType)
         Log.d(TAG, "Snoozed reminder to ${newTriggerTime}")
     }
 }

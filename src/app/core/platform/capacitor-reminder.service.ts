@@ -34,6 +34,10 @@ export interface ScheduleReminderOptions {
    */
   reminderType: string;
   /**
+   * Specific reminder kind for frontend action routing.
+   */
+  reminderKind?: string;
+  /**
    * Timestamp when the reminder should trigger (in milliseconds)
    */
   triggerAtMs: number;
@@ -153,7 +157,7 @@ export class CapacitorReminderService {
             {
               id: options.notificationId,
               title: options.title,
-              body: `Reminder: ${options.title}`,
+              body: buildReminderNotificationBody(options.reminderType, options.title),
               // Play the default system notification sound.
               // Without this, iOS delivers notifications silently (content.sound = nil).
               // The string 'default' triggers iOS's file-not-found fallback to the system sound.
@@ -174,6 +178,7 @@ export class CapacitorReminderService {
                 reminderId: options.reminderId,
                 relatedId: options.relatedId,
                 reminderType: options.reminderType,
+                reminderKind: options.reminderKind,
               },
             },
           ],
@@ -311,3 +316,18 @@ export class CapacitorReminderService {
     }
   }
 }
+
+export const buildReminderNotificationBody = (
+  reminderType: string,
+  title: string,
+): string => {
+  switch (reminderType) {
+    case 'TASK_DEADLINE':
+      return `Deadline reminder: ${title}`;
+    case 'DUE_DATE':
+      return `Due date reminder: ${title}`;
+    case 'TASK':
+    default:
+      return `Task reminder: ${title}`;
+  }
+};

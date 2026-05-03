@@ -13,6 +13,8 @@ import {
   selectAllTasksWithDeadlineReminder,
 } from '../tasks/store/task.selectors';
 import { Task, TaskWithReminder, TaskWithReminderData } from '../tasks/task.model';
+import { buildReminderProjection } from './reminder-projection.util';
+import { ReminderV2 } from './reminder-v2.model';
 import { TaskSharedActions } from '../../root-store/meta/task-shared.actions';
 import { LegacyPfDbService } from '../../core/persistence/legacy-pf-db.service';
 
@@ -79,10 +81,9 @@ export class ReminderService {
       this._store.select(selectAllTasksWithDeadlineReminder),
     ])
       .pipe(
-        map(([scheduleTasks, deadlineTasks]) => [
-          ...this._mapTasksToWorkerReminders(scheduleTasks),
-          ...this._mapDeadlineTasksToWorkerReminders(deadlineTasks),
-        ]),
+        map(([scheduleTasks, deadlineTasks]) =>
+          this._mapTasksToWorkerReminders(scheduleTasks, deadlineTasks),
+        ),
         distinctUntilChanged((prev, curr) => {
           if (prev.length !== curr.length) return false;
           const prevMap = new Map(prev.map((r) => [r.id, r]));
@@ -151,26 +152,37 @@ export class ReminderService {
     }
   }
 
-  private _mapTasksToWorkerReminders(tasks: TaskWithReminder[]): WorkerReminder[] {
-    return tasks.map((task) => ({
-      id: task.id,
-      remindAt: task.remindAt,
-      title: task.title,
-      type: 'TASK' as const,
-    }));
+  private _mapTasksToWorkerReminders(
+    scheduleTasks: TaskWithReminder[],
+    deadlineTasks: Task[] | null,
+  ): WorkerReminder[] {
+    const tasksById = new Map<string, Task>();
+    scheduleTasks.forEach((task) => tasksById.set(task.id, task));
+    (deadlineTasks || []).forEach((task) => tasksById.set(task.id, task));
+
+    return buildReminderProjection({
+      tasks: [...tasksById.values()],
+    })
+      .filter(
+        (reminder): reminder is ReminderV2 & { kind: 'taskTime' | 'taskDeadline' } =>
+          reminder.kind === 'taskTime' || reminder.kind === 'taskDeadline',
+      )
+      .map((reminder) => this._mapReminderV2ToWorkerReminder(reminder));
   }
 
-  private _mapDeadlineTasksToWorkerReminders(tasks: Task[] | null): WorkerReminder[] {
-    if (!tasks) return [];
-    return tasks
-      .filter((task) => typeof task.deadlineRemindAt === 'number')
-      .map((task) => ({
-        // Use a distinct ID to avoid conflicts with schedule reminders
-        id: task.id + '_deadline',
-        remindAt: task.deadlineRemindAt!,
-        title: task.title,
-        type: 'TASK' as const,
-      }));
+  private _mapReminderV2ToWorkerReminder(
+    reminder: ReminderV2 & { kind: 'taskTime' | 'taskDeadline' },
+  ): WorkerReminder {
+    return {
+      // Keep the legacy worker/dialog ID contract for behavior-preserving rollout.
+      id:
+        reminder.kind === 'taskDeadline'
+          ? reminder.relatedId + '_deadline'
+          : reminder.relatedId,
+      remindAt: reminder.triggerAt,
+      title: reminder.title,
+      type: 'TASK' as const,
+    };
   }
 
   private _onReminderActivated(msg: MessageEvent): void {

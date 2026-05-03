@@ -5,15 +5,30 @@ import { combineLatest, timer } from 'rxjs';
 import { SnackService } from '../../../core/snack/snack.service';
 import { Log } from '../../../core/log';
 import { T } from '../../../t.const';
-import { generateNotificationId } from '../../android/android-notification-id.util';
 import { Store } from '@ngrx/store';
 import {
+  selectAllTasksWithDeadlineReminder,
   selectAllTasksWithReminder,
   selectUndoneTasksWithDueDayNoReminder,
 } from '../../tasks/store/task.selectors';
 import { CapacitorReminderService } from '../../../core/platform/capacitor-reminder.service';
 import { CapacitorPlatformService } from '../../../core/platform/capacitor-platform.service';
 import { GlobalConfigService } from '../../config/global-config.service';
+import { buildReminderProjection } from '../../reminder/reminder-projection.util';
+import {
+  DueDateAutoReminderV2,
+  ReminderV2,
+  TaskDeadlineReminderV2,
+  TaskTimeReminderV2,
+} from '../../reminder/reminder-v2.model';
+import {
+  dueDateAutoReminderToNativePayload,
+  nativeNotificationIdForDueDateAuto,
+  nativeNotificationIdForTaskDeadline,
+  nativeNotificationIdForTaskTime,
+  taskDeadlineReminderToNativePayload,
+  taskTimeReminderToNativePayload,
+} from '../../reminder/native-reminder-payload.util';
 
 const DELAY_PERMISSIONS = 2000;
 const DELAY_SCHEDULE = 5000;
@@ -31,6 +46,8 @@ export class MobileNotificationEffects {
   private _scheduledReminderIds = new Set<string>();
   // Track scheduled due-date notification IDs separately
   private _scheduledDueDateIds = new Set<string>();
+  // Track scheduled deadline reminder IDs separately
+  private _scheduledDeadlineIds = new Set<string>();
 
   /**
    * Check notification permissions on startup for mobile platforms.
@@ -87,14 +104,17 @@ export class MobileNotificationEffects {
           switchMap(() => this._store.select(selectAllTasksWithReminder)),
           tap(async (tasksWithReminders) => {
             try {
+              const projectedReminders = buildReminderProjection({
+                tasks: tasksWithReminders || [],
+              }).filter(isTaskTimeReminder);
               const currentReminderIds = new Set(
-                (tasksWithReminders || []).map((t) => t.id),
+                projectedReminders.map((reminder) => reminder.relatedId),
               );
 
               // Cancel reminders that are no longer in the list
               for (const previousId of this._scheduledReminderIds) {
                 if (!currentReminderIds.has(previousId)) {
-                  const notificationId = generateNotificationId(previousId);
+                  const notificationId = nativeNotificationIdForTaskTime(previousId);
                   Log.log('MobileEffects: cancelling removed reminder', {
                     relatedId: previousId,
                     notificationId,
@@ -103,13 +123,13 @@ export class MobileNotificationEffects {
                 }
               }
 
-              if (!tasksWithReminders || tasksWithReminders.length === 0) {
+              if (projectedReminders.length === 0) {
                 this._scheduledReminderIds.clear();
                 return;
               }
 
               Log.log('MobileEffects: scheduling reminders', {
-                reminderCount: tasksWithReminders.length,
+                reminderCount: projectedReminders.length,
                 platform: this._platformService.platform,
               });
 
@@ -121,30 +141,88 @@ export class MobileNotificationEffects {
               }
 
               // Schedule each reminder using the platform-appropriate method
-              for (const task of tasksWithReminders) {
+              for (const reminder of projectedReminders) {
                 // Skip reminders that are already in the past (already fired)
                 // These will be handled by the dialog when the user opens the app
-                if (task.remindAt! < Date.now()) {
+                if (reminder.triggerAt < Date.now()) {
                   continue;
                 }
 
-                const id = generateNotificationId(task.id);
-                await this._reminderService.scheduleReminder({
-                  notificationId: id,
-                  reminderId: task.id,
-                  relatedId: task.id,
-                  title: task.title,
-                  reminderType: 'TASK',
-                  triggerAtMs: task.remindAt!,
-                });
+                const payload = taskTimeReminderToNativePayload(reminder);
+                await this._reminderService.scheduleReminder(payload);
               }
 
               // Update tracked IDs
               this._scheduledReminderIds = currentReminderIds;
 
               Log.log('MobileEffects: scheduled reminders', {
-                reminderCount: tasksWithReminders.length,
+                reminderCount: projectedReminders.length,
                 platform: this._platformService.platform,
+              });
+            } catch (error) {
+              Log.err(error);
+              this._notifyPermissionIssue(error?.toString());
+            }
+          }),
+        ),
+      {
+        dispatch: false,
+      },
+    );
+
+  /**
+   * Schedule deadline reminders for tasks with deadlineRemindAt set.
+   * Works on both iOS and Android using the TASK_DEADLINE native reminder identity.
+   */
+  scheduleDeadlineNotifications$ =
+    this._platformService.isNative &&
+    createEffect(
+      () =>
+        timer(DELAY_SCHEDULE).pipe(
+          switchMap(() => this._store.select(selectAllTasksWithDeadlineReminder)),
+          tap(async (tasksWithDeadlineReminders) => {
+            try {
+              const projectedDeadlineReminders = buildReminderProjection({
+                tasks: tasksWithDeadlineReminders || [],
+              }).filter(isTaskDeadlineReminder);
+              const currentDeadlineIds = new Set(
+                projectedDeadlineReminders.map((reminder) => reminder.relatedId),
+              );
+
+              // Cancel deadline reminders that are no longer in the list
+              for (const previousId of this._scheduledDeadlineIds) {
+                if (!currentDeadlineIds.has(previousId)) {
+                  const notificationId = nativeNotificationIdForTaskDeadline(previousId);
+                  await this._reminderService.cancelReminder(notificationId);
+                }
+              }
+
+              if (projectedDeadlineReminders.length === 0) {
+                this._scheduledDeadlineIds.clear();
+                return;
+              }
+
+              const hasPermission = await this._reminderService.ensurePermissions();
+              if (!hasPermission) {
+                this._notifyPermissionIssue();
+                return;
+              }
+
+              const now = Date.now();
+              for (const reminder of projectedDeadlineReminders) {
+                // Skip reminders that are already in the past (already fired)
+                if (reminder.triggerAt <= now) {
+                  continue;
+                }
+
+                const payload = taskDeadlineReminderToNativePayload(reminder);
+                await this._reminderService.scheduleReminder(payload);
+              }
+
+              this._scheduledDeadlineIds = currentDeadlineIds;
+
+              Log.log('MobileEffects: scheduled deadline reminders', {
+                count: projectedDeadlineReminders.length,
               });
             } catch (error) {
               Log.err(error);
@@ -182,24 +260,33 @@ export class MobileNotificationEffects {
               // If disabled, cancel all previously scheduled due-date notifications
               if (!notifyOnDueDate) {
                 for (const previousId of this._scheduledDueDateIds) {
-                  const notificationId = generateNotificationId(previousId + '_dueday');
+                  const notificationId = nativeNotificationIdForDueDateAuto(previousId);
                   await this._reminderService.cancelReminder(notificationId);
                 }
                 this._scheduledDueDateIds.clear();
                 return;
               }
 
-              const currentDueDateIds = new Set((tasks || []).map((t) => t.id));
+              const projectedDueDateReminders = buildReminderProjection({
+                tasks: tasks || [],
+                dueDateAuto: {
+                  isEnabled: notifyOnDueDate,
+                  notificationHour: dueDateHour,
+                },
+              }).filter(isDueDateAutoReminder);
+              const currentDueDateIds = new Set(
+                projectedDueDateReminders.map((reminder) => reminder.relatedId),
+              );
 
               // Cancel due-date notifications for tasks no longer in the list
               for (const previousId of this._scheduledDueDateIds) {
                 if (!currentDueDateIds.has(previousId)) {
-                  const notificationId = generateNotificationId(previousId + '_dueday');
+                  const notificationId = nativeNotificationIdForDueDateAuto(previousId);
                   await this._reminderService.cancelReminder(notificationId);
                 }
               }
 
-              if (!tasks || tasks.length === 0) {
+              if (projectedDueDateReminders.length === 0) {
                 this._scheduledDueDateIds.clear();
                 return;
               }
@@ -210,33 +297,20 @@ export class MobileNotificationEffects {
               }
 
               const now = Date.now();
-              for (const task of tasks) {
-                // Build trigger time: dueDay at configured hour, local timezone
-                const triggerDate = new Date(
-                  task.dueDay + 'T' + String(dueDateHour).padStart(2, '0') + ':00:00',
-                );
-                const triggerAtMs = triggerDate.getTime();
-
+              for (const reminder of projectedDueDateReminders) {
                 // Skip if in the past
-                if (triggerAtMs <= now) {
+                if (reminder.triggerAt <= now) {
                   continue;
                 }
 
-                const id = generateNotificationId(task.id + '_dueday');
-                await this._reminderService.scheduleReminder({
-                  notificationId: id,
-                  reminderId: task.id,
-                  relatedId: task.id,
-                  title: task.title,
-                  reminderType: 'DUE_DATE',
-                  triggerAtMs,
-                });
+                const payload = dueDateAutoReminderToNativePayload(reminder);
+                await this._reminderService.scheduleReminder(payload);
               }
 
               this._scheduledDueDateIds = currentDueDateIds;
 
               Log.log('MobileEffects: scheduled due-date notifications', {
-                count: tasks.length,
+                count: projectedDueDateReminders.length,
               });
             } catch (error) {
               Log.err(error);
@@ -262,3 +336,13 @@ export class MobileNotificationEffects {
     });
   }
 }
+
+const isTaskTimeReminder = (reminder: ReminderV2): reminder is TaskTimeReminderV2 =>
+  reminder.kind === 'taskTime';
+
+const isTaskDeadlineReminder = (
+  reminder: ReminderV2,
+): reminder is TaskDeadlineReminderV2 => reminder.kind === 'taskDeadline';
+
+const isDueDateAutoReminder = (reminder: ReminderV2): reminder is DueDateAutoReminderV2 =>
+  reminder.kind === 'dueDateAuto';

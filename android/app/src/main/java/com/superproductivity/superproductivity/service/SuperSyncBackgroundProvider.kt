@@ -129,45 +129,52 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
     private fun parseResponse(body: String): ReminderChangeResult {
         val json = JSONObject(body)
         val ops = json.optJSONArray("ops")
-            ?: return ReminderChangeResult(emptySet(), emptyList(), json.optLong("latestSeq", 0L), false)
+            ?: return ReminderChangeResult(emptySet(), emptySet(), emptyList(), json.optLong("latestSeq", 0L), false)
         val hasMore = json.optBoolean("hasMore", false)
         val latestSeq = json.optLong("latestSeq", 0L)
         val now = System.currentTimeMillis()
 
-        // Keyed by (taskId, isDueDate) so later ops naturally overwrite earlier ones
-        val reminderMap = mutableMapOf<Pair<String, Boolean>, ReminderToSchedule>()
-        // Per-task: tracks whether the LAST op affecting this task was a cancel or a schedule.
-        // Ops are in server sequence order, so processing forward ensures the latest op wins.
-        // This handles dismiss-then-reschedule: the reschedule (later op) takes precedence.
-        val taskLastAction = mutableMapOf<String, String>()
+        // Keyed by (taskId, reminderType) so later ops naturally overwrite earlier ones.
+        val reminderMap = mutableMapOf<ReminderKey, ReminderToSchedule>()
+        // Per reminder: tracks whether the LAST op affecting this reminder kind was a cancel or schedule.
+        val reminderLastAction = mutableMapOf<ReminderKey, String>()
+        // Per task: tracks task-wide cancellation such as done/delete/archive.
+        val taskWideCancelled = mutableSetOf<String>()
 
         for (i in 0 until ops.length()) {
             val serverOp = ops.getJSONObject(i)
             val op = serverOp.getJSONObject("op")
 
             // Process schedules first so that within the same op, cancels take precedence
-            val tempMap = mutableMapOf<Pair<String, Boolean>, ReminderToSchedule>()
+            val tempMap = mutableMapOf<ReminderKey, ReminderToSchedule>()
             extractRemindersToSchedule(op, tempMap, now)
             for ((key, reminder) in tempMap) {
                 reminderMap[key] = reminder
-                taskLastAction[reminder.taskId] = "schedule"
+                reminderLastAction[key] = "schedule"
+                taskWideCancelled.remove(reminder.taskId)
             }
 
-            val cancelIds = mutableSetOf<String>()
-            extractReminderRelevantTaskIds(op, cancelIds)
-            for (id in cancelIds) {
-                taskLastAction[id] = "cancel"
+            val taskCancelIds = mutableSetOf<String>()
+            val reminderCancelKeys = mutableSetOf<ReminderKey>()
+            extractReminderCancellations(op, taskCancelIds, reminderCancelKeys)
+            taskWideCancelled.addAll(taskCancelIds)
+            for (key in reminderCancelKeys) {
+                reminderLastAction[key] = "cancel"
             }
         }
 
-        val taskIdsToCancel = taskLastAction
+        val reminderKeysToCancel = reminderLastAction
             .filter { it.value == "cancel" }
             .keys
             .toSet()
-        val reminders = reminderMap.values.filter { taskLastAction[it.taskId] == "schedule" }
+        val reminders = reminderMap
+            .filter { (key, _) -> reminderLastAction[key] == "schedule" && key.taskId !in taskWideCancelled }
+            .values
+            .toList()
 
         return ReminderChangeResult(
-            taskIdsToCancel = taskIdsToCancel,
+            taskIdsToCancel = taskWideCancelled,
+            reminderKeysToCancel = reminderKeysToCancel,
             remindersToSchedule = reminders,
             latestSeq = latestSeq,
             hasMore = hasMore
@@ -182,7 +189,11 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
      *   entityId = single ID, entityIds = batch IDs,
      *   payload = { actionPayload: {...}, entityChanges: [...] }
      */
-    private fun extractReminderRelevantTaskIds(op: JSONObject, out: MutableSet<String>) {
+    private fun extractReminderCancellations(
+        op: JSONObject,
+        taskOut: MutableSet<String>,
+        reminderOut: MutableSet<ReminderKey>
+    ) {
         val entityType = op.optString("entityType", "")
         if (entityType != "TASK") return
 
@@ -195,19 +206,25 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
         // That's why we match on actionType strings rather than inspecting field changes.
         when (actionType) {
             ACTION_DISMISS_REMINDER,
-            ACTION_MOVE_TO_ARCHIVE,
+            ACTION_UNSCHEDULE -> {
+                collectReminderKeys(op, reminderOut, REMINDER_TYPE_TASK)
+                return
+            }
             ACTION_CLEAR_DEADLINE_REMINDER,
-            ACTION_DELETE_TASK,
-            ACTION_UNSCHEDULE,
             ACTION_REMOVE_DEADLINE -> {
-                collectEntityIds(op, out)
+                collectReminderKeys(op, reminderOut, REMINDER_TYPE_TASK_DEADLINE)
+                return
+            }
+            ACTION_MOVE_TO_ARCHIVE,
+            ACTION_DELETE_TASK -> {
+                collectEntityIds(op, taskOut)
                 return
             }
         }
 
         // Delete operations always cancel reminders
         if (opType == "DEL") {
-            collectEntityIds(op, out)
+            collectEntityIds(op, taskOut)
             return
         }
 
@@ -219,11 +236,16 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
 
             // Primary: check entityChanges array (always present, consistent structure).
             // Each entry has: { entityType, entityId, opType, changes: { isDone, remindAt, ... } }
-            if (checkEntityChanges(payload, out)) return
+            if (checkEntityChanges(payload, taskOut, reminderOut)) return
 
             // Secondary: check actionPayload.task.changes for single-entity updates
-            if (checkActionPayload(payload)) {
-                collectEntityIds(op, out)
+            val actionPayloadReminderType = checkActionPayload(payload)
+            if (actionPayloadReminderType != null) {
+                if (actionPayloadReminderType == "ALL") {
+                    collectEntityIds(op, taskOut)
+                } else {
+                    collectReminderKeys(op, reminderOut, actionPayloadReminderType)
+                }
             }
         }
     }
@@ -233,7 +255,11 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
      * This is the most reliable source since it always has a consistent structure.
      * Returns true if any reminder-relevant changes were found.
      */
-    private fun checkEntityChanges(payload: JSONObject, out: MutableSet<String>): Boolean {
+    private fun checkEntityChanges(
+        payload: JSONObject,
+        taskOut: MutableSet<String>,
+        reminderOut: MutableSet<ReminderKey>
+    ): Boolean {
         val entityChanges = payload.optJSONArray("entityChanges") ?: return false
         var found = false
 
@@ -246,8 +272,13 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
             if (entityId.isEmpty()) continue
 
             val changes = entry.optJSONObject("changes") ?: continue
-            if (isReminderRelevantChanges(changes)) {
-                out.add(entityId)
+            val reminderType = getReminderRelevantChangeType(changes)
+            if (reminderType != null) {
+                if (reminderType == "ALL") {
+                    taskOut.add(entityId)
+                } else {
+                    reminderOut.add(ReminderKey(entityId, reminderType))
+                }
                 found = true
             }
         }
@@ -258,21 +289,29 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
      * Check p.actionPayload for reminder-relevant changes.
      * Structure: actionPayload.task.changes.{isDone, remindAt, deadlineRemindAt}
      */
-    private fun checkActionPayload(payload: JSONObject): Boolean {
-        val actionPayload = payload.optJSONObject("actionPayload") ?: return false
-        val task = actionPayload.optJSONObject("task") ?: return false
-        val changes = task.optJSONObject("changes") ?: return false
-        return isReminderRelevantChanges(changes)
+    private fun checkActionPayload(payload: JSONObject): String? {
+        val actionPayload = payload.optJSONObject("actionPayload") ?: return null
+        val task = actionPayload.optJSONObject("task") ?: return null
+        val changes = task.optJSONObject("changes") ?: return null
+        return getReminderRelevantChangeType(changes)
     }
 
     /**
      * Check if a changes object contains reminder-relevant field changes.
      */
-    private fun isReminderRelevantChanges(changes: JSONObject): Boolean {
-        if (changes.has("isDone") && changes.optBoolean("isDone", false)) return true
-        if (changes.has("remindAt") && changes.isNull("remindAt")) return true
-        if (changes.has("deadlineRemindAt") && changes.isNull("deadlineRemindAt")) return true
-        return false
+    private fun getReminderRelevantChangeType(changes: JSONObject): String? {
+        if (changes.has("isDone") && changes.optBoolean("isDone", false)) return "ALL"
+        if (changes.has("remindAt") && changes.isNull("remindAt")) return REMINDER_TYPE_TASK
+        if (changes.has("deadlineRemindAt") && changes.isNull("deadlineRemindAt")) return REMINDER_TYPE_TASK_DEADLINE
+        return null
+    }
+
+    private fun collectReminderKeys(op: JSONObject, out: MutableSet<ReminderKey>, reminderType: String) {
+        val ids = mutableSetOf<String>()
+        collectEntityIds(op, ids)
+        for (id in ids) {
+            out.add(ReminderKey(id, reminderType))
+        }
     }
 
     private fun collectEntityIds(op: JSONObject, out: MutableSet<String>) {
@@ -301,7 +340,11 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
      * 2. actionPayload — for schedule/reschedule/setDeadline actions where the op-log
      *    returns empty entityChanges and the reminder data is only in the action payload.
      */
-    private fun extractRemindersToSchedule(op: JSONObject, out: MutableMap<Pair<String, Boolean>, ReminderToSchedule>, now: Long) {
+    private fun extractRemindersToSchedule(
+        op: JSONObject,
+        out: MutableMap<ReminderKey, ReminderToSchedule>,
+        now: Long
+    ) {
         val entityType = op.optString("entityType", "")
         if (entityType != "TASK") return
 
@@ -334,14 +377,18 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
                 if (changes.has("remindAt") && !changes.isNull("remindAt")) {
                     val remindAt = changes.optLong("remindAt", 0L)
                     if (remindAt > now) {
-                        out[Pair(entityId, false)] = ReminderToSchedule(entityId, title, remindAt, isDueDate = false)
+                        out[ReminderKey(entityId, REMINDER_TYPE_TASK)] = ReminderToSchedule(
+                            entityId, title, remindAt, REMINDER_TYPE_TASK
+                        )
                     }
                 }
 
                 if (changes.has("deadlineRemindAt") && !changes.isNull("deadlineRemindAt")) {
                     val deadlineRemindAt = changes.optLong("deadlineRemindAt", 0L)
                     if (deadlineRemindAt > now) {
-                        out[Pair(entityId, true)] = ReminderToSchedule(entityId, title, deadlineRemindAt, isDueDate = true)
+                        out[ReminderKey(entityId, REMINDER_TYPE_TASK_DEADLINE)] = ReminderToSchedule(
+                            entityId, title, deadlineRemindAt, REMINDER_TYPE_TASK_DEADLINE
+                        )
                     }
                 }
             }
@@ -366,7 +413,9 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
                     val remindAt = actionPayload.optLong("remindAt", 0L)
                     if (remindAt > now) {
                         val title = taskObj.optString("title", "").ifEmpty { "Task reminder" }
-                        out[Pair(taskId, false)] = ReminderToSchedule(taskId, title, remindAt, isDueDate = false)
+                        out[ReminderKey(taskId, REMINDER_TYPE_TASK)] = ReminderToSchedule(
+                            taskId, title, remindAt, REMINDER_TYPE_TASK
+                        )
                     }
                 }
             }
@@ -377,7 +426,12 @@ class SuperSyncBackgroundProvider : BackgroundSyncProvider {
                 if (actionPayload.has("deadlineRemindAt") && !actionPayload.isNull("deadlineRemindAt")) {
                     val deadlineRemindAt = actionPayload.optLong("deadlineRemindAt", 0L)
                     if (deadlineRemindAt > now) {
-                        out[Pair(taskId, true)] = ReminderToSchedule(taskId, "Task reminder", deadlineRemindAt, isDueDate = true)
+                        out[ReminderKey(taskId, REMINDER_TYPE_TASK_DEADLINE)] = ReminderToSchedule(
+                            taskId,
+                            "Task reminder",
+                            deadlineRemindAt,
+                            REMINDER_TYPE_TASK_DEADLINE
+                        )
                     }
                 }
             }

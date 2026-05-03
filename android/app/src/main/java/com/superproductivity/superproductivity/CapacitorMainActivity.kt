@@ -228,14 +228,20 @@ class CapacitorMainActivity : BridgeActivity() {
         // Handle reminder notification tap
         val reminderTaskId = intent.getStringExtra("REMINDER_TASK_ID")
         if (reminderTaskId != null) {
+            val reminderType = intent.getStringExtra("REMINDER_TYPE") ?: "TASK"
             // Sanitize to prevent JS injection (only allow alphanumeric, dash, underscore)
             val sanitizedId = reminderTaskId.replace(Regex("[^a-zA-Z0-9_-]"), "")
+            val event = JSONObject().apply {
+                put("taskId", sanitizedId)
+                put("reminderKind", reminderKindForReminderType(reminderType))
+            }
             Log.d("SP_REMINDER", "Reminder tap: taskId=$sanitizedId")
             // Persist for pull-based retrieval (WebView may not be ready on cold start)
-            com.superproductivity.superproductivity.widget.ReminderTapQueue.setTaskId(this, sanitizedId)
+            com.superproductivity.superproductivity.widget.ReminderTapQueue.setTaskId(this, sanitizedId, reminderType)
             // Also try push-based delivery (works on warm start)
-            callJSInterfaceFunctionIfExists("next", "onReminderTap$", "'$sanitizedId'")
+            callJSInterfaceFunctionIfExists("next", "onReminderTap$", event.toString())
             intent.removeExtra("REMINDER_TASK_ID")
+            intent.removeExtra("REMINDER_TYPE")
             return
         }
 
@@ -346,6 +352,12 @@ class CapacitorMainActivity : BridgeActivity() {
             "window.${FullscreenActivity.WINDOW_INTERFACE_PROPERTY}.$objectPath.$fnName"
         val fullObjectPath = "window.${FullscreenActivity.WINDOW_INTERFACE_PROPERTY}.$objectPath"
         javaScriptInterface.callJavaScriptFunction("if($fullObjectPath && $fnFullName)$fnFullName($fnParam)")
+    }
+
+    private fun reminderKindForReminderType(reminderType: String): String = when (reminderType) {
+        "TASK_DEADLINE" -> "TASK_DEADLINE"
+        "DUE_DATE" -> "DUE_DATE_AUTO"
+        else -> "TASK_TIME"
     }
 
 

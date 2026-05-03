@@ -3,6 +3,7 @@ package com.superproductivity.superproductivity.widget
 import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * SharedPreferences-backed queue for persisting "Done" task IDs from notification actions.
@@ -17,11 +18,14 @@ object ReminderDoneQueue {
     }
 
     @Synchronized
-    fun addTaskId(context: Context, taskId: String) {
+    fun addTaskId(context: Context, taskId: String, reminderType: String = "TASK") {
         val prefs = getPrefs(context)
         val existing = prefs.getString(KEY_DONE_TASKS, null)
         val array = if (existing != null) JSONArray(existing) else JSONArray()
-        array.put(taskId)
+        array.put(JSONObject().apply {
+            put("taskId", taskId)
+            put("reminderKind", reminderKindForReminderType(reminderType))
+        })
         prefs.edit().putString(KEY_DONE_TASKS, array.toString()).commit()
     }
 
@@ -33,5 +37,11 @@ object ReminderDoneQueue {
             prefs.edit().remove(KEY_DONE_TASKS).commit()
         }
         return data
+    }
+
+    private fun reminderKindForReminderType(reminderType: String): String = when (reminderType) {
+        "TASK_DEADLINE" -> "TASK_DEADLINE"
+        "DUE_DATE" -> "DUE_DATE_AUTO"
+        else -> "TASK_TIME"
     }
 }

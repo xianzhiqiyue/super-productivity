@@ -14,13 +14,17 @@
   @include noteStyle;
 
   overflow: hidden;
+  border: 1px solid #e8ecec;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: none;
 
   &:hover,
   &.isFocused {
     transform-origin: center center;
     position: relative;
     z-index: 4;
-    box-shadow: var(--whiteframe-shadow-3dp);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
     //outline: 2px dashed var(--c-accent);
   }
 
@@ -76,12 +80,12 @@
     .markdown-unparsed,
     .markdown-parsed {
       font-size: var(--note-font-size);
-      border-radius: var(--card-border-radius);
+      border-radius: 8px;
       box-sizing: border-box;
 
-      background: var(--standard-note-bg);
-      color: var(--standard-note-fg);
-      border-color: var(--extra-border-color);
+      background: #ffffff;
+      color: #303030;
+      border-color: transparent;
     }
 
     .markdown-unparsed,
@@ -127,7 +131,7 @@
   align-items: center;
   transition: var(--transition-standard);
   cursor: move;
-  border-top: 1px dashed var(--extra-border-color);
+  border-top: 1px solid #f0f0f0;
   opacity: 0;
   position: relative;
 
@@ -168,8 +172,8 @@
   }
 
   .mat-mdc-icon-button {
-    height: 36px;
-    width: 36px;
-    line-height: 36px;
+    height: 30px;
+    width: 30px;
+    line-height: 30px;
   }
 }

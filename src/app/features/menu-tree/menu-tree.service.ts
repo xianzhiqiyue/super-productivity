@@ -117,19 +117,25 @@ export class MenuTreeService {
     this.setTagTree(stored);
   }
 
-  createProjectFolder(name: string, parentFolderId?: string | null): void {
+  createProjectFolder(
+    name: string,
+    parentFolderId?: string | null,
+    color?: string,
+  ): void {
     this._createFolder({
       name,
       parentFolderId: parentFolderId ?? null,
       treeKind: MenuTreeKind.PROJECT,
+      color,
     });
   }
 
-  createTagFolder(name: string, parentFolderId?: string | null): void {
+  createTagFolder(name: string, parentFolderId?: string | null, color?: string): void {
     this._createFolder({
       name,
       parentFolderId: parentFolderId ?? null,
       treeKind: MenuTreeKind.TAG,
+      color,
     });
   }
 
@@ -189,6 +195,7 @@ export class MenuTreeService {
           k: MenuTreeKind.FOLDER,
           id: node.id,
           name: node.name,
+          color: node.color,
           isExpanded: node.isExpanded ?? true,
           children,
         } satisfies MenuTreeViewFolderNode;
@@ -243,6 +250,7 @@ export class MenuTreeService {
           k: MenuTreeKind.FOLDER,
           id: node.id,
           name: node.name,
+          color: node.color,
           isExpanded: node.isExpanded,
           children,
         } satisfies MenuTreeFolderNode;
@@ -346,6 +354,7 @@ export class MenuTreeService {
     name: string;
     parentFolderId: string | null;
     treeKind: MenuTreeKind;
+    color?: string;
   }): void {
     const trimmed = options.name.trim();
     if (!trimmed) {
@@ -356,6 +365,7 @@ export class MenuTreeService {
       k: MenuTreeKind.FOLDER,
       id: this._createFolderId(),
       name: trimmed,
+      color: options.color,
       isExpanded: true,
       children: [],
     };

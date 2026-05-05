@@ -1,7 +1,9 @@
 import { TODAY_TAG } from '../../tag/tag.const';
+import { INBOX_PROJECT } from '../../project/project.const';
 import { fakeEntityStateFromArray } from '../../../util/fake-entity-state-from-array';
 import {
   selectActiveWorkContext,
+  selectInboxTaskIds,
   selectStartableTasksForActiveContext,
   selectTimelineTasks,
   selectTodayTaskIds,
@@ -198,6 +200,52 @@ describe('workContext selectors', () => {
         expect(result.taskIds).toEqual(['task-duewithtime', 'task-dueday']);
       });
     });
+
+    it('should treat inbox as no-date grouping independent from project category', () => {
+      const inboxTaskInStudy = {
+        id: 'inbox-study',
+        projectId: 'study',
+        tagIds: [],
+        subTaskIds: [],
+        dueDay: undefined,
+        dueWithTime: undefined,
+      } as Partial<TaskCopy> as TaskCopy;
+      const inboxTaskInLife = {
+        id: 'inbox-life',
+        projectId: 'life',
+        tagIds: [],
+        subTaskIds: [],
+        dueDay: null,
+        dueWithTime: null,
+      } as Partial<TaskCopy> as TaskCopy;
+      const datedTask = {
+        id: 'dated',
+        projectId: 'study',
+        tagIds: [],
+        subTaskIds: [],
+        dueDay: todayStr,
+        dueWithTime: undefined,
+      } as Partial<TaskCopy> as TaskCopy;
+
+      const result = selectActiveWorkContext.projector(
+        {
+          activeId: INBOX_PROJECT.id,
+          activeType: WorkContextType.PROJECT,
+        } as any,
+        fakeEntityStateFromArray([
+          { ...INBOX_PROJECT, taskIds: ['inbox-life'] },
+          { id: 'study', taskIds: ['inbox-study', 'dated'] },
+          { id: 'life', taskIds: ['inbox-life'] },
+        ]) as any,
+        fakeEntityStateFromArray([TODAY_TAG]),
+        fakeEntityStateFromArray([inboxTaskInStudy, inboxTaskInLife, datedTask]) as any,
+        [],
+        todayStr,
+        0,
+      );
+
+      expect(result.taskIds).toEqual(['inbox-life', 'inbox-study']);
+    });
   });
   describe('selectTrackableTasksForActiveContext', () => {
     it('should select tasks for project', () => {
@@ -374,6 +422,31 @@ describe('workContext selectors', () => {
 
       expect(result.planned.length).toBe(1);
       expect(result.planned[0].id).toBe('withDueTime');
+    });
+  });
+
+  describe('selectInboxTaskIds', () => {
+    it('should return no-date tasks from all categories and ignore dated tasks', () => {
+      const noDateTask = {
+        id: 'no-date',
+        projectId: 'study',
+        tagIds: [],
+        subTaskIds: [],
+      } as Partial<TaskCopy> as TaskCopy;
+      const withDateTask = {
+        id: 'with-date',
+        projectId: 'life',
+        tagIds: [],
+        subTaskIds: [],
+        dueDay: todayStr,
+      } as Partial<TaskCopy> as TaskCopy;
+
+      const result = selectInboxTaskIds.projector(
+        fakeEntityStateFromArray([{ ...INBOX_PROJECT, taskIds: [] }]) as any,
+        fakeEntityStateFromArray([noDateTask, withDateTask]) as any,
+      );
+
+      expect(result).toEqual(['no-date']);
     });
   });
 

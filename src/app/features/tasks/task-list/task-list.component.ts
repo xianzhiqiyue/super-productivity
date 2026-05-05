@@ -18,6 +18,10 @@ import { taskListAnimation } from './task-list-ani';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CdkDrag, CdkDragDrop, CdkDragStart, CdkDropList } from '@angular/cdk/drag-drop';
 import { WorkContextType } from '../../work-context/work-context.model';
+import { ProjectState } from '../../project/project.model';
+import { selectProjectFeatureState } from '../../project/store/project.selectors';
+import { TagState } from '../../tag/tag.model';
+import { selectTagFeatureState } from '../../tag/store/tag.reducer';
 import { moveTaskInTodayList } from '../../work-context/store/work-context-meta.actions';
 import { getAnchorFromDragDrop } from '../../work-context/store/work-context-meta.helper';
 import {
@@ -94,6 +98,12 @@ export class TaskListComponent implements OnDestroy, AfterViewInit {
   isSubTaskList = input(false);
 
   currentTaskId = toSignal(this._taskService.currentTaskId$);
+  projectState = toSignal(this._store.select(selectProjectFeatureState), {
+    initialValue: { ids: [], entities: {} } as ProjectState,
+  });
+  tagState = toSignal(this._store.select(selectTagFeatureState), {
+    initialValue: { ids: [], entities: {} } as TagState,
+  });
   dropModelDataForList = computed<DropModelDataForList>(() => {
     return {
       listModelId: this.listModelId(),
@@ -121,6 +131,19 @@ export class TaskListComponent implements OnDestroy, AfterViewInit {
   readonly dropList = viewChild(CdkDropList);
 
   T: typeof T = T;
+
+  taskCategoryColor(task: TaskWithSubTasks): string | null {
+    const project = task.projectId ? this.projectState().entities[task.projectId] : null;
+    if (project?.theme?.primary) {
+      return project.theme.primary;
+    }
+
+    const firstTag = task.tagIds
+      ?.map((tagId) => this.tagState().entities[tagId])
+      .find((tag) => !!tag);
+
+    return firstTag?.color || firstTag?.theme?.primary || null;
+  }
 
   ngAfterViewInit(): void {
     this.dropListService.registerDropList(this.dropList()!, this.listId() === 'SUB');

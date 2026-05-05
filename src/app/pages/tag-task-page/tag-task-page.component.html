@@ -1,6 +1,8 @@
 <work-view
   [backlogTasks]="backlogTasks()"
-  [doneTasks]="doneTasks()"
+  [doneTasks]="displayedDoneTasks()"
+  [isMainListSortingDisabled]="isRecentTodoView()"
   [isShowBacklog]="false"
-  [undoneTasks]="undoneTasks()"
+  [undoneTasks]="displayedUndoneTasks()"
+  [viewMode]="viewMode()"
 ></work-view>

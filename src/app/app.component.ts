@@ -41,17 +41,13 @@ import { warpAnimation, warpInAnimation } from './ui/animations/warp.ani';
 import { AddTaskBarComponent } from './features/tasks/add-task-bar/add-task-bar.component';
 import { Dir } from '@angular/cdk/bidi';
 import { MagicSideNavComponent } from './core-ui/magic-side-nav/magic-side-nav.component';
-import { MainHeaderComponent } from './core-ui/main-header/main-header.component';
-import { BannerComponent } from './core/banner/banner/banner.component';
 import { GlobalProgressBarComponent } from './core-ui/global-progress-bar/global-progress-bar.component';
-import { FocusModeOverlayComponent } from './features/focus-mode/focus-mode-overlay/focus-mode-overlay.component';
 import { DOCUMENT } from '@angular/common';
 import { RightPanelComponent } from './features/right-panel/right-panel.component';
-import { selectIsOverlayShown } from './features/focus-mode/store/focus-mode.selectors';
-import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MarkdownPasteService } from './features/tasks/markdown-paste.service';
+import { TaskDetailTargetPanel } from './features/tasks/task.model';
 import { TaskService } from './features/tasks/task.service';
 import { MatMenuItem } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
@@ -98,12 +94,9 @@ interface BeforeInstallPromptEvent extends Event {
     AddTaskBarComponent,
     Dir,
     MagicSideNavComponent,
-    MainHeaderComponent,
-    BannerComponent,
     RightPanelComponent,
     RouterOutlet,
     GlobalProgressBarComponent,
-    FocusModeOverlayComponent,
     MatMenuItem,
     MatIcon,
     TranslatePipe,
@@ -142,8 +135,8 @@ export class AppComponent implements OnDestroy, AfterViewInit {
   readonly workContextService = inject(WorkContextService);
   readonly layoutService = inject(LayoutService);
   readonly globalThemeService = inject(GlobalThemeService);
-  readonly _store = inject(Store);
   readonly T = T;
+  readonly isElectron = IS_ELECTRON;
   readonly isShowMobileButtonNav = this.layoutService.isShowMobileBottomNav;
 
   @ViewChild('routeWrapper', { read: ElementRef }) routeWrapper?: ElementRef<HTMLElement>;
@@ -162,17 +155,6 @@ export class AppComponent implements OnDestroy, AfterViewInit {
   });
 
   isRTL: boolean = false;
-
-  private _isOverlayShownFromStore = toSignal(this._store.select(selectIsOverlayShown), {
-    initialValue: false,
-  });
-
-  // Only show focus overlay if both the store says to show it AND the feature is enabled
-  isShowFocusOverlay = computed(
-    () =>
-      this._isOverlayShownFromStore() &&
-      this._globalConfigService.appFeatures().isFocusModeEnabled,
-  );
 
   private readonly _activeWorkContextId = toSignal(
     this.workContextService.activeWorkContextId$,
@@ -357,6 +339,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
   onTaskAdded({ taskId }: { taskId: string; isAddToBottom: boolean }): void {
     this.layoutService.setPendingFocusTaskId(taskId);
     this.layoutService.scrollToNewTask(taskId);
+    this._taskService.setSelectedId(taskId, TaskDetailTargetPanel.Default);
   }
 
   readonly bgOverlayOpacity = computed((): number => {

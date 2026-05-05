@@ -13,6 +13,7 @@ import {
 import { Task, TaskWithDueTime, TaskWithSubTasks } from '../../tasks/task.model';
 import { devError } from '../../../util/dev-error';
 import { selectProjectFeatureState } from '../../project/store/project.selectors';
+import { INBOX_PROJECT } from '../../project/project.const';
 import { selectNoteTodayOrder } from '../../note/store/note.reducer';
 import { TODAY_TAG } from '../../tag/tag.const';
 import { Log } from '../../../core/log';
@@ -117,6 +118,63 @@ const computeOrderedTaskIdsForToday = (
   ];
 };
 
+const computeOrderedTaskIdsForInbox = (
+  storedOrder: string[],
+  taskEntities: Record<
+    string,
+    | {
+        id: string;
+        dueDay?: string | null;
+        dueWithTime?: number | null;
+        parentId?: string | null;
+      }
+    | undefined
+  >,
+): string[] => {
+  const inboxTaskIds: string[] = [];
+  for (const taskId of Object.keys(taskEntities)) {
+    const task = taskEntities[taskId];
+    if (task && !task.dueDay && !task.dueWithTime) {
+      inboxTaskIds.push(taskId);
+    }
+  }
+
+  if (inboxTaskIds.length === 0) {
+    return [];
+  }
+
+  const inboxTaskIdSet = new Set(inboxTaskIds);
+  const topLevelInboxTaskIds = inboxTaskIds.filter((taskId) => {
+    const task = taskEntities[taskId];
+    return !task?.parentId || !inboxTaskIdSet.has(task.parentId);
+  });
+
+  if (topLevelInboxTaskIds.length === 0) {
+    return [];
+  }
+
+  const topLevelInboxTaskIdSet = new Set(topLevelInboxTaskIds);
+  const storedOrderMap = new Map(storedOrder.map((id, idx) => [id, idx]));
+  const orderedTasks: (string | undefined)[] = [];
+  const unorderedTasks: string[] = [];
+
+  for (const taskId of topLevelInboxTaskIds) {
+    const orderIndex = storedOrderMap.get(taskId);
+    if (orderIndex !== undefined) {
+      orderedTasks[orderIndex] = taskId;
+    } else {
+      unorderedTasks.push(taskId);
+    }
+  }
+
+  return [
+    ...orderedTasks.filter(
+      (id): id is string => id !== undefined && topLevelInboxTaskIdSet.has(id),
+    ),
+    ...unorderedTasks,
+  ];
+};
+
 export const selectContextFeatureState = createFeatureSelector<WorkContextState>(
   WORK_CONTEXT_FEATURE_NAME,
 );
@@ -204,10 +262,14 @@ export const selectActiveWorkContext = createSelector(
           noteIds: todayOrder,
         };
       }
+      const taskIds =
+        activeId === INBOX_PROJECT.id
+          ? computeOrderedTaskIdsForInbox(project.taskIds || [], taskState.entities)
+          : project.taskIds || [];
       return {
         ...project,
         icon: null,
-        taskIds: project.taskIds || [],
+        taskIds,
         isEnableBacklog: project.isEnableBacklog,
         backlogTaskIds: project.backlogTaskIds || [],
         type: WorkContextType.PROJECT,
@@ -317,6 +379,15 @@ export const selectDoneBacklogTaskIdsForActiveContext = createSelector(
       }
       return !task?.isDone;
     });
+  },
+);
+
+export const selectInboxTaskIds = createSelector(
+  selectProjectFeatureState,
+  selectTaskFeatureState,
+  (projectState, taskState): string[] => {
+    const inboxProject = projectState.entities[INBOX_PROJECT.id];
+    return computeOrderedTaskIdsForInbox(inboxProject?.taskIds || [], taskState.entities);
   },
 );
 

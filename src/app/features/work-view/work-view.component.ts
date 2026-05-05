@@ -28,7 +28,7 @@ import {
   timer,
   zip,
 } from 'rxjs';
-import { Task, TaskWithSubTasks } from '../tasks/task.model';
+import { Task, TaskDetailTargetPanel, TaskWithSubTasks } from '../tasks/task.model';
 import { delay, filter, map, observeOn, switchMap } from 'rxjs/operators';
 import { fadeAnimation } from '../../ui/animations/fade.ani';
 import { T } from '../../t.const';
@@ -55,23 +55,17 @@ import {
   selectOverdueTasksWithSubTasks,
 } from '../tasks/store/task.selectors';
 import { CollapsibleComponent } from '../../ui/collapsible/collapsible.component';
-import { SnackService } from '../../core/snack/snack.service';
 import { GlobalConfigService } from '../config/global-config.service';
 import { Store } from '@ngrx/store';
-import { TaskSharedActions } from '../../root-store/meta/task-shared.actions';
 import { TODAY_TAG } from '../tag/tag.const';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { FinishDayBtnComponent } from './finish-day-btn/finish-day-btn.component';
 import { ScheduledDateGroupPipe } from '../../ui/pipes/scheduled-date-group.pipe';
-import {
-  selectTaskRepeatCfgsByProjectId,
-  selectTaskRepeatCfgsByTagId,
-} from '../task-repeat-cfg/store/task-repeat-cfg.selectors';
-import { TaskRepeatCfg } from '../task-repeat-cfg/task-repeat-cfg.model';
-import { RepeatCfgPreviewComponent } from '../task-repeat-cfg/repeat-cfg-preview/repeat-cfg-preview.component';
 import { recordSearchNavDebug } from '../../util/search-nav-debug';
 import { DateService } from '../../core/date/date.service';
 import { getDbDateStr, isDBDateStr } from '../../util/get-db-date-str';
+
+type TodoListViewMode = 'default' | 'today' | 'recent' | 'inbox';
 
 @Component({
   selector: 'work-view',
@@ -102,7 +96,6 @@ import { getDbDateStr, isDBDateStr } from '../../util/get-db-date-str';
     CommonModule,
     FinishDayBtnComponent,
     ScheduledDateGroupPipe,
-    RepeatCfgPreviewComponent,
   ],
 })
 export class WorkViewComponent implements OnInit, OnDestroy {
@@ -119,7 +112,6 @@ export class WorkViewComponent implements OnInit, OnDestroy {
   private _projectService = inject(ProjectService);
   private _cd = inject(ChangeDetectorRef);
   private _store = inject(Store);
-  private _snackService = inject(SnackService);
   private _globalConfigService = inject(GlobalConfigService);
   private _dateService = inject(DateService);
 
@@ -138,6 +130,8 @@ export class WorkViewComponent implements OnInit, OnDestroy {
     initialValue: [],
   });
   undoneTasks = input.required<TaskWithSubTasks[]>();
+  viewMode = input<TodoListViewMode>('default');
+  isMainListSortingDisabled = input(false);
   customizedUndoneTasks = toSignal(
     this.customizerService.customizeUndoneTasks(this.workContextService.undoneTasks$),
     { initialValue: { list: [] } },
@@ -145,9 +139,20 @@ export class WorkViewComponent implements OnInit, OnDestroy {
   doneTasks = input.required<TaskWithSubTasks[]>();
   backlogTasks = input.required<TaskWithSubTasks[]>();
   isShowBacklog = input<boolean>(false);
+  activeWorkContextTitle = toSignal(this.workContextService.activeWorkContextTitle$, {
+    initialValue: '',
+  });
 
+  isDayTodoView = computed(
+    () =>
+      this.viewMode() === 'today' ||
+      (this.viewMode() === 'default' && this.isOnTodayList()),
+  );
+  isRecentTodoView = computed(() => this.viewMode() === 'recent');
+  isInboxTodoView = computed(() => this.viewMode() === 'inbox');
+  isPlainTodoListView = computed(() => this.isRecentTodoView() || this.isInboxTodoView());
   isDateProjectionActive = computed(
-    () => this.isOnTodayList() && !!this.selectedDateStr(),
+    () => this.isDayTodoView() && !!this.selectedDateStr(),
   );
   displayedUndoneTasks = computed(() =>
     this.isDateProjectionActive()
@@ -163,22 +168,27 @@ export class WorkViewComponent implements OnInit, OnDestroy {
   totalTodoCount = computed(
     () =>
       this.displayedUndoneTasks().length +
-      (this.isDateProjectionActive() ? 0 : this.laterTodayTasks().length) +
-      (this.isDateProjectionActive() ? 0 : this.overdueTasks().length) +
+      (this.isDayTodoView() && !this.isDateProjectionActive()
+        ? this.laterTodayTasks().length
+        : 0) +
       this.displayedDoneTasks().length,
   );
   openTodoCount = computed(
     () =>
       this.displayedUndoneTasks().length +
-      (this.isDateProjectionActive() ? 0 : this.laterTodayTasks().length) +
-      (this.isDateProjectionActive() ? 0 : this.overdueTasks().length),
+      (this.isDayTodoView() && !this.isDateProjectionActive()
+        ? this.laterTodayTasks().length
+        : 0),
   );
   todayDueTodoCount = computed(
     () =>
       this.displayedUndoneTasks().length +
-      (this.isDateProjectionActive() ? 0 : this.laterTodayTasks().length),
+      (this.isDayTodoView() && !this.isDateProjectionActive()
+        ? this.laterTodayTasks().length
+        : 0),
   );
   doneTodoCount = computed(() => this.displayedDoneTasks().length);
+  riskTodoCount = computed(() => 0);
   todoCompletionRatio = computed(() => {
     const total = this.totalTodoCount();
     return total ? this.doneTodoCount() / total : 0;
@@ -199,30 +209,74 @@ export class WorkViewComponent implements OnInit, OnDestroy {
       date.setDate(selectedDate.getDate() + offset);
       const dateStr = getDbDateStr(date);
       return {
-        dayLabel: date.getDate().toString().padStart(2, '0'),
+        dayLabel:
+          dateStr === todayStr ? '今' : date.getDate().toString().padStart(2, '0'),
         dateStr,
         isToday: dateStr === todayStr,
         isSelected: offset === 0,
       };
     });
   });
-  desktopDateLabel = computed(() =>
-    new Intl.DateTimeFormat('zh-CN', {
+  desktopDateLabel = computed(() => {
+    const date = this.selectedDate();
+    const dateLabel = new Intl.DateTimeFormat('zh-CN', {
       month: 'long',
       day: 'numeric',
-      weekday: 'short',
-    }).format(this.selectedDate()),
-  );
+    }).format(date);
+    return getDbDateStr(date) === this._dateService.todayStr()
+      ? `${dateLabel} 今天`
+      : `${dateLabel}${new Intl.DateTimeFormat('zh-CN', { weekday: 'short' }).format(date)}`;
+  });
   desktopDateShortLabel = computed(() =>
     new Intl.DateTimeFormat('zh-CN', {
       month: 'numeric',
       day: 'numeric',
     }).format(this.selectedDate()),
   );
+  listTitle = computed(() => {
+    if (this.isRecentTodoView()) {
+      return '最近待办';
+    }
+    if (this.isInboxTodoView()) {
+      return '待办箱';
+    }
+    if (this.isDayTodoView()) {
+      return 'Day Todo';
+    }
+    return this.activeWorkContextTitle() || (this.T.MH.TASK_LIST as string);
+  });
+  listSubtitle = computed(() => {
+    if (this.isRecentTodoView()) {
+      return '未来七日内的待办';
+    }
+    if (this.isInboxTodoView()) {
+      return '没有日期的待办';
+    }
+    return '首页只展示任务列表相关信息';
+  });
+  listDateLabel = computed(() => {
+    if (this.isRecentTodoView()) {
+      return '未来7日';
+    }
+    if (this.isInboxTodoView()) {
+      return '待办箱';
+    }
+    return this.desktopDateShortLabel();
+  });
+  emptyListLabel = computed(() => {
+    if (this.isRecentTodoView()) {
+      return '暂无最近待办';
+    }
+    if (this.isInboxTodoView()) {
+      return '待办箱为空';
+    }
+    return '暂无日程';
+  });
 
   onTaskAdded({ taskId }: { taskId: string; isAddToBottom: boolean }): void {
     this.layoutService.setPendingFocusTaskId(taskId);
     this.layoutService.scrollToNewTask(taskId);
+    this.taskService.setSelectedId(taskId, TaskDetailTargetPanel.Default);
   }
 
   navigateDate(offset: number): void {
@@ -240,6 +294,10 @@ export class WorkViewComponent implements OnInit, OnDestroy {
     });
   }
 
+  goToToday(): void {
+    this.setSelectedDate(this._dateService.todayStr());
+  }
+
   todayRemainingInProject = toSignal(this.workContextService.todayRemainingInProject$, {
     initialValue: 0,
   });
@@ -252,29 +310,8 @@ export class WorkViewComponent implements OnInit, OnDestroy {
   isDoneHidden = signal(!!localStorage.getItem(LS.DONE_TASKS_HIDDEN));
   isLaterTodayHidden = signal(!!localStorage.getItem(LS.LATER_TODAY_TASKS_HIDDEN));
   isOverdueHidden = signal(!!localStorage.getItem(LS.OVERDUE_TASKS_HIDDEN));
-  isRepeatCfgsHidden = signal(!!localStorage.getItem(LS.REPEAT_CFGS_HIDDEN));
 
-  repeatCfgsForContext = toSignal(
-    this.workContextService.activeWorkContextTypeAndId$.pipe(
-      switchMap(({ activeType, activeId }) =>
-        activeType === 'PROJECT'
-          ? this._store.select(selectTaskRepeatCfgsByProjectId, {
-              projectId: activeId,
-            })
-          : this._store.select(selectTaskRepeatCfgsByTagId, { tagId: activeId }),
-      ),
-    ),
-    { initialValue: [] as TaskRepeatCfg[] },
-  );
-
-  isShowRepeatCfgsPanel = computed(
-    () =>
-      !this.customizerService.isCustomized() && this.repeatCfgsForContext().length > 0,
-  );
-
-  isShowOverduePanel = computed(
-    () => this.isOnTodayList() && this.overdueTasks().length > 0,
-  );
+  isShowOverduePanel = computed(() => false);
 
   isShowTimeWorkedWithoutBreak: boolean = true;
   splitInputPos: number = 100;
@@ -374,15 +411,6 @@ export class WorkViewComponent implements OnInit, OnDestroy {
       }
     });
 
-    effect(() => {
-      const isHidden = this.isRepeatCfgsHidden();
-      if (isHidden) {
-        localStorage.setItem(LS.REPEAT_CFGS_HIDDEN, 'true');
-      } else {
-        localStorage.removeItem(LS.REPEAT_CFGS_HIDDEN);
-      }
-    });
-
     afterNextRender(() => this._initScrollTracking());
   }
 
@@ -433,33 +461,6 @@ export class WorkViewComponent implements OnInit, OnDestroy {
 
   resetBreakTimer(): void {
     this.takeABreakService.resetTimer();
-  }
-
-  async moveDoneToArchive(): Promise<void> {
-    const doneTasks = this.displayedDoneTasks();
-
-    if (!doneTasks || doneTasks.length === 0) {
-      return;
-    }
-
-    await this.taskService.moveToArchive(doneTasks);
-    this._snackService.open({
-      msg: T.F.TASK.S.MOVED_TO_ARCHIVE,
-      type: 'SUCCESS',
-      ico: 'done_all',
-      translateParams: {
-        nr: doneTasks.length,
-      },
-    });
-  }
-
-  addAllOverdueToMyDay(): void {
-    const overdueTasks = this.overdueTasks();
-    this._store.dispatch(
-      TaskSharedActions.planTasksForToday({
-        taskIds: overdueTasks.map((t) => t.id),
-      }),
-    );
   }
 
   private _initScrollTracking(): void {

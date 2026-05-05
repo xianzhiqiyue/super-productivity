@@ -6,6 +6,7 @@ import {
   computed,
   ElementRef,
   inject,
+  OnDestroy,
   viewChild,
 } from '@angular/core';
 import {
@@ -45,6 +46,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MatInput } from '@angular/material/input';
 import { GlobalConfigService } from '../../config/global-config.service';
 import { DEFAULT_GLOBAL_CONFIG } from '../../config/default-global-config.const';
+import { enhanceChineseCalendarCells } from '../../../util/chinese-calendar-meta';
 
 const DEFAULT_TIME = '09:00';
 
@@ -74,7 +76,7 @@ type QuickDeadline = 'today' | 'tomorrow' | 'nextWeek' | 'nextMonth';
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [expandFadeAnimation, fadeAnimation],
 })
-export class DialogDeadlineComponent implements AfterViewInit {
+export class DialogDeadlineComponent implements AfterViewInit, OnDestroy {
   data = inject<{ task: Task }>(MAT_DIALOG_DATA);
   private _matDialogRef = inject<MatDialogRef<DialogDeadlineComponent>>(MatDialogRef);
   private _cd = inject(ChangeDetectorRef);
@@ -108,6 +110,8 @@ export class DialogDeadlineComponent implements AfterViewInit {
   isInitValOnTimeFocus = true;
   isShowEnterMsg = false;
   private _timeCheckVal: string | null = null;
+  private _calendarMutationObserver?: MutationObserver;
+  private _isEnhancingCalendarCells = false;
 
   ngAfterViewInit(): void {
     if (this.task.deadlineWithTime) {
@@ -138,9 +142,15 @@ export class DialogDeadlineComponent implements AfterViewInit {
 
     this.calendar().activeDate = new Date(this.selectedDate || new Date());
     this._cd.detectChanges();
+    this._observeCalendarCells();
+    this._enhanceCalendarCellsSoon();
 
     setTimeout(() => this._focusInitially());
     setTimeout(() => this._focusInitially(), 300);
+  }
+
+  ngOnDestroy(): void {
+    this._calendarMutationObserver?.disconnect();
   }
 
   private _focusInitially(): void {
@@ -187,6 +197,7 @@ export class DialogDeadlineComponent implements AfterViewInit {
     setTimeout(() => {
       this.selectedDate = new Date(newDate);
       this.calendar().activeDate = this.selectedDate;
+      this._enhanceCalendarCellsSoon();
     });
   }
 
@@ -256,7 +267,36 @@ export class DialogDeadlineComponent implements AfterViewInit {
   quickAccessBtnClick(ev: MouseEvent, option: QuickDeadline): void {
     ev.stopPropagation();
     this.selectedDate = this._getQuickDate(option);
+    this._enhanceCalendarCellsSoon();
     this.submit();
+  }
+
+  private _observeCalendarCells(): void {
+    this._calendarMutationObserver?.disconnect();
+    this._calendarMutationObserver = new MutationObserver(() => {
+      if (!this._isEnhancingCalendarCells) {
+        this._enhanceCalendarCellsSoon();
+      }
+    });
+    this._calendarMutationObserver.observe(this._elRef.nativeElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
+
+  private _enhanceCalendarCellsSoon(): void {
+    window.setTimeout(() => this._enhanceCalendarCells());
+  }
+
+  private _enhanceCalendarCells(): void {
+    this._isEnhancingCalendarCells = true;
+    this._calendarMutationObserver?.disconnect();
+    enhanceChineseCalendarCells(
+      this._elRef.nativeElement,
+      new Date(this.calendar().activeDate),
+    );
+    this._isEnhancingCalendarCells = false;
+    this._observeCalendarCells();
   }
 
   private _getQuickDate(option: QuickDeadline): Date {

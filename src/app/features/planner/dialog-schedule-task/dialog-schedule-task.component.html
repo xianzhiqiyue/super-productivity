@@ -1,51 +1,81 @@
-<div class="quick-access">
-  <button
-    mat-button
-    class="quick-access-btn"
-    (click)="quickAccessBtnClick($event, 1)"
-    [matTooltip]="T.F.TASK.D_SCHEDULE_TASK.QA_TODAY | translate"
-  >
-    <mat-icon>wb_sunny</mat-icon>
-    <span>{{ T.F.TASK.D_SCHEDULE_TASK.QA_TODAY | translate }}</span>
-  </button>
-
-  <button
-    mat-button
-    class="quick-access-btn"
-    (click)="quickAccessBtnClick($event, 2)"
-    [matTooltip]="T.F.TASK.D_SCHEDULE_TASK.QA_TOMORROW | translate"
-  >
-    <mat-icon svgIcon="tomorrow"></mat-icon>
-    <span>{{ T.F.TASK.D_SCHEDULE_TASK.QA_TOMORROW | translate }}</span>
-  </button>
-  <button
-    mat-button
-    class="quick-access-btn"
-    (click)="quickAccessBtnClick($event, 3)"
-    [matTooltip]="T.F.TASK.D_SCHEDULE_TASK.QA_NEXT_WEEK | translate"
-  >
-    <mat-icon svgIcon="next_week"></mat-icon>
-    <span>{{ T.F.TASK.D_SCHEDULE_TASK.QA_NEXT_WEEK | translate }}</span>
-  </button>
-  <button
-    mat-button
-    class="quick-access-btn"
-    (click)="quickAccessBtnClick($event, 4)"
-    [matTooltip]="T.F.TASK.D_SCHEDULE_TASK.QA_NEXT_MONTH | translate"
-  >
-    <mat-icon>bedtime</mat-icon>
-    <span>{{ T.F.TASK.D_SCHEDULE_TASK.QA_NEXT_MONTH | translate }}</span>
-  </button>
-</div>
-
 <mat-dialog-content>
   @if (isConfigReady()) {
-    <mat-calendar
-      (keydown)="onKeyDownOnCalendar($event)"
-      [selected]="selectedDate"
-      [minDate]="minDate"
-      (selectedChange)="dateSelected($event)"
-    ></mat-calendar>
+    <div class="todo-calendar">
+      <div class="todo-calendar-header">
+        <button
+          class="todo-calendar-title"
+          type="button"
+          (click)="toggleYearSelector()"
+        >
+          {{ calendarTitle() }}
+          <span class="todo-calendar-caret">▾</span>
+        </button>
+        <div class="todo-calendar-nav">
+          <button
+            class="todo-calendar-nav-btn"
+            type="button"
+            aria-label="上个月"
+            (click)="showPreviousMonth()"
+          >
+            ‹
+          </button>
+          <button
+            class="todo-calendar-nav-btn"
+            type="button"
+            aria-label="下个月"
+            (click)="showNextMonth()"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+
+      @if (calendarViewMode() === 'month') {
+        <div class="todo-calendar-weekdays">
+          @for (label of weekDayLabels; track label) {
+            <div class="todo-calendar-weekday">{{ label }}</div>
+          }
+        </div>
+
+        <div class="todo-calendar-grid">
+          @for (cell of calendarCells(); track cell.date.getTime()) {
+            <button
+              class="todo-calendar-day"
+              type="button"
+              [class.is-other-month]="!cell.isCurrentMonth"
+              [class.is-today]="cell.isToday"
+              [class.is-selected]="cell.isSelected"
+              [class.is-festival]="cell.meta.isFestival"
+              [class.is-holiday]="cell.meta.isHoliday"
+              [class.is-workday]="cell.meta.isWorkday"
+              (click)="selectCalendarCell(cell)"
+            >
+              <span class="todo-calendar-day-num">{{ cell.day }}</span>
+              <span class="calendar-cell-meta">{{ cell.meta.text }}</span>
+              @if (cell.meta.isHoliday) {
+                <span class="calendar-cell-holiday-badge">休</span>
+              }
+              @if (cell.meta.isWorkday) {
+                <span class="calendar-cell-workday-badge">班</span>
+              }
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="todo-calendar-month-grid">
+          @for (month of monthCells(); track month.index) {
+            <button
+              class="todo-calendar-month"
+              type="button"
+              [class.is-current]="month.isCurrent"
+              (click)="selectMonth(month.index)"
+            >
+              {{ month.label }}
+            </button>
+          }
+        </div>
+      }
+    </div>
   }
 
   @if (isShowEnterMsg) {
@@ -56,84 +86,4 @@
       {{ T.DATETIME_SCHEDULE.PRESS_ENTER_AGAIN | translate }}
     </div>
   }
-
-  <div class="form-ctrl-wrapper">
-    <mat-form-field class="example-full-width">
-      <mat-label>Time</mat-label>
-      <mat-icon matPrefix>schedule</mat-icon>
-      <input
-        type="time"
-        (focus)="onTimeFocus()"
-        [(ngModel)]="selectedTime"
-        step="60"
-        matInput
-        (keydown)="onTimeKeyDown($event)"
-      />
-      @if (selectedTime) {
-        <mat-icon
-          class="time-clear-btn"
-          matSuffix
-          (click)="onTimeClear($event)"
-          >close
-        </mat-icon>
-      }
-    </mat-form-field>
-
-    @if (selectedTime) {
-      <mat-form-field [@expandFade]>
-        <mat-icon matPrefix>alarm</mat-icon>
-        <mat-label>{{ T.F.TASK.D_SCHEDULE_TASK.REMIND_AT | translate }}</mat-label>
-        <mat-select
-          [(ngModel)]="selectedReminderCfgId"
-          name="type"
-          required="true"
-        >
-          @for (remindOption of remindAvailableOptions; track remindOption.value) {
-            <mat-option [value]="remindOption.value">
-              {{ remindOption.label | translate }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    }
-
-    <mat-dialog-actions align="start">
-      <div class="schedule-actions">
-        @if (data.task && (data.task.dueWithTime || plannedDayForTask)) {
-          <button
-            (click)="remove()"
-            color="warn"
-            mat-stroked-button
-          >
-            @if (selectedTime) {
-              <mat-icon>alarm_off</mat-icon>
-            } @else {
-              <mat-icon>event_busy</mat-icon>
-            }
-            {{ T.F.TASK.D_SCHEDULE_TASK.UNSCHEDULE | translate }}
-          </button>
-        }
-        <button
-          color="primary"
-          mat-stroked-button
-          (click)="submit()"
-        >
-          @if (selectedTime) {
-            <mat-icon>alarm</mat-icon>
-          } @else {
-            <mat-icon>today</mat-icon>
-          }
-          {{ T.F.TASK.D_SCHEDULE_TASK.SCHEDULE | translate }}
-        </button>
-      </div>
-      <button
-        class="dialog-cancel-btn"
-        mat-stroked-button
-        color="default"
-        (click)="close()"
-      >
-        {{ T.G.CANCEL | translate }}
-      </button>
-    </mat-dialog-actions>
-  </div>
 </mat-dialog-content>

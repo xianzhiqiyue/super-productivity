@@ -19,7 +19,7 @@ import { NavListTreeComponent } from './nav-list/nav-list-tree.component';
 import { NavItem } from './magic-side-nav.model';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { MagicNavConfigService } from './magic-nav-config.service';
-import { lsSetItem, readBoolLS, readNumberLSBounded } from '../../util/ls-util';
+import { lsSetItem } from '../../util/ls-util';
 import { MatMenuModule } from '@angular/material/menu';
 import { NavMatMenuComponent } from './nav-mat-menu/nav-mat-menu.component';
 import { TaskService } from '../../features/tasks/task.service';
@@ -133,15 +133,36 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
   // Computed values
   sidenavWidth = computed(() => {
     if (this.isMobile()) return MOBILE_NAV_WIDTH;
-    if (!this.isFullMode()) return COLLAPSED_WIDTH;
-    return this.currentWidth();
+    return this.config().defaultWidth;
   });
 
   // Host width as computed signal: don't reserve space on mobile overlay
   readonly hostWidthSignal = computed(() => (this.isMobile() ? 0 : this.sidenavWidth()));
 
   // Commonly used derived state for template readability
-  readonly showText = computed(() => this.isFullMode() || this.isMobile());
+  readonly showText = computed(() => true);
+  readonly primaryNavItems = computed(() => {
+    const items = this.config().items;
+    const firstSeparatorIndex = items.findIndex((item) => item.id === 'sep-2');
+    return firstSeparatorIndex >= 0 ? items.slice(0, firstSeparatorIndex) : items;
+  });
+  readonly scrollNavItems = computed(() => {
+    const items = this.config().items;
+    const firstSeparatorIndex = items.findIndex((item) => item.id === 'sep-2');
+    const bottomSeparatorIndex = items.findIndex((item) => item.id === 'sep-3');
+    if (firstSeparatorIndex < 0) {
+      return [];
+    }
+    return items.slice(
+      firstSeparatorIndex + 1,
+      bottomSeparatorIndex >= 0 ? bottomSeparatorIndex : undefined,
+    );
+  });
+  readonly bottomNavItems = computed(() => {
+    const items = this.config().items;
+    const bottomSeparatorIndex = items.findIndex((item) => item.id === 'sep-3');
+    return bottomSeparatorIndex >= 0 ? items.slice(bottomSeparatorIndex + 1) : [];
+  });
 
   // Keep stable references for event listeners to ensure proper cleanup
   private readonly _onDrag: (event: MouseEvent) => void = (event: MouseEvent) =>
@@ -165,13 +186,6 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
       const isFullMode = this.isFullMode();
       if (!this.isMobile()) {
         lsSetItem(LS.NAV_SIDEBAR_EXPANDED, isFullMode.toString());
-      }
-    });
-
-    effect(() => {
-      const width = this.currentWidth();
-      if (!this.isMobile()) {
-        lsSetItem(LS.NAV_SIDEBAR_WIDTH, width.toString());
       }
     });
 
@@ -312,10 +326,8 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
     }
 
     return {
-      currentWidth:
-        readNumberLSBounded(LS.NAV_SIDEBAR_WIDTH, config.minWidth, config.maxWidth) ??
-        config.defaultWidth,
-      isFullMode: readBoolLS(LS.NAV_SIDEBAR_EXPANDED, config.fullModeByDefault),
+      currentWidth: config.defaultWidth,
+      isFullMode: true,
       isMobile,
     };
   }
@@ -373,9 +385,7 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
   }
 
   toggleSideNavMode(): void {
-    this._enableWidthAnimation();
-    const newFullMode = !this.isFullMode();
-    this.isFullMode.set(newFullMode);
+    this.isFullMode.set(true);
   }
 
   isGroupExpanded(item: NavItem): boolean {
@@ -424,6 +434,27 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
   triggerSync(): void {
     if (this.isSyncReady()) {
       this._syncWrapperService.sync();
+    }
+  }
+
+  showAddTaskBar(): void {
+    this._layoutService.showAddTaskBar();
+    if (this.isMobile()) {
+      this.showMobileMenuOverlay.set(false);
+    }
+  }
+
+  toggleScheduleDayPanel(): void {
+    this._layoutService.toggleScheduleDayPanel();
+    if (this.isMobile()) {
+      this.showMobileMenuOverlay.set(false);
+    }
+  }
+
+  toggleNotes(): void {
+    this._layoutService.toggleNotes();
+    if (this.isMobile()) {
+      this.showMobileMenuOverlay.set(false);
     }
   }
 

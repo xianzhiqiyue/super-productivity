@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
 import { MetricService } from './metric.service';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -19,6 +25,43 @@ import { SharePayload } from '../../core/share/share.model';
 import { map } from 'rxjs/operators';
 import { calculateSustainabilityScore } from './metric-scoring.util';
 import { TODAY_TAG } from '../tag/tag.const';
+import { MatIcon } from '@angular/material/icon';
+import { WorklogService } from '../worklog/worklog.service';
+import { Worklog, WorklogDay } from '../worklog/worklog.model';
+import { getDbDateStr } from '../../util/get-db-date-str';
+import { SimpleMetrics } from './metric.model';
+import { DateAdapter } from '@angular/material/core';
+
+type ReviewTab = 'summary' | 'time' | 'weekly';
+
+interface DailyReviewMetric {
+  dateStr: string;
+  timeSpent: number;
+  taskCount: number;
+}
+
+interface WeeklyReviewSummary {
+  rangeLabel: string;
+  totalTime: number;
+  totalTasks: number;
+  activeDays: number;
+  avgTimePerActiveDay: number;
+  bestDay: DailyReviewMetric | null;
+  days: DailyReviewMetric[];
+}
+
+interface TimeReviewSummary {
+  totalTime: number;
+  estimatedTime: number;
+  breakTime: number;
+  breakCount: number;
+  daysWorked: number;
+  completedTasks: number;
+  allTasks: number;
+  avgTimePerDay: number;
+  avgTimePerTask: number;
+  estimateRatio: number | null;
+}
 
 @Component({
   selector: 'metric',
@@ -33,17 +76,22 @@ import { TODAY_TAG } from '../tag/tag.const';
     TranslatePipe,
     ActivityHeatmapComponent,
     ShareButtonComponent,
+    MatIcon,
   ],
 })
 export class MetricComponent {
   workContextService = inject(WorkContextService);
   metricService = inject(MetricService);
+  worklogService = inject(WorklogService);
   projectMetricsService = inject(ProjectMetricsService);
   allTasksMetricsService = inject(AllTasksMetricsService);
+  private readonly _dateAdapter = inject(DateAdapter);
 
   T: typeof T = T;
 
   activeWorkContext = toSignal(this.workContextService.activeWorkContext$);
+  activeReviewTab = signal<ReviewTab>('summary');
+  worklog = toSignal(this.worklogService.worklog$, { initialValue: null });
 
   /**
    * Determine which metrics service to use based on the active work context.
@@ -153,6 +201,145 @@ export class MetricComponent {
       ? this.allTasksMetricsService.simpleMetrics()
       : this.projectMetricsService.simpleMetrics();
   });
+
+  timeReviewSummary = computed<TimeReviewSummary>(() => {
+    const sm = this.simpleMetrics();
+    return this._buildTimeReviewSummary(sm);
+  });
+
+  recentDailyMetrics = computed<DailyReviewMetric[]>(() => {
+    return this._getDailyMetrics(this.worklog()).slice(-8);
+  });
+
+  weeklyReviewSummary = computed<WeeklyReviewSummary>(() => {
+    const days = this._getDailyMetrics(this.worklog());
+    const now = new Date();
+    const weekStart = this._getWeekStart(now);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekStart.getDate() + 6);
+    const startStr = getDbDateStr(weekStart);
+    const endStr = getDbDateStr(weekEnd);
+    const weekDays = days.filter(
+      (day) => day.dateStr >= startStr && day.dateStr <= endStr,
+    );
+    const totalTime = weekDays.reduce((acc, day) => acc + day.timeSpent, 0);
+    const totalTasks = weekDays.reduce((acc, day) => acc + day.taskCount, 0);
+    const activeDays = weekDays.filter(
+      (day) => day.timeSpent > 0 || day.taskCount > 0,
+    ).length;
+    const bestDay = weekDays.reduce<DailyReviewMetric | null>((best, day) => {
+      if (!best || day.timeSpent > best.timeSpent) {
+        return day;
+      }
+      return best;
+    }, null);
+
+    return {
+      rangeLabel: `${startStr} - ${endStr}`,
+      totalTime,
+      totalTasks,
+      activeDays,
+      avgTimePerActiveDay: activeDays > 0 ? totalTime / activeDays : 0,
+      bestDay,
+      days: this._fillWeekDays(weekStart, weekDays),
+    };
+  });
+
+  selectReviewTab(tab: ReviewTab): void {
+    this.activeReviewTab.set(tab);
+  }
+
+  trackDailyMetric(_index: number, day: DailyReviewMetric): string {
+    return day.dateStr;
+  }
+
+  formatPercent(value: number | null): string {
+    if (value === null || !Number.isFinite(value)) {
+      return '暂无';
+    }
+    return `${Math.round(value)}%`;
+  }
+
+  private _buildTimeReviewSummary(sm: SimpleMetrics | undefined): TimeReviewSummary {
+    if (!sm) {
+      return {
+        totalTime: 0,
+        estimatedTime: 0,
+        breakTime: 0,
+        breakCount: 0,
+        daysWorked: 0,
+        completedTasks: 0,
+        allTasks: 0,
+        avgTimePerDay: 0,
+        avgTimePerTask: 0,
+        estimateRatio: null,
+      };
+    }
+
+    return {
+      totalTime: this._safeNumber(sm.timeSpent),
+      estimatedTime: this._safeNumber(sm.timeEstimate),
+      breakTime: this._safeNumber(sm.breakTime),
+      breakCount: this._safeNumber(sm.breakNr),
+      daysWorked: this._safeNumber(sm.daysWorked),
+      completedTasks: this._safeNumber(sm.nrOfCompletedTasks),
+      allTasks: this._safeNumber(sm.nrOfAllTasks),
+      avgTimePerDay: this._safeNumber(sm.avgTimeSpentOnDay),
+      avgTimePerTask: this._safeNumber(sm.avgTimeSpentOnTask),
+      estimateRatio: sm.timeEstimate > 0 ? (sm.timeSpent / sm.timeEstimate) * 100 : null,
+    };
+  }
+
+  private _getDailyMetrics(worklog: Worklog | null): DailyReviewMetric[] {
+    if (!worklog) {
+      return [];
+    }
+    const days: DailyReviewMetric[] = [];
+    Object.keys(worklog).forEach((yearKey) => {
+      const year = worklog[+yearKey];
+      Object.keys(year?.ent ?? {}).forEach((monthKey) => {
+        const month = year.ent[+monthKey];
+        Object.keys(month?.ent ?? {}).forEach((dayKey) => {
+          const day: WorklogDay | undefined = month.ent[+dayKey];
+          if (!day) {
+            return;
+          }
+          days.push({
+            dateStr: day.dateStr,
+            timeSpent: this._safeNumber(day.timeSpent),
+            taskCount: day.logEntries?.length ?? 0,
+          });
+        });
+      });
+    });
+    return days.sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+  }
+
+  private _fillWeekDays(
+    weekStart: Date,
+    metrics: DailyReviewMetric[],
+  ): DailyReviewMetric[] {
+    const metricMap = new Map(metrics.map((day) => [day.dateStr, day]));
+    return Array.from({ length: 7 }, (_value, index) => {
+      const date = new Date(weekStart);
+      date.setDate(weekStart.getDate() + index);
+      const dateStr = getDbDateStr(date);
+      return metricMap.get(dateStr) ?? { dateStr, timeSpent: 0, taskCount: 0 };
+    });
+  }
+
+  private _getWeekStart(date: Date): Date {
+    const firstDayOfWeek = this._dateAdapter.getFirstDayOfWeek();
+    const weekStart = new Date(date);
+    const distance = (weekStart.getDay() - firstDayOfWeek + 7) % 7;
+    weekStart.setDate(weekStart.getDate() - distance);
+    weekStart.setHours(0, 0, 0, 0);
+    return weekStart;
+  }
+
+  private _safeNumber(value: number | null | undefined): number {
+    return Number.isFinite(value) ? Number(value) : 0;
+  }
 
   sharePayload = computed<SharePayload>(() => {
     const sm = this.simpleMetrics();

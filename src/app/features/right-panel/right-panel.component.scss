@@ -62,9 +62,8 @@
   transition-property: width, right, transform;
   // Cap panel to at most half of the container width in side mode
   max-width: 50%;
-  background: var(--right-panel-bg);
   background: transparent;
-  border-left: 1px solid var(--separator-color);
+  border-left: 1px solid #e8ecec;
   overflow: visible; // allow overlay controls to stick out on the left edge
   pointer-events: none; // Disable interactions when closed or closing
 
@@ -91,6 +90,7 @@
   height: 100%;
   position: relative;
   z-index: 2;
+  background: #ffffff;
 }
 
 .right-panel {
@@ -98,6 +98,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  background: #ffffff;
 
   plugin-panel-container {
     flex: 1;
@@ -121,11 +122,11 @@
 
   &:focus,
   &:hover {
-    background-color: var(--sidenav-active-text);
+    background-color: #11a8aa;
   }
 
   &:active {
-    background-color: var(--sidenav-active-text);
+    background-color: #11a8aa;
   }
 }
 
@@ -138,18 +139,19 @@
   width: 20px;
   height: 48px;
   transform: translateY(-50%);
-  background: var(--bg-lightest);
+  background: #ffffff;
   //border: 1px solid var(--separator-color);
-  border-radius: 3px 8px 8px 3px;
-  display: flex;
+  border-radius: 999px;
+  display: none;
   align-items: center;
   justify-content: center;
   cursor: grab; // Indicate it can be dragged
   z-index: var(--z-right-panel-edge-handle);
-  box-shadow: var(--whiteframe-shadow-2dp);
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
   transition: var(--transition-standard);
-  color: var(--text-color);
-  border: none;
+  color: #7a7f82;
+  border: 1px solid #e8ecec;
 
   mat-icon {
     font-size: 16px;
@@ -158,8 +160,8 @@
   }
 
   &:hover {
-    //border-color: var(--color-accent);
-    //color: var(--color-accent);
+    color: #11a8aa;
+    border-color: #cddfdf;
   }
 
   :host.resizing & {
@@ -169,5 +171,5 @@
 
 // Keep the resize handle highlighted while dragging
 :host.resizing .resize-handle {
-  background-color: var(--sidenav-active-text) !important;
+  background-color: #11a8aa !important;
 }

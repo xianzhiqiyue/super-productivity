@@ -26,6 +26,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { T } from 'src/app/t.const';
 import { getDbDateStr } from 'src/app/util/get-db-date-str';
 import { dateStrToUtcDate } from 'src/app/util/date-str-to-utc-date';
+import { enhanceChineseCalendarCells } from 'src/app/util/chinese-calendar-meta';
 
 type DateValue = Date | null;
 
@@ -49,6 +50,7 @@ export const DATE_PICKER_MAX_DEFAULT = '2999-12-31';
     TranslatePipe,
   ],
   templateUrl: './date-picker-input.component.html',
+  styleUrl: './date-picker-input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -60,6 +62,7 @@ export const DATE_PICKER_MAX_DEFAULT = '2999-12-31';
 })
 export class DatePickerInputComponent implements ControlValueAccessor {
   readonly T: typeof T = T;
+  private _calendarMutationObserver?: MutationObserver;
   dateTimeFormatService = inject(DateTimeFormatService);
 
   label = input<string>('');
@@ -138,5 +141,26 @@ export class DatePickerInputComponent implements ControlValueAccessor {
 
   registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
+  }
+
+  onDatePickerOpened(): void {
+    this._calendarMutationObserver?.disconnect();
+    this._calendarMutationObserver = new MutationObserver(() =>
+      this._enhanceCalendarCellsSoon(),
+    );
+    this._calendarMutationObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+    this._enhanceCalendarCellsSoon();
+  }
+
+  onDatePickerClosed(): void {
+    this._calendarMutationObserver?.disconnect();
+    this._calendarMutationObserver = undefined;
+  }
+
+  private _enhanceCalendarCellsSoon(): void {
+    window.setTimeout(() => enhanceChineseCalendarCells(document));
   }
 }

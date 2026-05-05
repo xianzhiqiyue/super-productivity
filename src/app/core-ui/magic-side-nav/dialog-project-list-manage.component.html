@@ -1,0 +1,45 @@
+<section class="todo-manage-dialog">
+  <header class="todo-manage-header">
+    <h2>分类清单管理</h2>
+    <button
+      type="button"
+      class="todo-manage-close"
+      aria-label="关闭"
+      (click)="close()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <div class="todo-manage-list">
+    @for (project of projects(); track project.id) {
+      <div class="todo-manage-row">
+        <span class="todo-manage-main">
+          <span
+            class="todo-manage-dot"
+            [style.background-color]="project.theme?.primary || '#11a8aa'"
+          ></span>
+          <span>{{ project.title }}</span>
+        </span>
+        <span class="todo-manage-actions">
+          <button
+            type="button"
+            class="todo-row-action"
+            aria-label="编辑分类"
+            (click)="editProject(project)"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="todo-row-action is-danger"
+            aria-label="删除分类"
+            (click)="deleteProject(project)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </span>
+      </div>
+    }
+  </div>
+</section>

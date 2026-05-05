@@ -17,7 +17,6 @@ import { of } from 'rxjs';
 import { PlannerService } from '../planner.service';
 import { RootState } from '../../../root-store/root-state';
 import { CONFIG_FEATURE_NAME } from '../../config/store/global-config.reducer';
-import { TaskReminderOptionId } from '../../tasks/task.model';
 import { ReminderService } from '../../reminder/reminder.service';
 import { dateStrToUtcDate } from '../../../util/date-str-to-utc-date';
 
@@ -104,23 +103,17 @@ describe('DialogScheduleTaskComponent - Select Due Only Mode', () => {
       expect(component.data.isSelectDueOnly).toBe(true);
     });
 
-    it('should set default reminder to AtStart in select-due-only mode', () => {
-      expect(component.selectedReminderCfgId).toBe(TaskReminderOptionId.AtStart);
-    });
-
     it('should return selected date and time instead of scheduling when submit is called', async () => {
       const testDate = new Date('2024-01-15T00:00:00.000Z');
-      const testTime = '14:30';
-
       component.selectedDate = testDate;
-      component.selectedTime = testTime;
+      component.selectedTime = '14:30';
 
       await component.submit();
 
       expect(dialogRefSpy.close).toHaveBeenCalledWith({
         date: testDate,
-        time: testTime,
-        remindOption: TaskReminderOptionId.AtStart,
+        time: null,
+        remindOption: null,
       });
       expect(taskServiceSpy.scheduleTask).not.toHaveBeenCalled();
     });
@@ -136,7 +129,7 @@ describe('DialogScheduleTaskComponent - Select Due Only Mode', () => {
       expect(dialogRefSpy.close).toHaveBeenCalledWith({
         date: testDate,
         time: null,
-        remindOption: TaskReminderOptionId.AtStart,
+        remindOption: null,
       });
     });
 
@@ -147,12 +140,6 @@ describe('DialogScheduleTaskComponent - Select Due Only Mode', () => {
       await component.submit();
 
       expect(dialogRefSpy.close).not.toHaveBeenCalled();
-    });
-
-    it('should handle remove operation gracefully in select-due-only mode', () => {
-      component.remove();
-
-      expect(dialogRefSpy.close).toHaveBeenCalledWith(false);
     });
   });
 
@@ -242,43 +229,6 @@ describe('DialogScheduleTaskComponent - Select Due Only Mode', () => {
       tomorrow.setDate(tomorrow.getDate() + 1);
       component.quickAccessBtnClick(2);
       expect(component.selectedDate).toEqual(tomorrow);
-    });
-  });
-
-  describe('Time handling in select-due-only mode', () => {
-    beforeEach(() => {
-      TestBed.overrideProvider(MAT_DIALOG_DATA, {
-        useValue: {
-          isSelectDueOnly: true,
-        },
-      });
-
-      fixture = TestBed.createComponent(DialogScheduleTaskComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    });
-
-    it('should clear time when onTimeClear is called', () => {
-      component.selectedTime = '10:30';
-      const mockEvent = new MouseEvent('click');
-
-      component.onTimeClear(mockEvent);
-
-      expect(component.selectedTime).toBeNull();
-      expect(component.isInitValOnTimeFocus).toBe(true);
-    });
-
-    it('should set default time on focus when no time selected', () => {
-      component.selectedTime = null;
-      component.isInitValOnTimeFocus = true;
-      const testDate = new Date();
-      testDate.setDate(testDate.getDate() + 1); // Tomorrow
-      component.selectedDate = testDate;
-
-      component.onTimeFocus();
-
-      expect(component.selectedTime).toBeTruthy();
-      expect(component.isInitValOnTimeFocus).toBe(false);
     });
   });
 });

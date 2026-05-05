@@ -1,16 +1,34 @@
-<div class="g-multi-btn-wrapper">
-  <nav-item
-    [container]="'group'"
-    [expanded]="isExpanded()"
-    [ariaControls]="'group-' + item().id"
-    [icon]="item().icon"
-    [svgIcon]="item().svgIcon"
-    [label]="item().label | translate"
-    [showLabels]="showLabels()"
-    (clicked)="onHeaderClick()"
-  ></nav-item>
+<div
+  class="g-multi-btn-wrapper"
+  [class.todo-project-tree]="treeKind() === MenuTreeKind.PROJECT"
+>
+  @if (treeKind() === MenuTreeKind.PROJECT) {
+    <button
+      type="button"
+      class="todo-project-group-header"
+      [attr.aria-expanded]="isExpanded()"
+      [attr.aria-controls]="'group-' + item().id"
+      (click)="onHeaderClick()"
+    >
+      <span>{{ item().label | translate }}</span>
+      <mat-icon>{{
+        isExpanded() ? 'keyboard_arrow_up' : 'keyboard_arrow_down'
+      }}</mat-icon>
+    </button>
+  } @else {
+    <nav-item
+      [container]="'group'"
+      [expanded]="isExpanded()"
+      [ariaControls]="'group-' + item().id"
+      [icon]="item().icon"
+      [svgIcon]="item().svgIcon"
+      [label]="item().label | translate"
+      [showLabels]="showLabels()"
+      (clicked)="onHeaderClick()"
+    ></nav-item>
+  }
 
-  @if (showLabels()) {
+  @if (showLabels() && treeKind() !== MenuTreeKind.PROJECT) {
     <div class="additional-btns">
       @for (btn of item().additionalButtons; track btn.id) {
         @if (!btn.hidden) {
@@ -92,6 +110,7 @@
               [showLabels]="showLabels()"
               (clicked)="onChildClick(node)"
               [folderId]="node.id"
+              [folderColor]="node.data.color"
               [treeKind]="treeKind()"
             ></nav-item>
           </div>
@@ -171,6 +190,27 @@
           </div>
         </ng-template>
       </tree-dnd>
+    }
+
+    @if (treeKind() === MenuTreeKind.PROJECT) {
+      <div class="todo-project-action-list">
+        <button
+          type="button"
+          class="todo-project-action"
+          (click)="openProjectCreateAction()"
+        >
+          <mat-icon>add_circle</mat-icon>
+          <span>新建</span>
+        </button>
+        <button
+          type="button"
+          class="todo-project-action"
+          (click)="openProjectManageAction()"
+        >
+          <mat-icon>settings</mat-icon>
+          <span>管理</span>
+        </button>
+      </div>
     }
   </div>
 }

@@ -1,40 +1,111 @@
-.select-menu {
-  margin-bottom: var(--s2);
-}
 .activity-heatmap {
-  margin: var(--s3) 0;
+  margin: 0;
+}
 
+.heatmap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.heatmap-title {
+  margin: 0;
+  color: #121818;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.heatmap-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  button {
+    width: 34px;
+    height: 34px;
+    color: #737b7b;
+    opacity: 0.82;
+    transition:
+      color 120ms ease,
+      opacity 120ms ease;
+
+    &:hover:not(:disabled) {
+      color: #0b9e9c;
+      opacity: 1;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+    }
+  }
+}
+
+.select-menu {
+  max-width: 212px;
+  margin: 0 0 18px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+:host ::ng-deep {
+  .mat-mdc-form-field-infix {
+    min-height: 42px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .mat-mdc-text-field-wrapper {
+    background: #ffffff;
+  }
+
+  .heatmap-container {
+    padding: 14px 16px 12px;
+    border-radius: 6px;
+    background: #e9e9e9;
+  }
+
+  .heatmap-grid {
+    gap: 10px;
+  }
+
+  .heatmap-months {
+    color: #7d8484;
+    font-size: 12px;
+  }
+
+  .day-labels {
+    width: 38px;
+    color: #7d8484;
+  }
+
+  .day {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+  }
+
+  .day.level-0,
+  .heatmap-legend .legend-item.level-0 {
+    background: #d5d5d5;
+  }
+
+  .heatmap-legend {
+    margin-top: 0;
+    color: #7d8484;
+  }
+}
+
+@media (max-width: 599px) {
   .heatmap-header {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s);
-    margin-bottom: var(--s2);
+    align-items: flex-start;
+  }
 
-    .heatmap-title {
-      margin: 0;
-      flex: 0 0 auto;
-      width: auto;
-      display: inline-block;
-    }
-
-    .heatmap-header__actions {
-      display: flex;
-      align-items: center;
-    }
-
-    button {
-      opacity: 0.7;
-      transition: opacity 0.2s;
-      flex: 0 0 auto;
-
-      &:hover:not(:disabled) {
-        opacity: 1;
-      }
-
-      &:disabled {
-        opacity: 0.3;
-      }
-    }
+  .heatmap-title {
+    font-size: 18px;
   }
 }

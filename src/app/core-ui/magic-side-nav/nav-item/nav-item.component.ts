@@ -101,6 +101,7 @@ export class NavItemComponent {
   // Folder inputs
 
   folderId = input<string | null>(null);
+  folderColor = input<string | undefined>(undefined);
   treeKind = input<MenuTreeKind>(MenuTreeKind.PROJECT);
   // Variant styling to integrate into magic-side-nav without deep selectors
   showMoreButton = input<boolean>(true);
@@ -108,6 +109,7 @@ export class NavItemComponent {
   // Presentational row inputs
   label = input<string | undefined>(undefined);
   icon = input<string | undefined>(undefined);
+  iconColor = input<string | undefined>(undefined);
   svgIcon = input<string | undefined>(undefined);
   showLabels = input<boolean>(true);
   // Optional: menu trigger for dropdown
@@ -162,17 +164,21 @@ export class NavItemComponent {
   });
 
   workContextIconColor = computed<string | null>(() => {
+    const explicitIconColor = this.iconColor();
     if (this.mode() !== 'work') {
-      return null;
+      return explicitIconColor || null;
     }
     const wc = this.workContext();
     const wcType = this.type();
     if (!wc || !wcType) {
-      return null;
+      return explicitIconColor || null;
     }
     const defaultIcon = this.defaultIcon();
     if (defaultIcon === 'today' || defaultIcon === 'inbox') {
-      return null;
+      return explicitIconColor || null;
+    }
+    if (explicitIconColor) {
+      return explicitIconColor;
     }
     const themeColor = wc.theme?.primary;
     if (themeColor) {
@@ -181,9 +187,9 @@ export class NavItemComponent {
 
     if (wcType === WorkContextType.TAG) {
       const tag = wc as Tag;
-      return tag.color || null;
+      return tag.color || '#11a8aa';
     }
-    return null;
+    return '#11a8aa';
   });
 
   // Emoji detection for presentational icons

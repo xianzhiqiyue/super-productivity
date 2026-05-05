@@ -1,75 +1,201 @@
 <div class="wrapper">
-  @if (simpleMetrics(); as sm) {
-    <section
-      class="basic-stats"
-      [@fade]
+  <nav class="review-tabs">
+    <button
+      type="button"
+      [class.is-active]="activeReviewTab() === 'summary'"
+      (click)="selectReviewTab('summary')"
     >
-      <div class="metrics-header">
-        <h1 class="mat-h1">
-          {{ metricsTitle() | translate }}
-        </h1>
-        <share-button
-          [payload]="sharePayload()"
-          [tooltip]="'Share your productivity stats'"
-        />
-      </div>
-      <!--  <h2>Basic Metrics</h2>-->
-      <p>
-        <i>{{ sm.start }} – {{ sm.end }}</i>
-      </p>
-      <div class="material-table">
-        <table>
-          <tr>
-            <th>{{ T.F.METRIC.CMP.TIME_SPENT | translate }}</th>
-            <td>{{ sm.timeSpent | msToString }}</td>
-          </tr>
-          <tr>
-            <th>{{ T.F.METRIC.CMP.TIME_ESTIMATED | translate }}</th>
-            <td>{{ sm.timeEstimate | msToString }}</td>
-          </tr>
-          <tr>
-            <th>{{ T.F.METRIC.CMP.TASKS_DONE_CREATED | translate }}</th>
-            <td>{{ sm.nrOfCompletedTasks }} / {{ sm.nrOfAllTasks }}</td>
-          </tr>
-          <tr>
-            <th>{{ T.F.METRIC.CMP.DAYS_WORKED | translate }}</th>
-            <td>{{ sm.daysWorked }}</td>
-          </tr>
-          <tr>
-            <th>{{ T.F.METRIC.CMP.AVG_TASKS_PER_DAY_WORKED | translate }}</th>
-            <td>{{ sm.avgTasksPerDay | number: '1.0-1' }}</td>
-          </tr>
-          <tr>
-            <th>{{ T.F.METRIC.CMP.AVG_BREAKS_PER_DAY | translate }}</th>
-            <td>{{ sm.avgBreakNr | number: '1.0-1' }}</td>
-          </tr>
-          <tr>
-            <th>{{ T.F.METRIC.CMP.AVG_TIME_SPENT_PER_DAY | translate }}</th>
-            <td>{{ sm.avgTimeSpentOnDay | msToString }}</td>
-          </tr>
-          <tr>
-            <th>{{ T.F.METRIC.CMP.AVG_TIME_SPENT_PER_TASK | translate }}</th>
-            <td>{{ sm.avgTimeSpentOnTask | msToString }}</td>
-          </tr>
-          <tr>
-            <th>
-              {{ T.F.METRIC.CMP.AVG_TIME_SPENT_PER_TASK | translate }}
-              <br />{{ T.F.METRIC.CMP.COUNTING_SUBTASKS | translate }}
-            </th>
-            <td>{{ sm.avgTimeSpentOnTaskIncludingSubTasks | msToString }}</td>
-          </tr>
-          <tr>
-            <th>{{ T.F.METRIC.CMP.AVG_TIME_SPENT_ON_BREAKS | translate }}</th>
-            <td>{{ sm.avgBreakTime | msToString }}</td>
-          </tr>
-        </table>
-      </div>
-    </section>
-  }
+      昨日小结
+    </button>
+    <button
+      type="button"
+      [class.is-active]="activeReviewTab() === 'time'"
+      (click)="selectReviewTab('time')"
+    >
+      时间统计
+    </button>
+    <button
+      type="button"
+      [class.is-active]="activeReviewTab() === 'weekly'"
+      (click)="selectReviewTab('weekly')"
+    >
+      周报
+    </button>
+  </nav>
 
-  <section class="heatmap-section">
-    <activity-heatmap></activity-heatmap>
-  </section>
+  @switch (activeReviewTab()) {
+    @case ('summary') {
+      @if (timeReviewSummary(); as stat) {
+        <section
+          class="basic-stats"
+          [@fade]
+        >
+          <div class="review-card-grid">
+            <article class="review-stat-card work-card">
+              <span>事件工作量</span>
+              <div>
+                <strong>{{ stat.completedTasks }}</strong>
+                <small>相比前天<br />暂无对比</small>
+              </div>
+            </article>
+          </div>
+
+          <div class="review-insight-card">
+            <mat-icon>sentiment_dissatisfied</mat-icon>
+            <p>
+              昨天达成了 {{ stat.completedTasks }} 个事件，工作量
+              {{ stat.totalTime | msToString }}。<br />
+              继续保持稳定节奏。<br />
+              自律的感觉真好。
+            </p>
+          </div>
+        </section>
+      }
+
+      <section class="heatmap-section">
+        <h2>工作量趋势</h2>
+        <p>展示最近工作投入的日历热度，颜色越深代表当天投入越高。</p>
+        <activity-heatmap></activity-heatmap>
+      </section>
+    }
+
+    @case ('time') {
+      @if (timeReviewSummary(); as stat) {
+        <section
+          class="review-panel"
+          [@fade]
+        >
+          <header class="section-heading">
+            <div>
+              <h2>时间统计</h2>
+              <p>汇总当前范围内的投入、预估、休息与平均效率。</p>
+            </div>
+            <share-button
+              [payload]="sharePayload()"
+              [tooltip]="'Share your productivity stats'"
+            />
+          </header>
+
+          <div class="review-metric-grid">
+            <article class="review-metric-card is-primary">
+              <span>总投入</span>
+              <strong>{{ stat.totalTime | msToString }}</strong>
+              <small>{{ stat.daysWorked }} 个活跃日</small>
+            </article>
+            <article class="review-metric-card">
+              <span>预估时间</span>
+              <strong>{{ stat.estimatedTime | msToString }}</strong>
+              <small>完成率 {{ formatPercent(stat.estimateRatio) }}</small>
+            </article>
+            <article class="review-metric-card">
+              <span>日均投入</span>
+              <strong>{{ stat.avgTimePerDay | msToString }}</strong>
+              <small>按活跃工作日统计</small>
+            </article>
+            <article class="review-metric-card">
+              <span>单任务均值</span>
+              <strong>{{ stat.avgTimePerTask | msToString }}</strong>
+              <small>{{ stat.completedTasks }} / {{ stat.allTasks }} 个事件</small>
+            </article>
+            <article class="review-metric-card">
+              <span>休息时间</span>
+              <strong>{{ stat.breakTime | msToString }}</strong>
+              <small>{{ stat.breakCount }} 次休息</small>
+            </article>
+          </div>
+
+          <div class="daily-stat-card">
+            <div class="daily-stat-card__header">
+              <h3>最近 8 天</h3>
+              <span>按天查看工作量变化</span>
+            </div>
+            <div class="daily-stat-list">
+              @for (day of recentDailyMetrics(); track day.dateStr) {
+                <div class="daily-stat-row">
+                  <span>{{ day.dateStr }}</span>
+                  <strong>{{ day.timeSpent | msToString }}</strong>
+                  <small>{{ day.taskCount }} 个事件</small>
+                </div>
+              } @empty {
+                <p class="empty-state">暂无可统计的时间记录。</p>
+              }
+            </div>
+          </div>
+        </section>
+      }
+    }
+
+    @case ('weekly') {
+      @if (weeklyReviewSummary(); as weekly) {
+        <section
+          class="review-panel weekly-panel"
+          [@fade]
+        >
+          <header class="section-heading">
+            <div>
+              <h2>周报</h2>
+              <p>{{ weekly.rangeLabel }}</p>
+            </div>
+          </header>
+
+          <div class="review-metric-grid weekly-summary-grid">
+            <article class="review-metric-card is-primary">
+              <span>本周投入</span>
+              <strong>{{ weekly.totalTime | msToString }}</strong>
+              <small>{{ weekly.activeDays }} 个活跃日</small>
+            </article>
+            <article class="review-metric-card">
+              <span>达成事件</span>
+              <strong>{{ weekly.totalTasks }}</strong>
+              <small>本周记录事件数</small>
+            </article>
+            <article class="review-metric-card">
+              <span>日均投入</span>
+              <strong>{{ weekly.avgTimePerActiveDay | msToString }}</strong>
+              <small>按活跃日平均</small>
+            </article>
+            <article class="review-metric-card">
+              <span>最高投入日</span>
+              <strong>{{ weekly.bestDay?.dateStr || '暂无' }}</strong>
+              <small>{{ weekly.bestDay?.timeSpent || 0 | msToString }}</small>
+            </article>
+          </div>
+
+          <div class="weekly-bars-card">
+            <h3>本周节奏</h3>
+            <div class="weekly-bars">
+              @for (day of weekly.days; track day.dateStr) {
+                <div class="weekly-bar-row">
+                  <span>{{ day.dateStr.slice(5) }}</span>
+                  <div class="weekly-bar-track">
+                    <div
+                      class="weekly-bar-fill"
+                      [style.width.%]="
+                        weekly.totalTime > 0
+                          ? (day.timeSpent / weekly.totalTime) * 100
+                          : 0
+                      "
+                    ></div>
+                  </div>
+                  <strong>{{ day.timeSpent | msToString }}</strong>
+                  <small>{{ day.taskCount }} 个</small>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="review-insight-card weekly-insight-card">
+            <mat-icon>auto_graph</mat-icon>
+            <p>
+              本周累计投入 {{ weekly.totalTime | msToString }}，完成
+              {{ weekly.totalTasks }} 个事件。<br />
+              继续关注每日稳定性，让复盘变成下一周的行动线索。
+            </p>
+          </div>
+        </section>
+      }
+    }
+  }
 
   @if (!metricService.hasData()) {
     <p class="no-data-msg">

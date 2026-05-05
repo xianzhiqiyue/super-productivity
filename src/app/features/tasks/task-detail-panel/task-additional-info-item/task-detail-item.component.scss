@@ -27,7 +27,6 @@
     margin-left: var(--s2);
   }
 
-  // TODO check
   .box {
     @include lightTheme {
       border-color: var(--extra-border-color);
@@ -57,10 +56,10 @@
 .input-item,
 .mat-expansion-panel {
   border: 0;
-  border-bottom: 1px solid var(--extra-border-color);
+  border-bottom: 1px solid #f0f0f0;
   margin: 0;
   border-radius: 0;
-  background: var(--card-bg);
+  background: #ffffff;
   font-size: 13px;
 
   :host-context(.isNoTouchOnly):focus & {
@@ -70,11 +69,11 @@
 
 .mat-expansion-panel::ng-deep .mat-expansion-panel-header {
   font-size: 13px;
-  min-height: var(--bar-height);
+  min-height: 42px;
 
   &-title mat-icon:first-of-type {
     margin-right: var(--s);
-    color: var(--text-color-muted);
+    color: #7a7f82;
   }
 }
 
@@ -84,7 +83,7 @@
   .input-item.standard-size {
     &:hover,
     &:focus {
-      background: var(--task-detail-bg-hover);
+      background: #f7f9f9;
     }
   }
 }
@@ -129,9 +128,9 @@
 }
 
 .panel-content-wrapper {
-  margin: 0 var(--s2) var(--s2);
+  margin: 0 16px 14px;
   display: block;
-  color: var(--text-color-less-intense);
+  color: #4a4a4a;
 }
 
 .panel-content-wrapper::ng-deep inline-markdown {
@@ -147,17 +146,15 @@
   }
 
   &.isFocused .markdown-wrapper {
-    box-shadow: var(--whiteframe-shadow-3dp) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important;
   }
 
   .markdown-unparsed,
   .markdown-parsed {
-    background: var(--bg);
+    border: 1px solid #e8ecec !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
     color: inherit;
-
-    @include lightTheme() {
-      @include extraBorder();
-    }
   }
 }
 
@@ -171,6 +168,7 @@
 .ripple {
   position: absolute;
   inset: 0;
+  pointer-events: none;
 }
 
 // Input-Item
@@ -178,9 +176,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: var(--bar-height);
+  min-height: 42px;
   cursor: pointer;
-  color: var(--text-color);
+  color: #303030;
 
   &.full-size {
     height: auto;
@@ -203,15 +201,19 @@
 .input-item__title {
   display: flex;
   align-items: center;
-  margin: 0 0 0 var(--s2);
+  margin: 0 0 0 18px;
   @include truncateText();
   min-width: 0;
-  flex: 0 0 40%;
-  color: var(--text-color-muted);
+  flex: 0 0 126px;
+  color: #7a7f82;
 
   ::ng-deep mat-icon:first-of-type {
-    margin-right: var(--s);
-    color: var(--text-color-muted);
+    width: 18px;
+    height: 18px;
+    margin-right: 10px;
+    color: #7a7f82;
+    font-size: 18px;
+    line-height: 18px;
   }
 
   .full-size & {
@@ -223,12 +225,15 @@
 }
 
 .input-item__value {
-  text-align: right;
+  justify-content: flex-start;
+  text-align: left;
   display: flex;
   align-items: center;
-  margin-right: var(--s);
+  min-width: 0;
+  margin-right: 0;
   flex: 1;
-  color: var(--text-color);
+  color: #303030;
+  font-size: 13px;
 
   &,
   ::ng-deep span {
@@ -236,10 +241,11 @@
   }
 
   > * {
-    flex: 1;
-    margin-left: auto;
-    text-align: right;
-    display: inline-block;
+    flex: 0 1 auto;
+    margin-left: 0;
+    text-align: left;
+    display: inline-flex;
+    align-items: center;
   }
 
   .full-size & {
@@ -255,13 +261,27 @@
 }
 
 .input-item__edit-btn {
-  margin-left: calc(-1 * var(--s));
-  margin-right: var(--s-half);
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 auto;
+  margin-left: auto;
+  margin-right: 12px;
   opacity: 0.45;
-  transition: opacity var(--transition-fast);
+  color: #8d9295;
+  transition:
+    color var(--transition-fast),
+    opacity var(--transition-fast);
+
+  ::ng-deep mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    line-height: 16px;
+  }
 
   .input-item:hover &,
   :host:focus & {
     opacity: 1;
+    color: #11a8aa;
   }
 }

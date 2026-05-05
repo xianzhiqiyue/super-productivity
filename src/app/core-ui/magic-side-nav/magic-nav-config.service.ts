@@ -148,45 +148,11 @@ export class MagicNavConfigService {
             tooltip: T.MH.CREATE_PROJECT,
             action: () => this._openCreateProject(),
           },
-        ],
-      },
-
-      // Reference "标签" section
-      {
-        type: 'tree',
-        id: 'tags',
-        label: '标签',
-        icon: 'expand_more',
-        treeKind: MenuTreeKind.TAG,
-        leadingItems: [
           {
-            type: 'route',
-            id: 'all-tags-reference',
-            label: '所有标签',
-            icon: 'sell',
-            route: '/search',
-          },
-        ],
-        tree:
-          this._tagNavTree().length > 0
-            ? this._tagNavTree()
-            : this._tags().map((tag) => ({
-                k: MenuTreeKind.TAG,
-                tag,
-              })),
-        action: () => this._toggleTagsExpanded(),
-        additionalButtons: [
-          {
-            id: 'add-tag-folder',
-            icon: 'create_new_folder',
-            tooltip: T.F.TAG_FOLDER.TOOLTIP_CREATE,
-            action: () => this._openCreateTagFolder(),
-          },
-          {
-            id: 'add-tag',
-            icon: 'add',
-            tooltip: T.MH.CREATE_TAG,
-            action: () => this._createNewTag(),
+            id: 'project-manage',
+            icon: 'settings',
+            tooltip: T.MH.PROJECTS,
+            action: () => this._openProjectManage(),
           },
         ],
       },
@@ -199,14 +165,14 @@ export class MagicNavConfigService {
         id: 'done-reference',
         label: '已达成',
         icon: 'checklist',
-        route: `/tag/${TODAY_TAG.id}/quick-history`,
+        route: `/tag/${TODAY_TAG.id}/done`,
       },
       {
         type: 'route',
         id: 'trash-reference',
         label: '回收站',
         icon: 'delete',
-        route: `/tag/${TODAY_TAG.id}/quick-history`,
+        route: `/tag/${TODAY_TAG.id}/trash`,
       },
     ],
     fullModeByDefault: true,
@@ -245,6 +211,7 @@ export class MagicNavConfigService {
       id: 'day-todo-reference',
       label: 'Day Todo',
       icon: 'wb_sunny',
+      iconColor: '#11a8aa',
       route: `/tag/${TODAY_TAG.id}/tasks`,
     });
 
@@ -253,6 +220,7 @@ export class MagicNavConfigService {
       id: 'recent-reference',
       label: '最近待办',
       icon: 'calendar_today',
+      iconColor: '#2f7fbd',
       route: '/scheduled-list',
     });
 
@@ -261,6 +229,7 @@ export class MagicNavConfigService {
       id: 'schedule-reference',
       label: '日程概览',
       icon: 'calendar_month',
+      iconColor: '#ff7a1a',
       route: '/schedule',
     });
 
@@ -270,6 +239,7 @@ export class MagicNavConfigService {
         id: `inbox-${inboxContext.id}`,
         label: '待办箱',
         icon: inboxContext.icon || 'inbox',
+        iconColor: '#4caf5b',
         route: `/project/${inboxContext.id}/tasks`,
         workContext: inboxContext,
         workContextType: WorkContextType.PROJECT,
@@ -282,6 +252,7 @@ export class MagicNavConfigService {
       id: 'data-review-reference',
       label: '数据复盘',
       icon: 'auto_graph',
+      iconColor: '#11a8aa',
       route: `/tag/${TODAY_TAG.id}/metrics`,
     });
 
@@ -318,13 +289,25 @@ export class MagicNavConfigService {
     const { DialogCreateProjectComponent } =
       await import('../../features/project/dialogs/create-project/dialog-create-project.component');
     this._matDialog
-      .open(DialogCreateProjectComponent, { restoreFocus: true })
+      .open(DialogCreateProjectComponent, {
+        restoreFocus: true,
+        panelClass: 'create-project-dialog-panel',
+      })
       .afterClosed()
       .subscribe((newProjectId: string | undefined) => {
         if (newProjectId) {
           this._router.navigate([`project/${newProjectId}/tasks`]);
         }
       });
+  }
+
+  private async _openProjectManage(): Promise<void> {
+    const { DialogProjectListManageComponent } =
+      await import('./dialog-project-list-manage.component');
+    this._matDialog.open(DialogProjectListManageComponent, {
+      restoreFocus: true,
+      panelClass: 'todo-manage-dialog-panel',
+    });
   }
 
   private _openCreateProjectFolder(): void {

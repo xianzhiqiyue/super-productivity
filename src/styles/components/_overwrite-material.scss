@@ -5,6 +5,7 @@
   --mat-dialog-container-small-max-width: 94vw;
   --mat-dialog-container-max-width: 85vw;
   --mat-menu-item-label-text-size: 14px;
+  --mat-dialog-container-shape: 10px;
 
   // Tab contrast improvements - use darker shade for light theme
   --mat-tab-header-active-label-text-color: var(--palette-primary-700);
@@ -83,9 +84,18 @@ body.isNativeMobile .mat-mdc-menu-panel {
 .mat-mdc-dialog-title.mat-mdc-dialog-title,
 .mdc-dialog__title.mdc-dialog__title {
   margin-bottom: 0;
-  margin-top: 8px;
+  margin-top: 0;
   display: flex;
   align-items: center;
+  min-height: 48px;
+  padding: 14px 20px 10px;
+  color: #242424;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .cdk-overlay-pane.mat-mdc-dialog-panel {
@@ -103,6 +113,12 @@ body .mat-mdc-dialog-content {
   // Panel already has max-height, so content doesn't need its own
   flex: 1 1 auto;
   min-height: 0; // Important for flex scrolling to work
+  padding: 16px 20px !important;
+  color: #4a4a4a;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
 
   mat-form-field {
     display: block;
@@ -114,6 +130,51 @@ body .mat-mdc-dialog-surface {
   // Enable flex layout for proper content scrolling
   display: flex;
   flex-direction: column;
+  border: 1px solid #e8ecec;
+  border-radius: 10px !important;
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.16);
+}
+
+.cdk-overlay-pane.create-project-dialog-panel {
+  width: 350px !important;
+  max-width: 350px !important;
+}
+
+.create-project-dialog-panel .mat-mdc-dialog-surface {
+  border: 0;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.cdk-overlay-pane.todo-manage-dialog-panel {
+  width: 600px !important;
+  max-width: calc(100vw - 48px) !important;
+  transform: translate(108px, -26px);
+}
+
+.todo-manage-dialog-panel .mat-mdc-dialog-surface {
+  border: 0;
+  border-radius: 4px !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.18);
+}
+
+body .mat-mdc-dialog-actions {
+  min-height: 54px;
+  padding: 10px 16px 14px !important;
+  border-top: 1px solid #f0f0f0;
+  gap: 8px;
+}
+
+body .mat-mdc-dialog-actions .mat-mdc-button-base {
+  min-height: 32px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cdk-overlay-dark-backdrop {
+  background: rgba(25, 31, 34, 0.32);
 }
 
 .mat-mdc-dialog-panel {
@@ -151,7 +212,35 @@ body .mat-mdc-dialog-surface {
 // FORMS
 // --------
 .mat-mdc-form-field {
-  margin-bottom: var(--s2);
+  margin-bottom: 12px;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.mat-mdc-text-field-wrapper {
+  border-radius: 6px !important;
+  background: #ffffff !important;
+}
+
+.mat-mdc-form-field-focus-overlay {
+  background: transparent !important;
+}
+
+.mdc-text-field--outlined {
+  --mdc-outlined-text-field-container-shape: 6px;
+  --mdc-outlined-text-field-outline-color: #e2e6e6;
+  --mdc-outlined-text-field-hover-outline-color: #cddfdf;
+  --mdc-outlined-text-field-focus-outline-color: #11a8aa;
+}
+
+.mat-mdc-form-field .mat-mdc-input-element {
+  color: #303030;
+  font-size: 14px;
+}
+
+.mat-mdc-form-field .mat-mdc-floating-label {
+  color: #7a7f82;
+  font-size: 13px;
 }
 
 // needs to be global cause of cdk overlay
@@ -169,6 +258,12 @@ mat-option.isDone {
 // Text buttons use theme colors directly on background, so we need good contrast
 .mat-mdc-button,
 .mat-mdc-outlined-button {
+  border-radius: 6px !important;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  letter-spacing: normal;
+
   &[color='primary'] {
     // Use primary color - validated palettes ensure WCAG AA compliance
     --mdc-text-button-label-text-color: var(--palette-primary-500);
@@ -191,6 +286,13 @@ mat-option.isDone {
   }
 }
 
+.mat-mdc-unelevated-button,
+.mat-mdc-raised-button {
+  border-radius: 6px !important;
+  font-size: 13px;
+  letter-spacing: normal;
+}
+
 .mat-mdc-menu-item-text {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -211,7 +313,7 @@ mat-option.isDone {
 }
 
 .mat-mdc-icon-button.mat-mdc-button-base {
-  --mat-icon-button-state-layer-size: 40px;
+  --mat-icon-button-state-layer-size: 32px;
 }
 
 .mat-mdc-mini-fab.mat-mdc-mini-fab.mat-mdc-mini-fab {
@@ -219,16 +321,23 @@ mat-option.isDone {
 }
 
 .mat-mdc-icon-button.mat-mdc-icon-button.mat-mdc-icon-button {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
   .mat-mdc-button-touch-target {
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
   }
 }
 
@@ -344,11 +453,46 @@ body .mat-mdc-button-base .mat-icon {
 
 // MAT MENU
 .mat-mdc-menu-panel {
-  overflow-x: hidden !important;
+  min-width: 168px;
+  overflow: hidden !important;
+  border: 1px solid #e8ecec;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.14) !important;
 }
 
 .mat-mdc-menu-content {
-  padding: 0 !important;
+  padding: 6px !important;
+}
+
+.mat-mdc-menu-item {
+  --mat-menu-item-label-text-size: 13px;
+  --mat-menu-item-label-text-line-height: 32px;
+  --mdc-list-list-item-one-line-container-height: 32px;
+
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: 6px;
+  color: #303030;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  letter-spacing: normal;
+
+  &:hover,
+  &:focus {
+    background: #f2f5f5 !important;
+  }
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    color: #7a7f82;
+    font-size: 16px;
+    line-height: 16px;
+  }
 }
 
 .mat-mdc-menu-item.quick-access {
@@ -384,4 +528,184 @@ mat-tooltip-component {
     ) !important;
     pointer-events: auto;
   }
+}
+
+.todo-date-picker-panel.mat-datepicker-content,
+.todo-date-picker-panel .mat-datepicker-content-container {
+  overflow: hidden !important;
+  border: 1px solid #e8ecec;
+  border-radius: 8px !important;
+  background: #ffffff;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
+  scrollbar-width: none !important;
+}
+
+.todo-date-picker-panel.mat-datepicker-content::-webkit-scrollbar,
+.todo-date-picker-panel .mat-datepicker-content-container::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+.todo-date-picker-panel mat-calendar {
+  width: 322px;
+  height: 334px;
+  padding: 8px 10px 10px;
+  box-sizing: border-box;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.todo-date-picker-panel .mat-calendar-controls {
+  height: 38px;
+  margin: 0 0 4px;
+}
+
+.todo-date-picker-panel .mat-calendar-period-button {
+  color: #303030;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.todo-date-picker-panel .mat-calendar-table-header th {
+  color: #009092;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.todo-date-picker-panel .mat-calendar-body-label {
+  opacity: 0;
+  padding: 0 !important;
+}
+
+.todo-date-picker-panel .mat-calendar-body-cell-content {
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent !important;
+  border-radius: 4px !important;
+  color: #404040;
+  font-size: 13px;
+  line-height: 30px;
+}
+
+.todo-date-picker-panel .mat-calendar-body-selected,
+.todo-date-picker-panel .mat-calendar-body-today.mat-calendar-body-selected {
+  border-color: #11a8aa !important;
+  background: #eaf7f7 !important;
+  color: #008f91 !important;
+  font-weight: 700;
+}
+
+.todo-date-picker-panel .mat-calendar-body-today:not(.mat-calendar-body-selected) {
+  border-color: #11a8aa !important;
+  color: #008f91;
+}
+
+.mat-timepicker-panel,
+.mat-mdc-timepicker-panel {
+  overflow: hidden !important;
+  border: 1px solid #e8ecec !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16) !important;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif !important;
+}
+
+.todo-date-picker-panel .mat-calendar-body-cell-content,
+:host ::ng-deep .mat-calendar-body-cell-content {
+  line-height: 1.05 !important;
+}
+
+.todo-date-picker-panel .mat-calendar-body-cell-content,
+.todo-date-picker-panel mat-month-view .mat-calendar-body-cell-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.todo-date-picker-panel .calendar-cell-meta {
+  max-width: 34px;
+  margin-top: 1px;
+  overflow: hidden;
+  color: #9aa0a3;
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: scale(0.9);
+  transform-origin: center;
+}
+
+.todo-date-picker-panel .calendar-cell-meta.is-holiday {
+  color: #e46a3a;
+}
+
+.todo-date-picker-panel .mat-calendar-body-selected .calendar-cell-meta {
+  color: #008f91;
+}
+
+.todo-date-picker-panel .calendar-cell-meta.is-festival:not(.is-holiday) {
+  color: #d28a00;
+}
+
+.todo-date-picker-panel .mat-calendar-body-selected .calendar-cell-meta.is-holiday,
+.todo-date-picker-panel .mat-calendar-body-today .calendar-cell-meta.is-holiday {
+  color: #e46a3a;
+}
+
+.todo-date-picker-panel
+  .mat-calendar-body-selected
+  .calendar-cell-meta.is-festival:not(.is-holiday),
+.todo-date-picker-panel
+  .mat-calendar-body-today
+  .calendar-cell-meta.is-festival:not(.is-holiday) {
+  color: #d28a00;
+}
+
+body .mat-calendar .mat-calendar-body-cell-content {
+  overflow: visible !important;
+}
+
+body .mat-calendar mat-month-view .mat-calendar-body-cell-content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px;
+  line-height: 14px !important;
+}
+
+body .mat-calendar .calendar-cell-meta {
+  display: block !important;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 38px !important;
+  height: 10px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  color: #9aa0a3 !important;
+  font-size: 9px !important;
+  font-weight: 400 !important;
+  line-height: 10px !important;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: none !important;
+}
+
+body .mat-calendar .calendar-cell-meta.is-holiday,
+body .mat-calendar .mat-calendar-body-selected .calendar-cell-meta,
+body .mat-calendar .mat-calendar-body-today .calendar-cell-meta {
+  color: #008f91 !important;
+}
+
+body .mat-calendar .calendar-cell-meta.is-festival:not(.is-holiday) {
+  color: #d28a00 !important;
+}
+
+body .mat-calendar .calendar-cell-meta.is-holiday {
+  color: #e46a3a !important;
 }

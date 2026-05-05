@@ -125,6 +125,18 @@ export class NavListTreeComponent implements OnDestroy {
     this._persistCurrentTree();
   }
 
+  openProjectCreateAction(): void {
+    this.item()
+      .additionalButtons?.find((btn) => btn.id === 'add-project')
+      ?.action?.();
+  }
+
+  openProjectManageAction(): void {
+    this.item()
+      .additionalButtons?.find((btn) => btn.id === 'project-manage')
+      ?.action?.();
+  }
+
   toggleProjectVisibility(projectId: string): void {
     this._navConfigService.toggleProjectVisibility(projectId);
     // Close menu to prevent stale positioning after DOM update (#5955)
@@ -224,7 +236,7 @@ export class NavListTreeComponent implements OnDestroy {
 
   private _treeNodesToViewNodes(nodes: TreeNode<MenuTreeViewNode>[]): MenuTreeViewNode[] {
     return nodes
-      .map((node) => {
+      .map((node): MenuTreeViewNode | null => {
         const data = node.data;
         if (!data) {
           return null;
@@ -234,6 +246,7 @@ export class NavListTreeComponent implements OnDestroy {
             k: MenuTreeKind.FOLDER,
             id: data.id,
             name: data.name,
+            color: data.color,
             isExpanded: node.expanded ?? data.isExpanded,
             children: this._treeNodesToViewNodes(node.children ?? []),
           } satisfies MenuTreeViewFolderNode;

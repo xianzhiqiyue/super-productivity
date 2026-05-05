@@ -22,6 +22,7 @@ export interface NavBaseItem {
   id: string;
   label?: string;
   icon?: string;
+  iconColor?: string;
   svgIcon?: string;
   tourClass?: string;
   featureConfigKey?: keyof AppFeaturesConfig;

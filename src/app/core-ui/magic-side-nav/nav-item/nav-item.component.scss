@@ -18,7 +18,10 @@
   align-items: stretch;
   position: relative;
   width: 100%;
+  height: 36px;
   color: var(--text-color);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
 
   button:first-of-type {
     white-space: nowrap;
@@ -26,7 +29,7 @@
     flex: 1;
     min-width: 0;
     font-family: inherit;
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: normal;
     color: var(--text-color);
 
@@ -56,8 +59,23 @@
 
   .additional-btn {
     flex-shrink: 0;
-    width: var(--s4) !important;
-    min-width: var(--s4) !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+    line-height: 36px !important;
+
+    &.mat-mdc-icon-button {
+      --mdc-icon-button-state-layer-size: 36px;
+      --mdc-icon-button-icon-size: 16px;
+    }
+
+    mat-icon {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+      line-height: 16px;
+    }
   }
 
   &.isHidden {
@@ -65,8 +83,36 @@
   }
 }
 
+:host:has(.nav-link.has-tasks) {
+  height: 36px;
+  min-height: 36px;
+
+  .additional-btn {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+  }
+}
+
 :host.isActiveContext button {
-  font-weight: normal;
+  font-weight: 500;
+}
+
+:host-context(.nav-scroll-area) {
+  height: 32px;
+
+  .nav-link {
+    --mdc-list-list-item-one-line-container-height: 32px;
+    --mat-menu-item-label-text-line-height: 32px;
+
+    height: 32px !important;
+    min-height: 32px !important;
+    line-height: 32px !important;
+  }
+
+  .additional-btn {
+    display: none !important;
+  }
 }
 
 @media (hover: hover) {
@@ -82,13 +128,13 @@
   line-height: 1;
   text-align: center;
   font-size: 11px;
-  right: var(--s);
-  min-width: calc(var(--s2) + var(--s-quarter));
-  height: calc(var(--s2) + var(--s-quarter));
+  right: 8px;
+  min-width: 16px;
+  height: 16px;
   justify-content: center;
   border-radius: var(--s2);
-  background: var(--c-dark-20);
-  color: var(--card-bg);
+  background: #c8cacc;
+  color: #ffffff;
   display: flex;
   align-items: center;
   font-weight: 600;
@@ -115,15 +161,11 @@
 // Active state visuals - ensure they override Angular Material styles
 //button[mat-menu-item].nav-link[routerlinkactive="active"],
 button[mat-menu-item].nav-link.active {
-  color: var(--text-color-most-intense) !important;
-  background: var(--card-bg) !important;
+  color: #222222 !important;
+  background: #e8eeee !important;
 
   .nav-label {
-    color: var(--text-color-most-intense) !important;
-  }
-
-  .nav-icon:not(.nav-icon-color-dot) {
-    color: var(--palette-primary-500) !important;
+    color: #222222 !important;
   }
 }
 
@@ -170,23 +212,30 @@ button[mat-menu-item].nav-link.active {
 
 // Standard navigation row styles (simplified to be the only style)
 .nav-link {
+  --mdc-list-list-item-one-line-container-height: 36px;
+  --mat-menu-item-label-text-size: 14px;
+  --mat-menu-item-label-text-line-height: 36px;
+
   display: flex;
   align-items: center;
-  gap: var(--s);
-  min-height: calc(var(--s3) + var(--s-half));
-  padding: var(--s-half) var(--s);
-  color: var(--text-color);
+  gap: 12px;
+  height: 36px !important;
+  min-height: 36px !important;
+  line-height: 36px !important;
+  padding: 0 10px !important;
+  color: #303030;
   text-decoration: none;
-  border-radius: calc(var(--card-border-radius) / 2);
+  border-radius: 4px;
   transition: var(--transition-standard);
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
   width: 100%;
   text-align: left;
-  font-size: 13px;
-  font-family: inherit;
-  font-weight: 400;
+  font-size: 14px;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500;
   letter-spacing: normal;
 
   // Override Angular Material mat-menu-item defaults so buttons/anchors match our palette
@@ -200,11 +249,11 @@ button[mat-menu-item].nav-link.active {
 
   &:focus,
   &:hover {
-    background: var(--card-bg);
-    color: var(--text-color-most-intense) !important;
+    background: #eef2f2;
+    color: #222222 !important;
 
     .nav-label {
-      color: var(--text-color-most-intense) !important;
+      color: #222222 !important;
     }
 
     // Ensure mat-menu-item uses hover color for text only
@@ -215,45 +264,34 @@ button[mat-menu-item].nav-link.active {
     }
   }
 
-  // Route items (a.nav-link) should change icon color on hover
-  &:not(.active):is(a):hover .nav-icon,
-  &:not(.active):is(a):focus .nav-icon {
-    color: var(--text-color-most-intense);
-  }
-
   &.active {
-    background: var(--card-bg);
-    color: var(--text-color-most-intense);
+    background: #e8eeee;
+    color: #222222;
     border-color: transparent;
     box-shadow: none;
 
-    .nav-icon:not(.nav-icon-color-dot) {
-      color: var(--palette-primary-500);
-    }
-
     .nav-label {
-      color: var(--text-color-most-intense);
+      color: #222222;
     }
 
     // Prevent Material focus styles from reducing contrast on active items
     &:focus,
     &:focus-visible {
-      background: var(--card-bg);
-      color: var(--text-color-most-intense) !important;
+      background: #e8eeee;
+      color: #222222 !important;
 
       .nav-label,
-      .nav-icon:not(.nav-icon-color-dot),
       .mat-mdc-menu-item-text {
-        color: var(--text-color-most-intense) !important;
+        color: #222222 !important;
       }
     }
   }
 
   .nav-icon {
-    width: var(--s3);
-    height: var(--s3);
+    width: 17px;
+    height: 17px;
     font-size: 17px;
-    color: var(--palette-primary-500);
+    color: #00999b;
   }
 
   .nav-label {
@@ -263,16 +301,30 @@ button[mat-menu-item].nav-link.active {
   }
 }
 
+.nav-group-header {
+  gap: 0;
+  color: #333333;
+
+  .nav-icon {
+    display: none;
+  }
+}
+
 // Navigation icon and chevron
 .nav-icon {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-  // Don't set default color here - let it inherit or use theme colors
-  font-size: 17px;
+  font-weight: 600;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 600,
+    'GRAD' 0,
+    'opsz' 20;
+  font-size: 18px;
   line-height: 1;
 
   // Emoji-specific styling
@@ -298,8 +350,23 @@ button[mat-menu-item].nav-link.active {
     &::before {
       content: '';
       display: block;
-      width: calc(var(--s) + var(--s-quarter));
-      height: calc(var(--s) + var(--s-quarter));
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+}
+
+:host([data-project-id]:not([data-project-id='INBOX_PROJECT'])) {
+  .nav-icon {
+    font-size: 0 !important;
+
+    &::before {
+      content: '';
+      display: block;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: currentColor;
     }

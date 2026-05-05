@@ -65,7 +65,6 @@ import { addSubTask } from '../../../tasks/store/task.actions';
 import { combineDateAndTime } from '../../../../util/combine-date-and-time';
 import { DateAdapter } from '@angular/material/core';
 import { ICAL_TYPE } from '../../../issue/issue.const';
-import { showFocusOverlay } from '../../../focus-mode/store/focus-mode.actions';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TagService } from '../../../tag/tag.service';
 import { DialogPromptComponent } from '../../../../ui/dialog-prompt/dialog-prompt.component';
@@ -95,7 +94,7 @@ import { DEFAULT_GLOBAL_CONFIG } from 'src/app/features/config/default-global-co
   templateUrl: './task-context-menu-inner.component.html',
   styleUrl: './task-context-menu-inner.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.Emulated,
+  encapsulation: ViewEncapsulation.None,
 })
 export class TaskContextMenuInnerComponent implements AfterViewInit, OnDestroy {
   private readonly _datePipe = inject(LocaleDatePipe);
@@ -123,9 +122,6 @@ export class TaskContextMenuInnerComponent implements AfterViewInit, OnDestroy {
   isOnTodayList = computed(() => this.task && this.todayList().includes(this.task.id));
   readonly isTimeTrackingEnabled = computed(
     () => this._globalConfigService.appFeatures().isTimeTrackingEnabled,
-  );
-  readonly isFocusModeEnabled = computed(
-    () => this._globalConfigService.appFeatures().isFocusModeEnabled,
   );
 
   // eslint-disable-next-line @angular-eslint/no-output-native
@@ -327,11 +323,6 @@ export class TaskContextMenuInnerComponent implements AfterViewInit, OnDestroy {
   focusFirstBtn(ev: FocusEvent): void {
     const t = ev.target as HTMLElement;
     t?.parentElement?.querySelector('button')?.focus();
-  }
-
-  goToFocusMode(): void {
-    this._taskService.setCurrentId(this.task.id);
-    this._store.dispatch(showFocusOverlay());
   }
 
   scheduleTask(): void {

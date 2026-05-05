@@ -34,6 +34,7 @@ export interface MenuTreeFolderNode extends MenuTreeBaseNode {
   k: MenuTreeKind.FOLDER;
   children: MenuTreeTreeNode[];
   name: string;
+  color?: string;
   isExpanded?: boolean;
 }
 
@@ -51,6 +52,7 @@ export interface MenuTreeViewFolderNode {
   k: MenuTreeKind.FOLDER;
   id: string;
   name: string;
+  color?: string;
   isExpanded: boolean;
   children: MenuTreeViewNode[];
 }

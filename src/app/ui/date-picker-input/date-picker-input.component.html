@@ -1,4 +1,4 @@
-<mat-form-field class="w-full">
+<mat-form-field class="todo-date-field">
   <mat-label>{{ label() }}</mat-label>
 
   <input
@@ -18,7 +18,12 @@
     [for]="picker"
   />
 
-  <mat-datepicker #picker />
+  <mat-datepicker
+    #picker
+    panelClass="todo-date-picker-panel"
+    (opened)="onDatePickerOpened()"
+    (closed)="onDatePickerClosed()"
+  />
 
   <!-- If controlled by parent or internal validation -->
   @if (isInvalid() === true || isInvalid() === undefined) {

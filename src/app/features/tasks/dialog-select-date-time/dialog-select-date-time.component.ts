@@ -34,6 +34,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { T } from '../../../t.const';
+import { enhanceChineseCalendarCells } from '../../../util/chinese-calendar-meta';
 
 export interface DialogSelectDateTimeData {
   dateTime?: number;
@@ -42,6 +43,7 @@ export interface DialogSelectDateTimeData {
 @Component({
   selector: 'dialog-select-date-time',
   templateUrl: './dialog-select-date-time.component.html',
+  styleUrl: './dialog-select-date-time.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
@@ -67,6 +69,7 @@ export interface DialogSelectDateTimeData {
 })
 export class DialogSelectDateTimeComponent {
   @ViewChild('datepickerInput') datepickerInput!: NgModel;
+  private _calendarMutationObserver?: MutationObserver;
   @ViewChild('timepickerInput') timepickerInput!: NgModel;
 
   private readonly _dialogData = inject<DialogSelectDateTimeData>(MAT_DIALOG_DATA);
@@ -120,5 +123,26 @@ export class DialogSelectDateTimeComponent {
 
   onSaveClick(): void {
     this._dialogRef.close(this.dateTime()!.getTime());
+  }
+
+  onDatePickerOpened(): void {
+    this._calendarMutationObserver?.disconnect();
+    this._calendarMutationObserver = new MutationObserver(() =>
+      this._enhanceCalendarCellsSoon(),
+    );
+    this._calendarMutationObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+    this._enhanceCalendarCellsSoon();
+  }
+
+  onDatePickerClosed(): void {
+    this._calendarMutationObserver?.disconnect();
+    this._calendarMutationObserver = undefined;
+  }
+
+  private _enhanceCalendarCellsSoon(): void {
+    window.setTimeout(() => enhanceChineseCalendarCells(document));
   }
 }

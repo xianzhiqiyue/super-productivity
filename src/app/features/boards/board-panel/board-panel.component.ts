@@ -24,7 +24,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AddTaskInlineComponent } from '../../planner/add-task-inline/add-task-inline.component';
 import { T } from '../../../t.const';
-import { TaskCopy } from '../../tasks/task.model';
+import { TaskCopy, TaskDetailTargetPanel } from '../../tasks/task.model';
 import { TaskService } from '../../tasks/task.service';
 import { BoardsActions } from '../store/boards.actions';
 import { moveItemInArray } from '../../../util/move-item-in-array';
@@ -311,6 +311,7 @@ export class BoardPanelComponent {
 
     this._checkToScheduledTask(panelCfg, taskId);
     this._checkBacklogState(panelCfg, taskId);
+    this.taskService.setSelectedId(taskId, TaskDetailTargetPanel.Default);
   }
 
   scheduleTask(task: TaskCopy, ev?: MouseEvent): void {

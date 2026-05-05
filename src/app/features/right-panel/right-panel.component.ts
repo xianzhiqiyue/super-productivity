@@ -42,7 +42,7 @@ import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-shee
 import { PanelContentService } from '../panels/panel-content.service';
 // Right panel resize constants
 const RIGHT_PANEL_CONFIG = {
-  DEFAULT_WIDTH: 320,
+  DEFAULT_WIDTH: 333,
   MIN_WIDTH: 250,
   MAX_WIDTH: '50%',
   RESIZABLE: true,

@@ -14,6 +14,37 @@
   min-height: -webkit-fill-available;
 }
 
+.desktop-window-title {
+  display: none;
+}
+
+:host-context(.isMac.isElectron) {
+  .desktop-window-title {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: calc(var(--z-side-nav) + 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    color: #4a4a4a;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 28px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-app-region: drag;
+  }
+
+  .app-container {
+    height: calc(100vh - 28px);
+    min-height: calc(100vh - 28px);
+    margin-top: 28px;
+  }
+}
+
 // Native mobile: body has safe area padding that pushes content down,
 // so the container must be shorter than 100vh to stay within the visible viewport.
 // Without this, bottom items (like Settings) in the sidebar are clipped off-screen.
@@ -66,6 +97,7 @@
 
   right-panel {
     order: 1;
+    height: 100%;
   }
 
   magic-side-nav {
@@ -81,9 +113,9 @@
 }
 
 .header-wrapper {
+  display: none;
   position: relative;
   z-index: var(--z-main-header-wrapper);
-  display: block;
   transition: var(--transition-enter);
   border-bottom: 1px solid transparent;
   border-color: var(--extra-border-color);
@@ -93,145 +125,10 @@
   }
 }
 
-.route-wrapper {
-  flex-grow: 1;
-  position: relative;
-  overflow: hidden;
-  -webkit-app-region: no-drag !important;
-  height: 100%;
-  container-type: inline-size;
-  container-name: main-content;
-
-  > ::ng-deep router-outlet + * {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    left: 0;
-    top: 0;
-    overflow-x: hidden;
-    @include scrollY();
-  }
-
-  > ::ng-deep {
-    tag-task-page,
-    project-task-page {
-      overflow: hidden;
-    }
-  }
-}
-
-.backdrop {
-  // global styles in backdrop.scss
-}
-
-add-task-bar {
-  z-index: var(--z-add-task-bar);
-}
-
-main-header {
-  position: relative;
-  z-index: var(--z-main-header);
-}
-
-.right-panel {
-  min-width: 300px;
-  width: 40vw;
-  max-width: 700px;
-  min-height: 100vh;
-  // mobile viewport bug fix
-  min-height: -webkit-fill-available;
-
-  .mat-drawer-over & {
-    width: 80vw;
-
-    @include mq(xs, max) {
-      width: 90vw;
-    }
-  }
-}
-
-// SIDENAV
-// -------
-:host ::ng-deep .mat-drawer-content {
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-mat-sidenav-container.mat-sidenav-container {
-  background: transparent;
-}
-
-mat-sidenav,
-mat-sidenav-container {
-  height: 100%;
-}
-
-// sidebars
-mat-sidenav ::ng-deep .mat-drawer-inner-container {
-  @include scrollYImportant();
-
-  background: var(--sidenav-bg);
-}
-
-mat-sidenav {
-  width: fit-content;
-  z-index: var(--z-side-nav);
-}
-
-// Remove right border/shadow of the side nav
-
-:host ::ng-deep .mat-drawer.mat-drawer-side {
-  border-right-color: var(--sidebar-border-color);
-}
-
-@include mq(component) {
-  button.mat-mdc-menu-item {
-    width: 600px;
-  }
-}
-
-.bg-image {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  width: 100%;
-  height: 100%;
-  background-size: cover !important;
-  background-position: center !important;
-  background-attachment: fixed;
-}
-
-// App entrance animation after onboarding preset selection
-@keyframes entrance-slide-left {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes entrance-slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.app-entrance {
-  // Main content area fades + slides up as a whole
-  .main-content {
-    animation: entrance-slide-up 450ms ease-out 150ms backwards;
-  }
+right-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

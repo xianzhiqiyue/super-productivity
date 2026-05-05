@@ -1,167 +1,130 @@
-<div
-  class="wrapper"
-  [class.reference-schedule-footer]="isReferenceScheduleFooter()"
->
+<div class="wrapper">
   @if (isDataLoaded()) {
-    @if (isReferenceScheduleFooter()) {
-      <div class="reference-footer-left">
-        <div class="reference-footer-state">{{ focusFooterStatusLabel() }}</div>
-        <div class="reference-footer-subline">
-          <mat-icon>format_list_bulleted</mat-icon>
-          <span>今日番茄收成：{{ focusHarvestToday() }}</span>
-        </div>
-      </div>
+    <page-title></page-title>
 
-      <div class="reference-footer-center">
-        <div class="reference-footer-time">{{ focusFooterTimeLabel() }}</div>
-        <button
-          type="button"
-          class="reference-noise-btn"
-        >
-          <mat-icon>volume_off</mat-icon>
-          <span>白噪音</span>
-        </button>
-      </div>
-
-      <button
-        type="button"
-        class="reference-focus-start-btn"
-        (click)="enableFocusMode()"
-      >
-        <mat-icon>play_arrow</mat-icon>
-        <span>番茄专注</span>
-      </button>
-    } @else {
-      <page-title></page-title>
-
-      <nav class="action-nav-right">
-        <div class="counters-action-group">
-          @if (isPlayButtonVisible()) {
-            <play-button
-              [currentTask]="currentTask()"
-              [currentTaskId]="currentTaskId()"
-              [currentTaskContext]="currentTaskContext()"
-              [hasTrackableTasks]="hasTrackableTasks()"
-            ></play-button>
-          }
-
-          <!-- Desktop: FocusMode button remains inline if enabled -->
-          @if (showDesktopButtons()) {
-            @if (isFocusModeEnabled() && !isXxxs()) {
-              <focus-button></focus-button>
-            }
-            @for (
-              simpleCounter of enabledSimpleCounters();
-              track trackById($index, simpleCounter)
-            ) {
-              @if (!simpleCounter.isHideButton) {
-                <simple-counter-button
-                  [matTooltip]="simpleCounter.title"
-                  [simpleCounter]="simpleCounter"
-                ></simple-counter-button>
-              }
-            }
-          }
-        </div>
-
-        <!-- Desktop: Secondary action group -->
-        @if (showDesktopButtons()) {
-          <button
-            (click)="layoutService.showAddTaskBar()"
-            matTooltip="{{ T.MH.ADD_NEW_TASK | translate }} {{
-              kb.addNewTask ? '[' + kb.addNewTask + ']' : ''
-            }}"
-            class="tour-addBtn"
-            mat-icon-button
-          >
-            <mat-icon>add</mat-icon>
-          </button>
+    <nav class="action-nav-right">
+      <div class="counters-action-group">
+        @if (isPlayButtonVisible()) {
+          <play-button
+            [currentTask]="currentTask()"
+            [currentTaskId]="currentTaskId()"
+            [currentTaskContext]="currentTaskContext()"
+            [hasTrackableTasks]="hasTrackableTasks()"
+          ></play-button>
         }
 
-        @if (isSyncIconEnabled()) {
-          <button
-            class="sync-btn"
-            matTooltip="{{ T.MH.TRIGGER_SYNC | translate }}"
-            (click)="syncIsEnabledAndReady() ? sync() : setupSync()"
-            (longPress)="setupSync()"
-            (contextmenu)="$event.preventDefault(); setupSync()"
-            mat-icon-button
-          >
-            @if (syncIsEnabledAndReady()) {
-              @if (isOnline()) {
-                @if (syncState() === 'ERROR') {
-                  <mat-icon>sync_problem</mat-icon>
-                } @else {
-                  <mat-icon [class.spin]="isSyncInProgress()">sync</mat-icon>
-                }
-                @if (hasNoPendingOps()) {
-                  @if (superSyncIsConfirmedInSync()) {
-                    <mat-icon class="sync-state-ico">done_all</mat-icon>
-                  } @else {
-                    <mat-icon class="sync-state-ico">check</mat-icon>
-                  }
-                }
+        @if (showDesktopButtons()) {
+          @for (
+            simpleCounter of enabledSimpleCounters();
+            track trackById($index, simpleCounter)
+          ) {
+            @if (!simpleCounter.isHideButton) {
+              <simple-counter-button
+                [matTooltip]="simpleCounter.title"
+                [simpleCounter]="simpleCounter"
+              ></simple-counter-button>
+            }
+          }
+        }
+      </div>
+
+      <!-- Desktop: Secondary action group -->
+      @if (showDesktopButtons()) {
+        <button
+          (click)="layoutService.showAddTaskBar()"
+          matTooltip="{{ T.MH.ADD_NEW_TASK | translate }} {{
+            kb.addNewTask ? '[' + kb.addNewTask + ']' : ''
+          }}"
+          class="tour-addBtn"
+          mat-icon-button
+        >
+          <mat-icon>add</mat-icon>
+        </button>
+      }
+
+      @if (isSyncIconEnabled()) {
+        <button
+          class="sync-btn"
+          matTooltip="{{ T.MH.TRIGGER_SYNC | translate }}"
+          (click)="syncIsEnabledAndReady() ? sync() : setupSync()"
+          (longPress)="setupSync()"
+          (contextmenu)="$event.preventDefault(); setupSync()"
+          mat-icon-button
+        >
+          @if (syncIsEnabledAndReady()) {
+            @if (isOnline()) {
+              @if (syncState() === 'ERROR') {
+                <mat-icon>sync_problem</mat-icon>
               } @else {
-                <mat-icon>wifi_off</mat-icon>
+                <mat-icon [class.spin]="isSyncInProgress()">sync</mat-icon>
+              }
+              @if (hasNoPendingOps()) {
+                @if (superSyncIsConfirmedInSync()) {
+                  <mat-icon class="sync-state-ico">done_all</mat-icon>
+                } @else {
+                  <mat-icon class="sync-state-ico">check</mat-icon>
+                }
               }
             } @else {
-              <mat-icon>sync_disabled</mat-icon>
+              <mat-icon>wifi_off</mat-icon>
             }
-          </button>
-        }
-
-        <plugin-header-btns></plugin-header-btns>
-
-        @if (isUserProfilesEnabled()) {
-          <user-profile-button></user-profile-button>
-        }
-
-        <!-- Desktop: Show all buttons inline -->
-        @if (showDesktopButtons()) {
-          <plugin-side-panel-btns></plugin-side-panel-btns>
-
-          <desktop-panel-buttons
-            [kb]="kb"
-            [isRouteWithSidePanel]="isRouteWithSidePanel()"
-            [isShowScheduleDayPanel]="isShowScheduleDayPanel()"
-            [isShowNotes]="isShowNotes()"
-          ></desktop-panel-buttons>
-        }
-
-        <!-- Simple Counter Dropdown (mobile only) -->
-        @if (isXs()) {
-          @if (enabledSimpleCounters().length) {
-            <div class="mobile-dropdown-wrapper">
-              <button
-                (click)="
-                  isShowSimpleCounterBtnsDropdown.set(!isShowSimpleCounterBtnsDropdown())
-                "
-                [color]="isCounterRunning(enabledSimpleCounters()) ? 'accent' : ''"
-                mat-icon-button
-              >
-                <mat-icon>{{
-                  isShowSimpleCounterBtnsDropdown() ? 'close' : 'timer'
-                }}</mat-icon>
-              </button>
-              <div
-                class="mobile-dropdown"
-                [class.isVisible]="isShowSimpleCounterBtnsDropdown()"
-              >
-                @for (
-                  simpleCounter of enabledSimpleCounters();
-                  track trackById($index, simpleCounter)
-                ) {
-                  @if (!simpleCounter.isHideButton) {
-                    <simple-counter-button
-                      [simpleCounter]="simpleCounter"
-                    ></simple-counter-button>
-                  }
-                }
-              </div>
-            </div>
+          } @else {
+            <mat-icon>sync_disabled</mat-icon>
           }
+        </button>
+      }
+
+      <plugin-header-btns></plugin-header-btns>
+
+      @if (isUserProfilesEnabled()) {
+        <user-profile-button></user-profile-button>
+      }
+
+      <!-- Desktop: Show all buttons inline -->
+      @if (showDesktopButtons()) {
+        <plugin-side-panel-btns></plugin-side-panel-btns>
+
+        <desktop-panel-buttons
+          [kb]="kb"
+          [isRouteWithSidePanel]="isRouteWithSidePanel()"
+          [isShowScheduleDayPanel]="isShowScheduleDayPanel()"
+          [isShowNotes]="isShowNotes()"
+        ></desktop-panel-buttons>
+      }
+
+      <!-- Simple Counter Dropdown (mobile only) -->
+      @if (isXs()) {
+        @if (enabledSimpleCounters().length) {
+          <div class="mobile-dropdown-wrapper">
+            <button
+              (click)="
+                isShowSimpleCounterBtnsDropdown.set(!isShowSimpleCounterBtnsDropdown())
+              "
+              [color]="isCounterRunning(enabledSimpleCounters()) ? 'accent' : ''"
+              mat-icon-button
+            >
+              <mat-icon>{{
+                isShowSimpleCounterBtnsDropdown() ? 'close' : 'timer'
+              }}</mat-icon>
+            </button>
+            <div
+              class="mobile-dropdown"
+              [class.isVisible]="isShowSimpleCounterBtnsDropdown()"
+            >
+              @for (
+                simpleCounter of enabledSimpleCounters();
+                track trackById($index, simpleCounter)
+              ) {
+                @if (!simpleCounter.isHideButton) {
+                  <simple-counter-button
+                    [simpleCounter]="simpleCounter"
+                  ></simple-counter-button>
+                }
+              }
+            </div>
+          </div>
         }
-      </nav>
-    }
+      }
+    </nav>
   }
 </div>

@@ -1156,10 +1156,10 @@
         "TASK_REMINDERS": "任务提醒"
       },
       "D_SCHEDULE_TASK": {
-        "QA_NEXT_MONTH": "安排至下个月",
-        "QA_NEXT_WEEK": "安排至下周",
-        "QA_TODAY": "安排至今天",
-        "QA_TOMORROW": "安排至明天",
+        "QA_NEXT_MONTH": "下个月",
+        "QA_NEXT_WEEK": "下周",
+        "QA_TODAY": "今天",
+        "QA_TOMORROW": "明天",
         "REMIND_AT": "设置提醒时间",
         "RO_10M": "开始前10分钟",
         "RO_15M": "开始前15分钟",

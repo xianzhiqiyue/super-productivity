@@ -10,6 +10,8 @@ import { TODAY_TAG } from '../tag/tag.const';
 import { SimpleMetrics } from './metric.model';
 import { signal } from '@angular/core';
 import { T } from '../../t.const';
+import { WorklogService } from '../worklog/worklog.service';
+import { DateAdapter, NativeDateAdapter } from '@angular/material/core';
 
 describe('MetricComponent', () => {
   let component: MetricComponent;
@@ -100,6 +102,8 @@ describe('MetricComponent', () => {
         { provide: ProjectMetricsService, useValue: projectMetricsServiceSpy },
         { provide: AllTasksMetricsService, useValue: allTasksMetricsServiceSpy },
         { provide: WorkContextService, useValue: workContextServiceSpy },
+        { provide: WorklogService, useValue: { worklog$: of(null) } },
+        { provide: DateAdapter, useClass: NativeDateAdapter },
       ],
     }).overrideComponent(MetricComponent, {
       set: {

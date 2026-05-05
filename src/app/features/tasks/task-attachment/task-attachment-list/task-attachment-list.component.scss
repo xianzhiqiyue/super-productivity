@@ -32,7 +32,6 @@
   background-color: var(--attachment-bg);
   border: 1px solid var(--attachment-border);
 
-  //.controls,
   > a:focus + .controls,
   &.focus .controls,
   &:hover .controls {
@@ -42,13 +41,6 @@
     button {
       opacity: 1;
       transition: var(--transition-fast);
-    }
-
-    .view-btn,
-    .copy-btn,
-    .edit-btn,
-    .trash-btn {
-      transform: translate(0, 0);
     }
   }
 }
@@ -95,114 +87,76 @@
 
 .controls {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  top: 0;
-  //transform: translateY(25%);
+  inset: 0;
   z-index: 5;
   visibility: hidden;
-  display: flex;
-  flex-direction: row;
-  justify-content: stretch;
-  align-items: stretch;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
   pointer-events: none;
 
   a,
   button {
-    display: flex;
-    justify-content: center;
+    display: inline-flex;
     align-items: center;
-    transition: var(--transition-enter);
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
     margin: 0;
     padding: 0;
-    min-height: 0;
-    flex-grow: 1;
-    min-width: 20px;
-    opacity: 0;
-    border-width: 0;
-
+    border: 0;
+    border-radius: 0;
     background: var(--attachment-control-bg);
-    border-color: var(--attachment-control-border);
+    opacity: 0;
+    pointer-events: all;
+    transition: var(--transition-enter);
+
     &:hover {
       background: var(--attachment-control-hover-bg);
     }
+
+    mat-icon {
+      margin: 0 !important;
+    }
   }
+}
+
+.view-btn,
+.copy-btn,
+.edit-btn,
+.trash-btn {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  line-height: 1;
+  transform: none;
+  transition: var(--transition-duration-xs) var(--ani-standard-timing) !important;
 }
 
 .view-btn {
-  pointer-events: all;
-  border-bottom-right-radius: 0;
-  border-bottom-left-radius: 0;
-  flex: 1;
-  flex-basis: var(--larger-size);
-  width: var(--larger-size);
-  min-width: var(--larger-size);
-  line-height: var(--this-upper-height);
-  height: var(--this-upper-height);
-  transition: var(--transition-duration-xs) var(--ani-standard-timing) !important;
-
-  @include mq(xs) {
-    transform: translate(-100%, -50%);
-  }
+  grid-column: 1;
+  grid-row: 1;
 
   &.isImage {
     pointer-events: none;
-
-    @include mq(xs) {
-      transform: translate(0, -50%);
-    }
   }
-
-  mat-icon {
-    margin: 0 !important;
-  }
-}
-
-.edit-btn,
-.trash-btn {
-  margin-top: var(--s-quarter);
-  line-height: var(--this-lower-height);
-  height: var(--this-lower-height);
 }
 
 .copy-btn {
-  pointer-events: all;
-  border-top-right-radius: 0;
-  border-top-left-radius: 0;
-  border-bottom-right-radius: 0;
-  flex-basis: var(--smaller-size);
-  width: var(--smaller-size);
-  line-height: var(--this-upper-height);
-  height: var(--this-upper-height);
-
-  @include mq(xs) {
-    transform: translate(100%, -50%);
-  }
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .edit-btn {
-  pointer-events: all;
-  border-top-right-radius: 0;
-  border-top-left-radius: 0;
-  border-bottom-right-radius: 0;
-  flex-basis: var(--larger-size);
-  width: var(--larger-size);
-
-  @include mq(xs) {
-    transform: translate(-100%, 50%);
-  }
+  grid-column: 1;
+  grid-row: 2;
 }
 
 .trash-btn {
-  pointer-events: all;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  border-bottom-left-radius: 0;
-  margin-left: 1px;
-  flex-basis: var(--smaller-size);
-  width: var(--smaller-size);
+  grid-column: 2;
+  grid-row: 2;
 
   &:hover {
     background: var(--c-warn) !important;
@@ -210,10 +164,6 @@
     mat-icon {
       color: var(--card-bg) !important;
     }
-  }
-
-  @include mq(xs) {
-    transform: translate(100%, 50%);
   }
 }
 

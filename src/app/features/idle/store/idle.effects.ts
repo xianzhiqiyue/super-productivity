@@ -10,13 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
 import { UiHelperService } from '../../ui-helper/ui-helper.service';
 import { IS_ELECTRON } from '../../../app.constants';
-import {
-  idleDialogResult,
-  openIdleDialog,
-  resetIdle,
-  setIdleTime,
-  triggerIdle,
-} from './idle.actions';
+import { idleDialogResult, openIdleDialog, resetIdle, setIdleTime } from './idle.actions';
 import {
   concatMap,
   distinctUntilChanged,
@@ -34,7 +28,6 @@ import { EMPTY, iif, Observable, of } from 'rxjs';
 import { IPC } from '../../../../../electron/shared-with-frontend/ipc-events.const';
 import { SimpleCounterService } from '../../simple-counter/simple-counter.service';
 import { selectIdleTime, selectIsIdle } from './idle.selectors';
-import { turnOffAllSimpleCounterCounters } from '../../simple-counter/store/simple-counter.actions';
 import { DialogIdleComponent } from '../dialog-idle/dialog-idle.component';
 import { selectIdleConfig } from '../../config/store/global-config.reducer';
 import { devError } from '../../../util/dev-error';
@@ -141,7 +134,8 @@ export class IdleEffects {
                     return of(resetIdle());
                   }
                   const idleTime = idleTimeInMs as number;
-                  return idleTime >= minIdleTime ? of(triggerIdle({ idleTime })) : EMPTY;
+                  // Todo 清单不弹出空闲追踪对话框；达到空闲阈值后直接保持空闲状态关闭。
+                  return idleTime >= minIdleTime ? of(resetIdle()) : EMPTY;
                 }),
               ),
       ),
@@ -155,51 +149,8 @@ export class IdleEffects {
       skipWhileApplyingRemoteOps(),
       distinctUntilChanged(),
       switchMap((isIdle) => iif(() => isIdle, of(isIdle), EMPTY)),
-      withLatestFrom(
-        this._store.select(selectIdleTime),
-        this._simpleCounterService.enabledSimpleStopWatchCounters$,
-        this._isFocusSessionRunning$,
-      ),
-      map(([, idleTime, enabledSimpleStopWatchCounters, isFocusSessionRunning]) => {
-        // ALL IDLE SIDE EFFECTS
-        // ---------------------
-        if (IS_ELECTRON) {
-          this._uiHelperService.focusAppAfterNotification();
-        }
-
-        // untrack current task time und unselect
-        let lastCurrentTaskId: string | null;
-        const tid = this._taskService.currentTaskId();
-        if (tid) {
-          lastCurrentTaskId = tid;
-          // remove idle time already tracked
-          this._taskService.removeTimeSpent(tid, idleTime);
-          this._taskService.setCurrentId(null);
-        } else {
-          lastCurrentTaskId = null;
-        }
-
-        // untrack on simple counter time and turn off
-        if (enabledSimpleStopWatchCounters.length) {
-          enabledSimpleStopWatchCounters.forEach((simpleCounter) => {
-            if (simpleCounter.isOn) {
-              this._simpleCounterService.decreaseCounterToday(simpleCounter.id, idleTime);
-            }
-          });
-          this._store.dispatch(turnOffAllSimpleCounterCounters());
-        }
-
-        // NOTE: we need a new idleTimer since the other values are reset as soon as the user is active again
-        this._initIdlePoll(idleTime);
-
-        // this._openDialog(enabledSimpleStopWatchCounters, lastCurrentTaskId);
-        // finally open dialog
-        return openIdleDialog({
-          enabledSimpleStopWatchCounters,
-          lastCurrentTaskId,
-          wasFocusSessionRunning: isFocusSessionRunning,
-        });
-      }),
+      // Todo 清单没有空闲追踪弹窗，也不回滚当前任务/计数器时间。
+      mapTo(resetIdle()),
     ),
   );
 

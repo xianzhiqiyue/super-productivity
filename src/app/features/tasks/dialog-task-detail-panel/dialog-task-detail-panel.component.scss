@@ -3,12 +3,12 @@
 :host {
   mat-dialog-content {
     padding: 0;
-    border-radius: var(--card-border-radius);
+    border: 1px solid #e8ecec;
+    border-radius: 10px;
     max-width: 450px;
     max-height: 75vh;
     min-width: 340px;
-
-    background: var(--bg-lightest) !important;
+    background: #ffffff !important;
 
     @include mq(xxxs) {
       min-width: 380px;

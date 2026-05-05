@@ -1,7 +1,7 @@
 @use '../../../../styles/_globals.scss' as *;
 
 :host {
-  background-color: inherit;
+  background: #ffffff;
   display: block;
   text-align: center;
   min-height: 100%;
@@ -10,8 +10,9 @@
 }
 
 header {
-  margin-top: var(--s);
-  margin-bottom: var(--s2);
+  margin: 0;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid #f0f0f0;
 
   @include mq(xs) {
     margin-bottom: 0;
@@ -19,9 +20,9 @@ header {
 }
 
 .notes {
-  padding: calc(var(--s) * 1.5);
+  padding: 14px 16px;
   // Add extra bottom padding to ensure last note is fully visible
-  padding-bottom: calc(var(--s) * 3);
+  padding-bottom: 24px;
 
   // Remove max-height and overflow-y to prevent double scrollbars
   // Let the parent bottom-panel-content handle scrolling instead
@@ -29,7 +30,7 @@ header {
 
 note {
   display: block;
-  margin-bottom: calc(var(--s) * 1.5);
+  margin-bottom: 12px;
 }
 
 .drag-over-msg {
@@ -44,6 +45,8 @@ note {
   font-weight: bold;
   display: flex;
   z-index: 2;
+  background: rgba(17, 168, 170, 0.12);
+  color: #0b8e90;
 }
 
 .drag-handle {

@@ -45,30 +45,6 @@
     swipeGesture
     [swipeEnabled]="swipeEnabled()"
   >
-    <!-- Desktop Toggle Button (inside sidenav) -->
-    @if (!isMobile()) {
-      <button
-        class="mode-toggle"
-        [class.visible]="!isMobile()"
-        (click)="toggleSideNavMode()"
-        [attr.aria-label]="
-          isFullMode() ? 'Switch to compact mode' : 'Switch to full mode'
-        "
-        [attr.aria-expanded]="isFullMode()"
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path [attr.d]="isFullMode() ? 'M13 4l-6 6 6 6' : 'M7 4l6 6-6 6'" />
-        </svg>
-      </button>
-    }
-
     <div
       class="nav-brand"
       [class.isCompact]="!showText()"
@@ -118,6 +94,27 @@
     <mat-menu #navHeaderMenu="matMenu">
       <button
         mat-menu-item
+        (click)="showAddTaskBar()"
+      >
+        <mat-icon>add</mat-icon>
+        <span>添加任务</span>
+      </button>
+      <button
+        mat-menu-item
+        (click)="toggleScheduleDayPanel()"
+      >
+        <mat-icon>schedule</mat-icon>
+        <span>日程侧栏</span>
+      </button>
+      <button
+        mat-menu-item
+        (click)="toggleNotes()"
+      >
+        <mat-icon>comment</mat-icon>
+        <span>任务备注</span>
+      </button>
+      <button
+        mat-menu-item
         (click)="openSearch()"
       >
         <mat-icon>search</mat-icon>
@@ -141,12 +138,11 @@
     </mat-menu>
 
     @if (isDataLoaded()) {
-      <!-- Navigation Items -->
       <ul
-        class="nav-list"
+        class="nav-list nav-list-primary"
         role="list"
       >
-        @for (item of config().items; track item.id) {
+        @for (item of primaryNavItems(); track item.id) {
           @switch (item.type) {
             @case ('separator') {
               <hr
@@ -187,6 +183,7 @@
                       [workContext]="item.workContext"
                       [type]="item.workContextType"
                       [defaultIcon]="item.defaultIcon"
+                      [iconColor]="item.iconColor"
                       [activeWorkContextId]="activeWorkContextId() || ''"
                       [variant]="'nav'"
                       [showLabels]="showText()"
@@ -208,6 +205,7 @@
                       [container]="'route'"
                       [navRoute]="item.route"
                       [icon]="item.icon"
+                      [iconColor]="item.iconColor"
                       [svgIcon]="item.svgIcon"
                       [label]="item.label"
                       [showLabels]="showText()"
@@ -221,6 +219,7 @@
                       [container]="'href'"
                       [navHref]="item.href"
                       [icon]="item.icon"
+                      [iconColor]="item.iconColor"
                       [svgIcon]="item.svgIcon"
                       [label]="item.label"
                       [showLabels]="showText()"
@@ -232,6 +231,7 @@
                     <nav-item
                       [container]="'action'"
                       [icon]="item.icon"
+                      [iconColor]="item.iconColor"
                       [svgIcon]="item.svgIcon"
                       [label]="item.label"
                       [showLabels]="showText()"
@@ -243,6 +243,249 @@
                     <nav-item
                       [container]="'action'"
                       [icon]="item.icon"
+                      [iconColor]="item.iconColor"
+                      [svgIcon]="item.svgIcon"
+                      [label]="item.label"
+                      [showLabels]="showText()"
+                      [tourClass]="item.tourClass"
+                      (clicked)="onItemClick(item)"
+                    ></nav-item>
+                  }
+                }
+              </li>
+            }
+          }
+        }
+      </ul>
+
+      <div class="nav-scroll-area">
+        <ul
+          class="nav-list nav-list-scroll"
+          role="list"
+        >
+          @for (item of scrollNavItems(); track item.id) {
+            @switch (item.type) {
+              @case ('separator') {
+                <hr
+                  class="nav-separator"
+                  [style.margin-top]="item.mtAuto && 'auto'"
+                />
+              }
+              @case ('tree') {
+                <li
+                  class="nav-item has-children"
+                  role="listitem"
+                >
+                  <nav-list-tree
+                    [item]="item"
+                    [showLabels]="showText()"
+                    [isExpanded]="isGroupExpanded(item)"
+                    [activeWorkContextId]="activeWorkContextId()"
+                    (itemClick)="onItemClick($event)"
+                  ></nav-list-tree>
+                </li>
+              }
+              @case ('menu') {
+                <nav-mat-menu
+                  [item]="item"
+                  [showLabels]="showText()"
+                  (itemClick)="onItemClick($event)"
+                ></nav-mat-menu>
+              }
+              @default {
+                <li
+                  class="nav-item"
+                  role="listitem"
+                >
+                  @switch (item.type) {
+                    @case ('workContext') {
+                      <nav-item
+                        [label]="item.label"
+                        [workContext]="item.workContext"
+                        [type]="item.workContextType"
+                        [defaultIcon]="item.defaultIcon"
+                        [iconColor]="item.iconColor"
+                        [activeWorkContextId]="activeWorkContextId() || ''"
+                        [variant]="'nav'"
+                        [showLabels]="showText()"
+                        [attr.data-project-id]="
+                          item.workContextType === WorkContextType.PROJECT
+                            ? item.workContext.id
+                            : null
+                        "
+                        [attr.data-tag-id]="
+                          item.workContextType === WorkContextType.TAG
+                            ? item.workContext.id
+                            : null
+                        "
+                        (clicked)="onItemClick(item)"
+                      ></nav-item>
+                    }
+                    @case ('route') {
+                      <nav-item
+                        [container]="'route'"
+                        [navRoute]="item.route"
+                        [icon]="item.icon"
+                        [iconColor]="item.iconColor"
+                        [svgIcon]="item.svgIcon"
+                        [label]="item.label"
+                        [showLabels]="showText()"
+                        [tourClass]="item.tourClass"
+                        [featureConfigKey]="item.featureConfigKey"
+                        (clicked)="onItemClick(item)"
+                      ></nav-item>
+                    }
+                    @case ('href') {
+                      <nav-item
+                        [container]="'href'"
+                        [navHref]="item.href"
+                        [icon]="item.icon"
+                        [iconColor]="item.iconColor"
+                        [svgIcon]="item.svgIcon"
+                        [label]="item.label"
+                        [showLabels]="showText()"
+                        [tourClass]="item.tourClass"
+                        (clicked)="onItemClick(item)"
+                      ></nav-item>
+                    }
+                    @case ('action') {
+                      <nav-item
+                        [container]="'action'"
+                        [icon]="item.icon"
+                        [iconColor]="item.iconColor"
+                        [svgIcon]="item.svgIcon"
+                        [label]="item.label"
+                        [showLabels]="showText()"
+                        [tourClass]="item.tourClass"
+                        (clicked)="onItemClick(item)"
+                      ></nav-item>
+                    }
+                    @case ('plugin') {
+                      <nav-item
+                        [container]="'action'"
+                        [icon]="item.icon"
+                        [iconColor]="item.iconColor"
+                        [svgIcon]="item.svgIcon"
+                        [label]="item.label"
+                        [showLabels]="showText()"
+                        [tourClass]="item.tourClass"
+                        (clicked)="onItemClick(item)"
+                      ></nav-item>
+                    }
+                  }
+                </li>
+              }
+            }
+          }
+        </ul>
+      </div>
+
+      <ul
+        class="nav-list nav-list-bottom"
+        role="list"
+      >
+        @for (item of bottomNavItems(); track item.id) {
+          @switch (item.type) {
+            @case ('separator') {
+              <hr
+                class="nav-separator"
+                [style.margin-top]="item.mtAuto && 'auto'"
+              />
+            }
+            @case ('tree') {
+              <li
+                class="nav-item has-children"
+                role="listitem"
+              >
+                <nav-list-tree
+                  [item]="item"
+                  [showLabels]="showText()"
+                  [isExpanded]="isGroupExpanded(item)"
+                  [activeWorkContextId]="activeWorkContextId()"
+                  (itemClick)="onItemClick($event)"
+                ></nav-list-tree>
+              </li>
+            }
+            @case ('menu') {
+              <nav-mat-menu
+                [item]="item"
+                [showLabels]="showText()"
+                (itemClick)="onItemClick($event)"
+              ></nav-mat-menu>
+            }
+            @default {
+              <li
+                class="nav-item"
+                role="listitem"
+              >
+                @switch (item.type) {
+                  @case ('workContext') {
+                    <nav-item
+                      [label]="item.label"
+                      [workContext]="item.workContext"
+                      [type]="item.workContextType"
+                      [defaultIcon]="item.defaultIcon"
+                      [iconColor]="item.iconColor"
+                      [activeWorkContextId]="activeWorkContextId() || ''"
+                      [variant]="'nav'"
+                      [showLabels]="showText()"
+                      [attr.data-project-id]="
+                        item.workContextType === WorkContextType.PROJECT
+                          ? item.workContext.id
+                          : null
+                      "
+                      [attr.data-tag-id]="
+                        item.workContextType === WorkContextType.TAG
+                          ? item.workContext.id
+                          : null
+                      "
+                      (clicked)="onItemClick(item)"
+                    ></nav-item>
+                  }
+                  @case ('route') {
+                    <nav-item
+                      [container]="'route'"
+                      [navRoute]="item.route"
+                      [icon]="item.icon"
+                      [iconColor]="item.iconColor"
+                      [svgIcon]="item.svgIcon"
+                      [label]="item.label"
+                      [showLabels]="showText()"
+                      [tourClass]="item.tourClass"
+                      [featureConfigKey]="item.featureConfigKey"
+                      (clicked)="onItemClick(item)"
+                    ></nav-item>
+                  }
+                  @case ('href') {
+                    <nav-item
+                      [container]="'href'"
+                      [navHref]="item.href"
+                      [icon]="item.icon"
+                      [iconColor]="item.iconColor"
+                      [svgIcon]="item.svgIcon"
+                      [label]="item.label"
+                      [showLabels]="showText()"
+                      [tourClass]="item.tourClass"
+                      (clicked)="onItemClick(item)"
+                    ></nav-item>
+                  }
+                  @case ('action') {
+                    <nav-item
+                      [container]="'action'"
+                      [icon]="item.icon"
+                      [iconColor]="item.iconColor"
+                      [svgIcon]="item.svgIcon"
+                      [label]="item.label"
+                      [showLabels]="showText()"
+                      [tourClass]="item.tourClass"
+                      (clicked)="onItemClick(item)"
+                    ></nav-item>
+                  }
+                  @case ('plugin') {
+                    <nav-item
+                      [container]="'action'"
+                      [icon]="item.icon"
+                      [iconColor]="item.iconColor"
                       [svgIcon]="item.svgIcon"
                       [label]="item.label"
                       [showLabels]="showText()"
@@ -258,15 +501,4 @@
       </ul>
     }
   </nav>
-}
-
-<!-- Resize Handle (moved outside scrolling container) -->
-@if (config().resizable && !isMobile()) {
-  <div
-    class="resize-handle position-left"
-    [class.compactMode-handle]="!isFullMode()"
-    (mousedown)="onResizeStart($event)"
-    [attr.aria-label]="'Resize sidenav'"
-    role="separator"
-  ></div>
 }

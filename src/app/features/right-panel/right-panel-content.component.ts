@@ -110,7 +110,7 @@ export class RightPanelContentComponent implements OnDestroy {
       this._selectedTaskDelayTimer = null;
     }
 
-    if (task) {
+    if (task && !task.parentId) {
       this._selectedTaskDelayedSignal.set(task);
     } else {
       // Delay clearing the task to allow animations
@@ -153,7 +153,8 @@ export class RightPanelContentComponent implements OnDestroy {
 
   // Computed signal for panel open state
   readonly isOpen = computed<boolean>(() => {
-    const selectedTask = this._selectedTask();
+    const selectedTaskRaw = this._selectedTask();
+    const selectedTask = selectedTaskRaw?.parentId ? null : selectedTaskRaw;
     const targetPanel = this._taskDetailPanelTargetPanel();
     const layoutState = this._layoutFeatureState();
     const currentRoute = this._currentRoute();

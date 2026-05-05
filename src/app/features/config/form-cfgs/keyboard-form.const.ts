@@ -132,13 +132,6 @@ export const KEYBOARD_SETTINGS_FORM_CFG: ConfigFormSection<KeyboardConfig> = {
       },
     },
     {
-      key: 'goToFocusMode',
-      type: 'keyboard',
-      templateOptions: {
-        label: T.GCF.KEYBOARD.GO_TO_FOCUS_MODE,
-      },
-    },
-    {
       key: 'goToTimeline',
       type: 'keyboard',
       templateOptions: {
@@ -152,13 +145,6 @@ export const KEYBOARD_SETTINGS_FORM_CFG: ConfigFormSection<KeyboardConfig> = {
         label: T.GCF.KEYBOARD.GO_TO_SCHEDULED_VIEW,
       },
     },
-    // {
-    //   key: 'goToFocusMode',
-    //   type: 'keyboard',
-    //   templateOptions: {
-    //     label: T.GCF.KEYBOARD.GO_TO_FOCUS_MODE
-    //   },
-    // },
     // {
     //   key: 'goToDailyAgenda',
     //   type: 'keyboard',

@@ -2,210 +2,193 @@
 
 :host {
   display: block;
-  padding-bottom: var(--s5);
-
-  h1,
-  h2 {
-    text-align: center;
-  }
-
-  h1 {
-    margin-top: var(--s2);
-  }
-
-  h2 {
-    margin: var(--s3) 0 var(--s);
-    @include extraBorder('-bottom');
-  }
+  min-height: 100%;
+  background: #ffffff;
+  color: #303030;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
 }
 
-$this-border-radius: 8px;
-
-.days {
-  text-align: center;
-  vertical-align: top;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-
-  @include mq(sm, max) {
-    flex-direction: column-reverse;
-    align-items: center;
-  }
+.reference-list-page {
+  min-height: 100%;
+  padding: 18px 20px 40px;
+  box-sizing: border-box;
 }
 
-.day {
-  vertical-align: top;
-  display: inline-block;
-  margin: var(--s);
-  width: 100%;
-
-  @include mq(xs) {
-    width: 360px;
-  }
-
-  .material-table {
-    border-radius: $this-border-radius;
-  }
-}
-
-// .scroll-wrapper {
-//   max-height: 280px;
-//   @include scrollY;
-// }
-
-.caption {
-  border-top-left-radius: $this-border-radius;
-  border-top-right-radius: $this-border-radius;
+.reference-page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  cursor: pointer;
-  user-select: none;
+  min-height: 42px;
+  margin-bottom: 12px;
 
-  .spacer {
-    width: calc(var(--s) * 1.5);
-  }
-
-  em,
-  strong,
-  span,
-  mat-icon {
-    vertical-align: middle;
-    display: inline-block;
-  }
-
-  > div {
-    padding: var(--s) 0;
-    font-weight: bold;
-    flex-basis: 20%;
-
-    &:first-child {
-      padding-left: var(--s2);
-      text-align: left;
-    }
-
-    &:last-child {
-      padding-right: var(--s2);
-      text-align: right;
-    }
-  }
-
-  .title {
-    text-align: center;
-    flex-basis: 60%;
-    font-weight: normal;
-
-    h3 {
-      font-weight: bold;
-      margin-bottom: 0;
-    }
-  }
-
-  .center-box {
-    flex-grow: 1;
+  h1 {
+    margin: 0;
+    color: #242424;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: normal;
   }
 }
 
-.task-summary-table {
-  display: block;
-  width: 100%;
-  border: none;
-  box-shadow: none;
-
-  > table {
-    width: 100%;
-    box-shadow: none;
-    text-align: left;
-    border-collapse: collapse;
-
-    > tbody {
-      width: 100%;
-    }
-  }
-
-  th,
-  td {
-    text-align: left;
-    white-space: normal;
-    line-height: 16px;
-    padding: var(--s) calc(var(--s) * 1.5);
-    vertical-align: middle;
-
-    &.with-icon {
-      text-align: center;
-    }
-
-    &.title {
-      padding-left: var(--s2);
-      padding-right: 0;
-      width: 100%;
-      // prevent overflow for looooong words
-      word-break: break-word;
-    }
-
-    &.worked {
-      white-space: nowrap;
-      text-align: center;
-      padding: 0;
-
-      ::ng-deep .inline-input-wrapper {
-        padding: var(--s) calc(var(--s) * 1.5);
-      }
-    }
-
-    &.isSubTask {
-      .task-title {
-        font-style: italic;
-        padding-left: var(--s2);
-        position: relative;
-        display: inline-block;
-
-        &:before {
-          content: '•';
-          position: absolute;
-          top: 50%;
-          left: 0;
-          transform: translateY(-50%);
-        }
-      }
-    }
-  }
-}
-
-.simple-counter-items {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  // NOTE: give them a bit of extra space
-  // MAGIC NUMBER ALERT!!!
-  margin-left: calc(-1 * var(--s4));
-  margin-right: calc(-1 * var(--s4));
-  //margin-top: var(--s);
-}
-
-.simple-counter-item {
-  margin: 0 var(--s-half);
+.reference-header-action {
   display: inline-flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
-
-  mat-icon {
-    font-size: 18px;
-    margin-right: var(--s-quarter);
-  }
-}
-
-.task-title-clickable {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #7a7f82;
   cursor: pointer;
 
-  &:hover {
-    text-decoration: underline;
+  &:hover,
+  &:focus {
+    background: #f0f3f3;
+    color: #303030;
+  }
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    line-height: 20px;
   }
 }
 
-.no-data {
-  text-align: center;
+.reference-list-shell {
+  max-width: 860px;
+}
+
+.reference-date-section {
+  margin-bottom: 18px;
+
+  h2 {
+    margin: 0 0 8px;
+    padding: 0 2px;
+    color: #8d9295;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 22px;
+    letter-spacing: normal;
+  }
+}
+
+.reference-task-list {
+  border-top: 1px solid #f0f0f0;
+}
+
+.reference-task-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 6px 0 2px;
+  border: none;
+  border-bottom: 1px solid #f0f0f0;
+  background: transparent;
+  color: #4a4a4a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    background: #f7f9f9;
+  }
+
+  &.isSubTask {
+    padding-left: 22px;
+  }
+}
+
+.reference-done-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-right: 12px;
+  border-radius: 50%;
+  background: #11a8aa;
+  color: #ffffff;
+
+  mat-icon {
+    width: 13px;
+    height: 13px;
+    font-size: 13px;
+    line-height: 13px;
+  }
+}
+
+.reference-task-copy {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 8px;
+}
+
+.reference-task-title {
+  min-width: 0;
+  color: #4d4d4d;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-decoration: line-through;
+  text-decoration-color: #b6bbbd;
+  @include truncateText();
+}
+
+.reference-task-meta {
+  flex: 0 0 auto;
+  color: #a5aaad;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.reference-row-more {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  color: #c3c7c9;
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.reference-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  color: #9da2a5;
+  font-size: 14px;
+
+  p {
+    margin: 14px 0 0;
+  }
+}
+
+.reference-empty-illustration {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #f5f7f7;
+  color: #11a8aa;
+
+  mat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 32px;
+    line-height: 32px;
+  }
 }

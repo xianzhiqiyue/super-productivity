@@ -1,6 +1,8 @@
 <div
   class="add-task-container"
   [class.isGlobalBarVariant]="isGlobalBarVariant()"
+  [class.isCompactTodoBar]="isCompactTodoBar()"
+  [class.isCompactActionsOpen]="isCompactActionsOpen()"
   @blendInOut
 >
   <div class="input-section">
@@ -14,9 +16,10 @@
       (listShownChange)="updateListShown($event)"
       [matAutocomplete]="taskAutoCompleteEl"
       [placeholder]="
-        isSearchMode()
+        placeholder() ||
+        (isSearchMode()
           ? (T.F.TASK.ADD_TASK_BAR.PLACEHOLDER_SEARCH | translate)
-          : (T.F.TASK.ADD_TASK_BAR.PLACEHOLDER_CREATE | translate)
+          : (T.F.TASK.ADD_TASK_BAR.PLACEHOLDER_CREATE | translate))
       "
       matInput
       spellcheck="false"
@@ -76,16 +79,19 @@
       <button
         mat-icon-button
         class="search-toggle-btn"
-        [class.active]="isSearchMode()"
+        [class.active]="isSearchMode() || isCompactActionsOpen()"
         (click)="toggleSearchMode()"
         [matTooltip]="
-          isSearchMode()
-            ? (T.F.TASK.ADD_TASK_BAR.TOOLTIP_DISABLE_SEARCH | translate)
-            : (T.F.TASK.ADD_TASK_BAR.TOOLTIP_ENABLE_SEARCH | translate)
+          isCompactTodoBar()
+            ? ''
+            : isSearchMode()
+              ? (T.F.TASK.ADD_TASK_BAR.TOOLTIP_DISABLE_SEARCH | translate)
+              : (T.F.TASK.ADD_TASK_BAR.TOOLTIP_ENABLE_SEARCH | translate)
         "
         matTooltipPosition="above"
+        type="button"
       >
-        <mat-icon>search</mat-icon>
+        <mat-icon>{{ isCompactTodoBar() ? 'more_vert' : 'search' }}</mat-icon>
       </button>
     </div>
   </div>

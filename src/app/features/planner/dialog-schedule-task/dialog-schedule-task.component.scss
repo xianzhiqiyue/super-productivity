@@ -6,182 +6,349 @@
 }
 
 :host {
-  flex-direction: column;
-  justify-content: stretch;
-  align-items: stretch;
-  user-select: none;
-  width: 400px;
-  max-width: 100%;
   display: block;
-
-  :host-context([dir='rtl']) {
-    direction: rtl;
-  }
-
-  mat-form-field {
-    width: 100%;
-  }
-
-  ::ng-deep {
-    mat-calendar {
-      height: 400px;
-    }
-
-    .mat-calendar-header {
-      padding-top: 0;
-    }
-
-    .mat-calendar-body-cell-content {
-      background: transparent !important;
-    }
-
-    .mat-calendar-body-cell:focus .mat-calendar-body-cell-content {
-      outline: 2px solid var(--c-accent);
-    }
-
-    .mat-calendar-body-selected {
-      background: var(--c-primary) !important;
-    }
-
-    .mat-calendar-controls {
-      margin-top: var(--s);
-      margin-bottom: var(--s);
-    }
-  }
-}
-
-:host h4 {
-  text-align: center;
-  padding-top: var(--s2);
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.form-ctrl-wrapper {
-  margin: var(--s2) var(--s2) 0;
+  width: 372px;
+  max-width: 100%;
+  overflow: hidden;
+  user-select: none;
+  color: #303030;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
 }
 
 mat-dialog-content {
   position: relative;
+  overflow: hidden !important;
   padding: 0 !important;
   max-height: calc(
     100vh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
   ) !important;
+  scrollbar-width: none !important;
+}
+
+mat-dialog-content::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+.todo-calendar {
+  width: 372px;
+  height: 336px;
+  padding: 12px 12px 12px;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.todo-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  margin: 0 0 6px;
+  padding: 0 8px;
+}
+
+.todo-calendar-title,
+.todo-calendar-nav-btn,
+.todo-calendar-day {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.todo-calendar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  color: #202426;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 22px;
+}
+
+.todo-calendar-caret {
+  color: #7a7f82;
+  font-size: 10px;
+  transform: translateY(1px);
+}
+
+.todo-calendar-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.todo-calendar-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  color: #7a7f82;
+  cursor: pointer;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.todo-calendar-nav-btn:hover,
+.todo-calendar-nav-btn:focus-visible {
+  background: #f2fbfb;
+  color: #009092;
+  outline: 0;
+}
+
+.todo-calendar-weekdays,
+.todo-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.todo-calendar-weekdays {
+  height: 30px;
+  border-bottom: 1px solid #e8ecec;
+}
+
+.todo-calendar-weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #009092;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 30px;
+}
+
+.todo-calendar-grid {
+  grid-template-rows: repeat(6, 39px);
+  padding-top: 6px;
+}
+
+.todo-calendar-day {
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 4px;
+  color: #202426;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 14px;
+  outline: 0;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
+}
+
+.todo-calendar-day:hover,
+.todo-calendar-day:focus-visible {
+  background: #f2fbfb;
+}
+
+.todo-calendar-day.is-other-month {
+  color: #c5c9ca;
+  font-weight: 600;
+}
+
+.todo-calendar-day.is-festival {
+  color: #d08a00;
+}
+
+.todo-calendar-day.is-holiday {
+  color: #e75f33;
+}
+
+.todo-calendar-day.is-workday {
+  color: #6d7478;
+}
+
+.todo-calendar-day.is-today:not(.is-selected) {
+  background: #e6f7f7;
+  color: #008f91;
+  font-weight: 800;
+}
+
+.todo-calendar-day.is-today.is-holiday:not(.is-selected) {
+  background: #fff0ea;
+  color: #e75f33;
+}
+
+.todo-calendar-day.is-selected {
+  background: #e6f7f7;
+  color: #008f91;
+  font-weight: 800;
+}
+
+.todo-calendar-day.is-selected:hover,
+.todo-calendar-day.is-selected:focus-visible {
+  background: #e6f7f7;
+}
+
+.todo-calendar-day.is-selected.is-festival {
+  background: #fff7e6;
+  color: #d08a00;
+}
+
+.todo-calendar-day.is-selected.is-holiday {
+  background: #fff0ea;
+  color: #e75f33;
+}
+
+.todo-calendar-day.is-selected.is-workday {
+  background: #eef1f2;
+  color: #6d7478;
+}
+
+.todo-calendar-day-num {
+  display: block;
+  line-height: 14px;
+}
+
+.calendar-cell-meta {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 38px;
+  height: 10px;
+  margin: 0;
+  overflow: hidden;
+  color: #8d9396;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 10px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-calendar-day.is-festival .calendar-cell-meta,
+.todo-calendar-day.is-holiday .calendar-cell-meta,
+.todo-calendar-day.is-workday .calendar-cell-meta {
+  color: currentColor;
+}
+
+.todo-calendar-day.is-today:not(.is-selected) .calendar-cell-meta {
+  color: #008f91;
+}
+
+.todo-calendar-day.is-today.is-holiday:not(.is-selected) .calendar-cell-meta {
+  color: #e75f33;
+}
+
+.todo-calendar-day.is-selected .calendar-cell-meta {
+  color: currentColor;
+}
+
+.calendar-cell-holiday-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 10px;
+  height: 10px;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: #e75f33;
+  color: #ffffff;
+  font-size: 7px;
+  font-weight: 800;
+  line-height: 10px;
+}
+
+.calendar-cell-workday-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 10px;
+  height: 10px;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: #6d7478;
+  color: #ffffff;
+  font-size: 7px;
+  font-weight: 800;
+  line-height: 10px;
+}
+
+.todo-calendar-day.is-selected .calendar-cell-holiday-badge {
+  background: #e75f33;
+  color: #ffffff;
+}
+
+.todo-calendar-day.is-selected .calendar-cell-workday-badge {
+  background: #6d7478;
+  color: #ffffff;
+}
+
+.todo-calendar-month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 52px);
+  padding: 16px 10px 0;
+}
+
+.todo-calendar-month {
+  appearance: none;
+  justify-self: center;
+  align-self: center;
+  width: 68px;
+  height: 34px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #202426;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.todo-calendar-month:hover,
+.todo-calendar-month:focus-visible {
+  background: #f2fbfb;
+  color: #008f91;
+  outline: 0;
+}
+
+.todo-calendar-month.is-current {
+  background: #e6f7f7;
+  color: #008f91;
 }
 
 .press-enter-msg {
-  text-align: center;
-  font-weight: bold;
-  padding: var(--s-half) 12px;
   position: absolute;
   left: 50%;
-  z-index: 11;
-  box-shadow: var(--whiteframe-shadow-1dp);
-  border-radius: 8px;
-  margin-top: -12px;
-  white-space: nowrap;
+  z-index: var(--z-main-header);
+  margin-top: calc(var(--s2) * -0.75);
+  padding: var(--s-half) var(--s2);
   transform: translateX(-50%);
-
-  background: var(--bg-lighter);
-}
-
-:host ::ng-deep mat-month-view .mat-calendar-body-today {
-  color: transparent;
-
-  &:after {
-    @include materialIcon('wb_sunny');
-    @include center;
-    color: var(--text-color);
-  }
-}
-
-.quick-access {
-  display: flex;
-  gap: var(--s-half);
-  @include extraBorder('-bottom');
-  min-height: var(--bar-height);
-  padding: var(--s-half);
-
-  > button {
-    min-height: var(--bar-height-small);
-    flex-grow: 1;
-    border-radius: var(--card-border-radius) !important;
-    padding: 0 var(--s-half);
-    line-height: 1.2;
-
-    ::ng-deep .mat-mdc-button-persistent-ripple {
-      border-radius: var(--card-border-radius) !important;
-    }
-  }
-
-  .quick-access-btn {
-    ::ng-deep .mdc-button__label {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--s-quarter);
-      min-width: 0;
-      color: var(--text-color);
-    }
-
-    mat-icon {
-      margin: 0;
-    }
-
-    span {
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 12px;
-    }
-  }
-}
-
-:host ::ng-deep mat-dialog-actions {
-  padding: 0 0 var(--s2) 0 !important;
-}
-
-.schedule-actions {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  width: 100%;
-  margin: 0 auto;
-  padding-bottom: var(--s);
-}
-
-.schedule-actions button {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 100%;
-  height: auto;
-  min-height: 38px;
-  white-space: normal;
-  word-break: break-word;
+  border: 1px solid #e5e9e9;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+  color: #555555;
+  font-size: 12px;
+  font-weight: 500;
   text-align: center;
-}
-
-.mat-stroked-button {
-  height: auto;
-}
-
-.schedule-actions button:not(:last-child) {
-  margin-right: var(--s-quarter);
-}
-
-.dialog-cancel-btn {
-  display: block;
-  width: 100%;
-}
-
-.schedule-actions button,
-.dialog-cancel-btn {
-  white-space: normal;
-  word-break: break-word;
-  text-align: center;
-}
-
-.time-clear-btn {
-  cursor: pointer;
+  white-space: nowrap;
 }

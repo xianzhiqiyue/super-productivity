@@ -101,6 +101,9 @@ import { TaskFocusService } from '../task-focus.service';
     '[class.isSelected]': 'isSelected()',
     '[class.hasNoSubTasks]': 'task().subTaskIds.length === 0',
     '[class.isDragReady]': 'isDragReady()',
+    '[class.hasTodoTaskCategoryColor]': '!!taskCategoryColor()',
+    '[class.isInSubTaskList]': 'isInSubTaskList()',
+    '[style.--todo-task-category-color]': 'taskCategoryColor()',
     '(contextmenu)': 'onHostContextMenu($event)',
   },
   imports: [
@@ -145,6 +148,8 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   readonly globalTrackingIntervalService = inject(GlobalTrackingIntervalService);
 
   task = input.required<TaskWithSubTasks>();
+  taskIndex = input<number | undefined>();
+  taskCategoryColor = input<string | null>(null);
   isBacklog = input<boolean>(false);
   isInSubTaskList = input<boolean>(false);
   showDoneAnimation = signal(false);
@@ -153,22 +158,16 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   // Use shared signals from services to avoid creating 600+ subscriptions on initial render
   isCurrent = computed(() => this._taskService.currentTaskId() === this.task().id);
   isSelected = computed(() => this._taskService.selectedTaskId() === this.task().id);
-  isShowCloseButton = computed(() => {
-    // Only show close button when task is selected AND not on mobile (bottom panel)
-    return this.isSelected() && !this.layoutService.isXs();
-  });
-
   // Determines if the toggle detail panel button should be visible
   isShowToggleButton = computed(() => {
     const t = this.task();
-    return t.notes || this.isShowCloseButton();
+    return !!(t.notes || t.issueWasUpdated);
   });
 
   // Determines which icon to show in the toggle button
-  toggleButtonIcon = computed((): 'chat' | 'close' | 'update' => {
+  toggleButtonIcon = computed((): 'chat' | 'update' => {
     const t = this.task();
     if (t.issueWasUpdated) return 'update';
-    if (this.isShowCloseButton()) return 'close';
     return 'chat';
   });
 
@@ -324,9 +323,11 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     this._taskFocusService.focusedTaskId.set(this.task().id);
     this._taskFocusService.lastFocusedTaskComponent.set(this);
 
-    // If detail panel is open for another task, update it to show this task (#6578)
-    // Skip if this task is inside the detail panel (e.g. subtask list)
-    if (this._elementRef.nativeElement.closest('task-detail-panel')) {
+    // 子任务只是主任务的完成步骤，不同步到右侧详情面板。
+    if (
+      this._isSubTaskStep() ||
+      this._elementRef.nativeElement.closest('task-detail-panel')
+    ) {
       return;
     }
     const selectedTaskId = this._taskService.selectedTaskId();
@@ -624,13 +625,26 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     newVal,
     wasChanged,
     blurEvent,
+    submitTrigger,
   }: {
     newVal: string;
     wasChanged: boolean;
     blurEvent?: FocusEvent;
+    submitTrigger?: 'enter' | 'blur';
   }): void {
     if (wasChanged) {
       this._taskService.update(this.task().id, { title: newVal });
+    }
+
+    const parentId = this.task().parentId;
+    if (
+      submitTrigger === 'enter' &&
+      this.isInSubTaskList() &&
+      parentId &&
+      newVal.trim()
+    ) {
+      this._taskService.addSubTaskTo(parentId);
+      return;
     }
 
     // Only focus self if no input/textarea is receiving focus next
@@ -726,6 +740,11 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   }
 
   showDetailPanel(): void {
+    if (this._isSubTaskStep()) {
+      this.focusSelf();
+      return;
+    }
+
     if (!this.isSelected()) {
       this._taskService.setSelectedId(this.task().id);
     }
@@ -733,6 +752,11 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   }
 
   openTaskDetailFromRow(ev?: MouseEvent): void {
+    if (this._isSubTaskStep()) {
+      this.focusSelf();
+      return;
+    }
+
     const targetEl = ev?.target as HTMLElement | null;
     if (targetEl?.closest('button, a, input, textarea, select, mat-menu')) {
       return;
@@ -743,14 +767,38 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     this.focusSelf();
   }
 
+  toggleTaskDetailFromRow(ev?: MouseEvent): void {
+    if (this._isSubTaskStep()) {
+      this.focusSelf();
+      return;
+    }
+
+    const targetEl = ev?.target as HTMLElement | null;
+    if (targetEl?.closest('button, a, input, textarea, select, mat-menu')) {
+      return;
+    }
+    if (this.isSelected()) {
+      this._taskService.setSelectedId(null);
+    } else {
+      this._taskService.setSelectedId(this.task().id);
+    }
+    this.focusSelf();
+  }
+
   hideDetailPanel(): void {
-    this._taskService.setSelectedId(this.task().id);
+    this._taskService.setSelectedId(null);
     this.focusSelf();
   }
 
   private _wasClickedInDoubleClickRange = false;
 
   toggleShowDetailPanel(ev?: MouseEvent): void {
+    if (this._isSubTaskStep()) {
+      this._preventRowOpen(ev);
+      this.focusSelf();
+      return;
+    }
+
     const isInTaskDetailPanel =
       this._elementRef.nativeElement.closest('task-detail-panel');
     if (isInTaskDetailPanel && !this._wasClickedInDoubleClickRange) {
@@ -774,9 +822,19 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   }
 
   toggleShowAttachments(ev?: MouseEvent): void {
+    if (this._isSubTaskStep()) {
+      this._preventRowOpen(ev);
+      this.focusSelf();
+      return;
+    }
+
     this._preventRowOpen(ev);
     this._taskService.setSelectedId(this.task().id, TaskDetailTargetPanel.Attachments);
     this.focusSelf();
+  }
+
+  private _isSubTaskStep(): boolean {
+    return this.isInSubTaskList() || !!this.task().parentId;
   }
 
   toggleSubTaskMode(): void {
@@ -831,15 +889,6 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
 
   private _preventRowOpen(ev?: MouseEvent): void {
     ev?.stopPropagation();
-  }
-
-  titleBarClick(event: MouseEvent): void {
-    const targetEl = event.target as HTMLElement;
-    if (targetEl.closest('task-title') && this.isSelected()) {
-      return;
-    }
-    this.openTaskDetailFromRow(event);
-    event.stopPropagation();
   }
 
   focusPrevious(isFocusReverseIfNotPossible: boolean = false): void {

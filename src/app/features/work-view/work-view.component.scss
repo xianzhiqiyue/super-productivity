@@ -173,7 +173,7 @@ finish-day-btn,
   overflow: hidden;
   top: 0;
   bottom: 0;
-  background: var(--bg);
+  background: #ffffff;
   padding-bottom: 0;
 }
 
@@ -238,6 +238,10 @@ finish-day-btn,
   }
 }
 
+.done-tasks-section {
+  margin-top: 0;
+}
+
 // Unified collapsible section styles
 .collapsible-section {
   margin-top: var(--s2);
@@ -254,9 +258,13 @@ finish-day-btn,
   justify-content: center;
   border-bottom: 2px solid transparent;
 
+  .collapsible-expand-icon {
+    display: none !important;
+  }
+
   .collapsible-title {
     flex-grow: 0;
-    margin-left: -10px;
+    margin-left: 0;
     opacity: 0.8;
   }
 }
@@ -266,20 +274,12 @@ finish-day-btn,
 }
 
 .overdue-tasks {
-  margin-top: var(--s2);
-}
+  margin-top: 0;
 
-.overdue-btn-wrapper {
-  display: flex;
-  gap: var(--s2);
-  justify-content: center;
-  align-items: center;
-  padding-bottom: var(--s);
-  padding-top: var(--s);
-}
-
-.repeat-cfg-list {
-  padding: var(--s-half);
+  ::ng-deep .collapsible-header {
+    justify-content: flex-start;
+    padding-left: 18px;
+  }
 }
 
 .todo-home-header {
@@ -290,65 +290,75 @@ finish-day-btn,
   width: 100%;
   box-sizing: border-box;
   margin: 0 auto;
-  padding: var(--s3) var(--s3) var(--s2);
+  padding: 17px 18px 12px;
+  border-bottom: 0;
+  background: #ffffff;
+  box-shadow: 0 1px 8px rgba(31, 45, 61, 0.04);
+}
+
+.todo-top-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
 }
 
 .todo-date-strip {
   display: inline-flex;
   align-items: center;
-  gap: var(--s);
-  min-height: var(--bar-height-small);
-  margin-bottom: var(--s2);
-  padding: 0 var(--s);
-  border: 1px solid var(--extra-border-color);
-  border-radius: calc(var(--card-border-radius) / 2);
-  background: var(--card-bg);
-  color: var(--text-color-muted);
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #eeeeee;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #666666;
 
   .todo-date-day {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: calc(var(--s3) + var(--s-half));
-    height: calc(var(--s3) + var(--s-half));
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: 0;
     border-radius: 50%;
     background: transparent;
     color: inherit;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1;
 
     &:focus,
     &:hover {
-      background: var(--bg);
-      color: var(--palette-primary-500);
+      background: #f2f7f7;
+      color: #00999b;
     }
   }
 
   .is-selected {
-    background: var(--palette-primary-500);
-    color: var(--card-bg);
+    background: #11a8aa;
+    color: #ffffff;
     font-weight: 700;
 
     &:focus,
     &:hover {
-      background: var(--palette-primary-600);
-      color: var(--card-bg);
+      background: #00999b;
+      color: #ffffff;
     }
   }
 
   .is-today:not(.is-selected) {
-    color: var(--palette-primary-500);
+    color: #00999b;
     font-weight: 700;
   }
 
   strong {
-    margin-left: var(--s);
-    color: var(--text-color);
+    margin-left: 18px;
+    color: #2d2d2d;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
+    white-space: nowrap;
   }
 }
 
@@ -356,59 +366,155 @@ finish-day-btn,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--s3);
-  height: var(--s3);
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-color-muted);
+  color: #6b6f72;
   cursor: pointer;
 
   &:focus,
   &:hover {
-    background: var(--bg);
-    color: var(--palette-primary-500);
+    background: #f2f7f7;
+    color: #00999b;
   }
 
   mat-icon {
-    width: var(--s3);
-    height: var(--s3);
-    font-size: var(--s3);
-    line-height: var(--s3);
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    line-height: 20px;
   }
 }
 
-.todo-title-row {
+.todo-day-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #333333;
+  cursor: pointer;
+
+  &:focus,
+  &:hover {
+    background: #f2f7f7;
+    color: #00999b;
+  }
+}
+
+.todo-context-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s2);
-  margin-bottom: var(--s2);
+  gap: 16px;
+  min-height: 42px;
+  margin-bottom: 12px;
+}
 
-  h1 {
-    margin: 0;
-    text-align: left;
-    font-size: 24px;
-    line-height: 1.15;
-    font-weight: 800;
-    color: var(--text-color-most-intense);
+.todo-context-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #2d2d2d;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    color: #41a85f;
+    font-size: 20px;
   }
 
-  p {
-    margin: var(--s-quarter) 0 0;
-    color: var(--text-color-muted);
-    font-size: 12px;
+  strong {
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
+}
+
+.todo-context-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.todo-context-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #2f2f2f;
+  cursor: pointer;
+  font-size: 13px;
+
+  &:focus,
+  &:hover {
+    background: #f2f7f7;
+    color: #00999b;
+  }
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.todo-context-filter {
+  padding: 0 10px;
+  border: 1px solid #eeeeee;
+  background: #ffffff;
+}
+
+.todo-context-list-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 10px -18px -10px;
+  padding: 0 26px;
+  border-top: 1px solid #f0f0f0;
+  color: #333333;
+  font-size: 14px;
+
+  strong {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 18px;
+    background: #c8cacc;
+    color: #ffffff;
+    font-size: 11px;
+  }
+}
+
+:host-context(.isLightTheme) .todo-context-list-strip {
+  background: #ffffff;
 }
 
 .todo-command-panel {
   display: grid;
   gap: var(--s);
   padding: var(--s);
-  border: 1px solid var(--extra-border-color);
-  border-radius: calc(var(--card-border-radius) / 2);
-  background: var(--card-bg);
+  border: 1px solid #e3e5e6;
+  border-radius: 4px;
+  background: #ffffff;
   box-shadow: none;
 }
 
@@ -420,97 +526,14 @@ finish-day-btn,
   }
 
   ::ng-deep .add-task-container {
-    border: 0;
+    border: 0 !important;
     background: transparent;
     box-shadow: none;
   }
-}
 
-.todo-primary-btn {
-  --mdc-filled-button-container-color: var(--text-color-most-intense);
-  --mdc-filled-button-label-text-color: var(--card-bg);
-  border-radius: var(--card-border-radius) !important;
-  min-height: var(--bar-height-small);
-}
-
-.todo-quick-add {
-  width: 100%;
-  justify-content: flex-start;
-  min-height: 44px;
-  border: 1px solid var(--extra-border-color);
-  border-radius: var(--card-border-radius);
-  background: var(--bg-lighter);
-  color: var(--text-color-muted);
-  text-align: left;
-
-  mat-icon {
-    flex: 0 0 auto;
-    color: var(--text-color-most-intense);
-  }
-
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-.todo-metrics {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border: 1px solid var(--extra-border-color);
-  border-radius: var(--card-border-radius);
-  background: var(--bg-lighter);
-  overflow: hidden;
-}
-
-.metric {
-  min-width: 0;
-  padding: var(--s) var(--s2);
-  border-right: 1px solid var(--extra-border-color);
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: var(--s-half);
-  row-gap: var(--s-quarter);
-
-  &:last-child {
-    border-right: 0;
-  }
-
-  .label {
-    font-size: 11px;
-    color: var(--text-color-muted);
-  }
-
-  strong {
-    grid-column: 1 / -1;
-    font-size: 18px;
-    line-height: 1;
-    color: var(--text-color-most-intense);
-  }
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--text-color-muted);
-
-  &.todo {
-    background: var(--palette-primary-500);
-  }
-
-  &.due {
-    background: var(--color-success);
-  }
-
-  &.risk {
-    background: var(--color-danger);
-  }
-
-  &.done {
-    background: var(--color-success);
+  ::ng-deep input,
+  ::ng-deep textarea {
+    font-size: 13px;
   }
 }
 
@@ -520,11 +543,12 @@ finish-day-btn,
 
   flex: 1 1 auto;
   min-height: 0;
-  width: 100%;
-  max-width: none;
+  width: 100% !important;
+  max-width: none !important;
   box-sizing: border-box;
   margin: 0 auto;
-  padding: 0 var(--s3) var(--s2);
+  padding: 0;
+  background: #ffffff;
 }
 
 .todo-home-grid {
@@ -537,276 +561,17 @@ finish-day-btn,
   width: 100%;
 }
 
-.todo-list-card,
-.todo-list-tools {
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.todo-list-toolbar {
-  display: none;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--s2);
-  padding: var(--s-half) var(--s-half) var(--s2);
-  margin-bottom: 0;
-  border-bottom: 1px solid var(--extra-border-color);
-
-  h2 {
-    margin: 0;
-    text-align: left;
-    font-size: 16px;
-    line-height: 1.2;
-    font-weight: 800;
-    color: var(--text-color-most-intense);
-  }
-
-  > div:first-child {
-    min-width: 0;
-  }
-
-  span {
-    color: var(--text-color-muted);
-    font-size: 11px;
-  }
-}
-
-.todo-filter-pills,
-.tool-pills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--s-half);
-  flex: 0 0 auto;
-
-  span {
-    border: 1px solid var(--extra-border-color);
-    border-radius: var(--s);
-    padding: var(--s-quarter) var(--s);
-    color: var(--text-color-muted);
-    background: var(--bg-lighter);
-    font-size: 11px;
-    line-height: 18px;
-  }
-
-  .is-active {
-    background: var(--text-color-most-intense);
-    border-color: var(--text-color-most-intense);
-    color: var(--card-bg);
-  }
-}
-
-.todo-progress-card {
-  display: none;
-  gap: var(--s);
-  padding: var(--s2) var(--s-half) var(--s);
-}
-
-.todo-progress-copy {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2);
-  color: var(--text-color-muted);
-  font-size: 12px;
-
-  strong {
-    color: var(--text-color-most-intense);
-    font-size: 13px;
-  }
-}
-
-.todo-inline-add {
-  display: none;
-  padding: 0 var(--s-half) var(--s2);
-
-  add-task-bar {
-    display: block;
-  }
-
-  ::ng-deep .add-task-container {
-    border: 1px solid var(--extra-border-color);
-    background: var(--bg-lighter);
-    box-shadow: none;
-  }
-}
-
-.todo-section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2);
-  margin: 0 0 var(--s);
-  padding: var(--s-half) 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-color-muted);
-
-  h3 {
-    margin: var(--s-quarter) 0 0;
-    color: var(--text-color-most-intense);
-    font-size: 13px;
-    line-height: 1.2;
-  }
-
-  strong {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: var(--s4);
-    min-height: var(--s4);
-    border-radius: var(--s4);
-    background: var(--c-dark-20);
-    color: var(--card-bg);
-    font-size: 13px;
-    line-height: 1;
-  }
-}
-
-.todo-section-kicker {
-  color: var(--text-color-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.todo-progress-track {
-  height: var(--s-half);
-  overflow: hidden;
-  border-radius: var(--s-half);
-  background: var(--bg-lighter);
-
-  span {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--text-color-most-intense);
-    transform-origin: left center;
-    transition: transform var(--transition-standard);
-  }
-}
-
+.todo-list-toolbar,
+.todo-progress-card,
+.todo-inline-add,
 .todo-list-tools {
   display: none;
-  padding: var(--s2);
-  overflow: hidden;
-
-  section {
-    padding-bottom: var(--s2);
-    margin-bottom: var(--s2);
-    border-bottom: 1px solid var(--extra-border-color);
-
-    &:last-child {
-      border-bottom: 0;
-      margin-bottom: 0;
-      padding-bottom: 0;
-    }
-  }
-
-  h3 {
-    margin: 0 0 var(--s);
-    font-size: 13px;
-    color: var(--text-color-most-intense);
-  }
-
-  p {
-    margin: var(--s-half) 0;
-    color: var(--text-color-muted);
-    font-size: 12px;
-  }
-}
-
-.tool-action-section {
-  padding-bottom: var(--s) !important;
-}
-
-.tool-action-card {
-  width: 100%;
-  min-height: var(--s8);
-  justify-content: flex-start;
-  padding: var(--s) !important;
-  border: 1px solid var(--extra-border-color);
-  border-radius: var(--card-border-radius);
-  background: var(--bg-lighter);
-  text-align: left;
-
-  mat-icon {
-    flex: 0 0 auto;
-    margin-right: var(--s);
-    color: var(--text-color-most-intense);
-  }
-
-  span {
-    display: grid;
-    gap: var(--s-quarter);
-    min-width: 0;
-  }
-
-  strong {
-    color: var(--text-color-most-intense);
-    font-size: 12px;
-    line-height: 1.2;
-  }
-
-  small {
-    color: var(--text-color-muted);
-    font-size: 11px;
-    line-height: 1.2;
-  }
-}
-
-.tool-meta-list {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--s-half) var(--s);
-  align-items: center;
-
-  span {
-    color: var(--text-color-muted);
-    font-size: 11px;
-  }
-
-  strong {
-    min-width: 0;
-    color: var(--text-color);
-    font-size: 12px;
-    font-weight: 500;
-    text-align: right;
-  }
-}
-
-.summary-list {
-  display: grid;
-  gap: var(--s-half);
-}
-
-.summary-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--s-half);
-  align-items: center;
-  min-height: var(--s4);
-  padding: 0 var(--s);
-  border: 1px solid var(--extra-border-color);
-  border-radius: var(--card-border-radius);
-  background: var(--bg-lighter);
-  color: var(--text-color-muted);
-  font-size: 12px;
-
-  strong {
-    color: var(--text-color-most-intense);
-    font-size: 13px;
-  }
 }
 
 .todo-list-card {
   min-width: 0;
   min-height: 0;
-  padding: 0 0 var(--s3);
+  padding: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -814,6 +579,9 @@ finish-day-btn,
   task-list,
   ::ng-deep .task-list-inner {
     flex: 1 1 auto;
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
   }
 
   .todo-list-scroll {
@@ -821,16 +589,21 @@ finish-day-btn,
     min-height: 0;
     overflow-x: hidden;
     @include scrollY();
-    padding: 0 0 var(--s2);
+    scrollbar-width: none;
+    padding: 0 0 32px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   .add-more-or-finish {
-    min-height: var(--s8);
+    min-height: 360px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: var(--s) 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     margin: 0;
     border: 0;
     border-radius: 0;
@@ -839,43 +612,74 @@ finish-day-btn,
 
   .no-tasks-illu-wrapper {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
-    margin-bottom: var(--s);
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 0;
+    transform: translateY(94px);
+
+    .inline-block-container {
+      display: block;
+      width: 184px;
+      max-width: 28vw;
+    }
 
     img {
-      display: none;
+      display: block;
+      width: 184px;
+      max-width: 100%;
+      opacity: 0.82;
     }
 
     .no-tasks-label {
       position: static;
       transform: none;
       margin: 0;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 400;
-      color: var(--text-color-muted);
+      color: #9a9a9a;
       text-shadow: none;
     }
   }
 
-  .todo-empty-icon {
+  .todo-section-heading {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: var(--s3);
-    height: var(--s3);
-    margin-right: var(--s);
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-color-muted);
+    justify-content: space-between;
+    min-height: 40px;
+    padding: 0 18px;
+    border-bottom: 1px solid #f0f0f0;
+    color: #2f2f2f;
 
-    mat-icon {
-      width: var(--s2);
-      height: var(--s2);
-      font-size: var(--s2);
-      line-height: var(--s2);
+    > div {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
     }
+
+    h3 {
+      margin: 0;
+      color: #111111;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    strong {
+      color: #333333;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+    }
+  }
+
+  .todo-section-kicker {
+    color: #555555;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
   }
 
   .btn-wrapper {
@@ -887,36 +691,290 @@ finish-day-btn,
     --task-border-radius: 0;
     --task-shadow: none;
     --task-border: 0;
+
+    width: 100%;
+  }
+
+  ::ng-deep task .inner-wrapper,
+  ::ng-deep task .first-line,
+  ::ng-deep task .title-and-left-btns-wrapper {
+    width: 100% !important;
+    max-width: none !important;
   }
 
   ::ng-deep task .box {
     background: transparent;
+    border: 0 !important;
   }
 
-  ::ng-deep task.isSelected .box,
+  ::ng-deep task:not(.isInSubTaskList)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    height: 1px;
+    background: #f0f0f0;
+    pointer-events: none;
+  }
+
+  ::ng-deep task.isSelected,
+  ::ng-deep task.isSelected:focus,
+  ::ng-deep task.isSelected:focus-visible,
+  ::ng-deep task.isSelected .inner-wrapper,
+  ::ng-deep task.isSelected .first-line,
+  ::ng-deep task.isSelected .sub-tasks {
+    border: 0 !important;
+    border-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep task.isSelected .box {
+    top: 0;
+    bottom: 0;
+    background: color-mix(in srgb, var(--todo-task-category-color, #11a8aa) 12%, #ffffff);
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep task.isCurrent:not(.isSelected) .box {
+    top: 0;
+    bottom: 0;
+    background: color-mix(in srgb, var(--todo-task-category-color, #11a8aa) 12%, #ffffff);
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep task:focus:not(.mobile-highlight-searched-item) .box,
+  ::ng-deep task.isSelected:focus .box,
+  ::ng-deep task.isSelected:focus-visible .box,
+  ::ng-deep task.isSelected.isCurrent .box,
   ::ng-deep task.isCurrent .box {
-    background: var(--palette-primary-50);
+    border: 0 !important;
+    border-color: transparent transparent #f0f0f0 transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep task.isSelected progress-bar,
+  ::ng-deep task.isCurrent progress-bar {
+    display: none;
+  }
+
+  ::ng-deep task.isSelected task-title,
+  ::ng-deep task.isSelected task-title.is-focused,
+  ::ng-deep task.isSelected task-title.is-editing {
+    border-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   ::ng-deep task .first-line {
-    min-height: 42px;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 0 12px;
   }
 
   ::ng-deep task .title-and-left-btns-wrapper {
-    min-height: 38px;
+    min-height: 46px;
+    flex-basis: auto;
+  }
+
+  ::ng-deep done-toggle {
+    --done-toggle-size: 26px;
+
+    margin-left: 2px;
+    margin-right: 4px;
+    color: #d6d8da;
+    opacity: 1;
+  }
+
+  ::ng-deep task.hasTodoTaskCategoryColor done-toggle {
+    color: var(--todo-task-category-color);
+  }
+
+  ::ng-deep task.isInSubTaskList {
+    --task-inner-padding-top-bottom: 0;
+  }
+
+  ::ng-deep task.isInSubTaskList .box {
+    border: 0 !important;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  ::ng-deep task.isInSubTaskList .first-line {
+    min-height: 26px;
+    padding: 0 28px 0 84px;
+  }
+
+  ::ng-deep task.isInSubTaskList .title-and-left-btns-wrapper {
+    min-height: 28px;
+  }
+
+  ::ng-deep task.isInSubTaskList done-toggle {
+    --done-toggle-size: 16px;
+
+    position: relative;
+    margin-left: 0;
+    margin-right: 8px;
+    color: var(--todo-task-category-color, var(--c-accent, #11a8aa));
+    opacity: 1 !important;
+  }
+
+  ::ng-deep task.isInSubTaskList done-toggle .done-toggle-svg {
+    display: none;
+  }
+
+  ::ng-deep task.isInSubTaskList done-toggle::before {
+    content: '';
+    display: inline-flex;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    background: #ffffff;
+  }
+
+  ::ng-deep task.isInSubTaskList done-toggle.is-done::before {
+    border-color: currentColor;
+    background-color: currentColor;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2 4.1 7.2 8 2.8' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 9px 9px;
+  }
+
+  ::ng-deep task.isInSubTaskList task-title {
+    color: #666666;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  ::ng-deep .sub-tasks {
+    margin: 0;
+  }
+
+  ::ng-deep .toggle-sub-tasks-btn.toggle-sub-tasks-btn {
+    position: static !important;
+    width: auto !important;
+    height: 18px !important;
+    min-width: 0;
+    min-height: 18px !important;
+    margin: -4px 0 -4px 72px !important;
+    padding: 0 8px !important;
+    border-radius: 12px;
+    background: transparent !important;
+    box-shadow: none;
+    color: #9a9a9a;
+    font-size: 12px;
+    transform: none;
+    opacity: 0.82;
+  }
+
+  ::ng-deep .toggle-sub-tasks-btn.toggle-sub-tasks-btn mat-icon {
+    display: none;
+  }
+
+  ::ng-deep .toggle-sub-tasks-btn.toggle-sub-tasks-btn .toggle-sub-tasks-label {
+    display: inline;
+  }
+
+  ::ng-deep task:not(.isInSubTaskList) done-toggle {
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px !important;
+    opacity: 1 !important;
+  }
+
+  ::ng-deep task:not(.isInSubTaskList) done-toggle .done-toggle-svg {
+    display: none !important;
+  }
+
+  ::ng-deep task:not(.isInSubTaskList) done-toggle::before {
+    content: attr(data-task-index);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    color: currentColor;
+    background: #ffffff;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1;
   }
 
   ::ng-deep task-title {
-    font-size: 13px;
+    font-size: 14px;
+    color: #2f2f2f;
+  }
+
+  ::ng-deep .title-and-tags-wrapper tag-list {
+    display: none;
+  }
+
+  ::ng-deep task.isInSubTaskList .all-controls-wrapper,
+  ::ng-deep task.isInSubTaskList .task-repeat-inline-row,
+  ::ng-deep task.isInSubTaskList tag-list {
+    display: none !important;
+  }
+
+  ::ng-deep task.isInSubTaskList.isDone task-title {
+    color: #9a9a9a;
+    text-decoration: line-through;
   }
 
   ::ng-deep .time-wrapper .time {
     font-size: 11px;
   }
 
+  ::ng-deep .show-additional-info-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    color: #9a9a9a;
+    opacity: 0.22;
+    transform: scale(0.9);
+    transition:
+      opacity var(--transition-fast),
+      color var(--transition-fast),
+      background var(--transition-fast),
+      transform var(--transition-fast);
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+      line-height: 18px;
+    }
+
+    &:focus,
+    &:hover {
+      background: #f2f7f7;
+      color: #009092;
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  ::ng-deep task.isSelected .show-additional-info-btn,
+  ::ng-deep task.isCurrent .show-additional-info-btn,
+  ::ng-deep task:hover .show-additional-info-btn {
+    opacity: 0.78;
+  }
+
   ::ng-deep .collapsible-header {
     justify-content: flex-start;
-    padding: var(--s) var(--s-half);
+    padding: var(--s) 12px;
     font-size: 13px;
     border-radius: var(--card-border-radius);
   }
@@ -929,7 +987,7 @@ finish-day-btn,
   }
 
   .todo-home-grid {
-    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1021,4 +1079,82 @@ finish-day-btn,
       border-bottom: 0;
     }
   }
+}
+
+:host .todo-list-card {
+  ::ng-deep task .all-controls-wrapper {
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+
+  ::ng-deep task .controls,
+  ::ng-deep task task-hover-controls {
+    align-items: center;
+  }
+
+  ::ng-deep task .controls button,
+  ::ng-deep task .controls .ico-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  ::ng-deep task task-hover-controls::before {
+    display: none;
+  }
+
+  ::ng-deep task:hover .all-controls-wrapper,
+  ::ng-deep task.isSelected .all-controls-wrapper,
+  ::ng-deep task.isCurrent .all-controls-wrapper {
+    opacity: 0.62;
+  }
+
+  ::ng-deep task.isInSubTaskList .all-controls-wrapper {
+    opacity: 0.35;
+  }
+
+  ::ng-deep task.isSelected .first-line,
+  ::ng-deep task.isCurrent .first-line {
+    background: transparent;
+  }
+}
+
+:host-context(.main-content:has(right-panel.isOpen)) .todo-top-add-panel {
+  width: 421px;
+  max-width: 421px;
+}
+
+:host .todo-list-card ::ng-deep .toggle-sub-tasks-btn.toggle-sub-tasks-btn,
+:host .todo-list-card ::ng-deep .toggle-sub-tasks-btn.toggle-sub-tasks-btn:hover,
+:host .todo-list-card ::ng-deep .toggle-sub-tasks-btn.toggle-sub-tasks-btn:focus,
+:host .todo-list-card ::ng-deep .toggle-sub-tasks-btn.toggle-sub-tasks-btn:active,
+:host .todo-list-card ::ng-deep .toggle-sub-tasks-btn.toggle-sub-tasks-btn.cdk-focused,
+:host
+  .todo-list-card
+  ::ng-deep
+  .toggle-sub-tasks-btn.toggle-sub-tasks-btn.cdk-program-focused,
+:host
+  .todo-list-card
+  ::ng-deep
+  .toggle-sub-tasks-btn.toggle-sub-tasks-btn.cdk-keyboard-focused {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:host
+  .todo-list-card
+  ::ng-deep
+  .toggle-sub-tasks-btn.toggle-sub-tasks-btn
+  .mat-mdc-button-persistent-ripple,
+:host
+  .todo-list-card
+  ::ng-deep
+  .toggle-sub-tasks-btn.toggle-sub-tasks-btn
+  .mat-mdc-button-ripple,
+:host
+  .todo-list-card
+  ::ng-deep
+  .toggle-sub-tasks-btn.toggle-sub-tasks-btn
+  .mat-mdc-button-touch-target {
+  background: transparent !important;
 }

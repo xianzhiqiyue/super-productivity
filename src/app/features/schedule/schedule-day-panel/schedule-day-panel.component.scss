@@ -1,9 +1,11 @@
 :host {
   display: block;
+  height: 100%;
+  background: #ffffff;
 
   > * {
-    inset: 4px;
-    margin: var(--s-half);
+    inset: 0;
+    margin: 0;
   }
 }
 
@@ -21,15 +23,16 @@
   text-align: center;
   pointer-events: none;
   z-index: 100;
-  border-radius: var(--card-border-radius);
-  border: 1px solid var(--separator-color);
-  background: var(--bg-lightest);
+  border-radius: 10px;
+  border: 1px solid #e8ecec;
+  background: #ffffff;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.08);
 }
 
 .empty-state-text {
-  padding: var(--s2);
-  font-size: 16px;
-  color: var(--color-fg-less-important);
+  padding: 16px 18px;
+  font-size: 14px;
+  color: #8d9295;
   font-weight: 500;
 }
 

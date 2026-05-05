@@ -16,14 +16,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { selectTagFeatureState } from '../store/tag.reducer';
 import { selectProjectFeatureState } from '../../project/store/project.selectors';
-import { TagComponent, TagComponentTag } from '../tag/tag.component';
+import { TagComponent } from '../tag/tag.component';
 import { DEFAULT_PROJECT_COLOR } from '../../work-context/work-context.const';
 import { DEFAULT_PROJECT_ICON } from '../../project/project.const';
-import { selectTaskRepeatCfgFeatureState } from '../../task-repeat-cfg/store/task-repeat-cfg.selectors';
-import { TaskRepeatCfgState } from '../../task-repeat-cfg/task-repeat-cfg.model';
-import { getTaskRepeatInfoText } from '../../tasks/task-detail-panel/get-task-repeat-info-text.util';
-import { TranslateService } from '@ngx-translate/core';
-import { DateTimeFormatService } from '../../../core/date-time-format/date-time-format.service';
 
 @Component({
   selector: 'tag-list',
@@ -36,8 +31,6 @@ import { DateTimeFormatService } from '../../../core/date-time-format/date-time-
 export class TagListComponent {
   private readonly _store = inject(Store);
   private readonly _workContextService = inject(WorkContextService);
-  private readonly _translateService = inject(TranslateService);
-  private readonly _dateTimeFormatService = inject(DateTimeFormatService);
 
   task = input.required<Task>();
 
@@ -54,9 +47,6 @@ export class TagListComponent {
   });
   projectState = toSignal(this._store.select(selectProjectFeatureState), {
     initialValue: { ids: [], entities: {} } as ProjectState,
-  });
-  repeatCfgState = toSignal(this._store.select(selectTaskRepeatCfgFeatureState), {
-    initialValue: { ids: [], entities: {} } as TaskRepeatCfgState,
   });
 
   tagIds = computed<string[]>(() => this.task().tagIds || []);
@@ -102,27 +92,5 @@ export class TagListComponent {
       return this.task().projectId;
     }
     return undefined;
-  });
-
-  indicatorChips = computed<TagComponentTag[]>(() => {
-    const t = this.task();
-    const chips: TagComponentTag[] = [];
-
-    if (t.repeatCfgId) {
-      const repeatCfg = this.repeatCfgState()?.entities[t.repeatCfgId];
-      if (repeatCfg) {
-        const [key, params] = getTaskRepeatInfoText(
-          repeatCfg,
-          this._dateTimeFormatService.currentLocale(),
-          this._dateTimeFormatService,
-        );
-        chips.push({
-          title: this._translateService.instant(key, params),
-          svgIcon: 'repeat',
-        });
-      }
-    }
-
-    return chips;
   });
 }

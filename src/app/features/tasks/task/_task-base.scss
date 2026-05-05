@@ -173,12 +173,11 @@
 }
 
 .sub-tasks {
-  margin: var(--s) var(--s) var(--s) var(--s3);
+  margin: var(--s-half) var(--s-half) var(--s-half) var(--s3);
   position: relative;
 
   @include mq(xs) {
-    //margin: var(--s) var(--s2) var(--s) var(--s3);
-    margin: var(--s) var(--s) var(--s) var(--s5);
+    margin: var(--s-half) var(--s-half) var(--s-half) var(--s4);
   }
 
   ::ng-deep .box {

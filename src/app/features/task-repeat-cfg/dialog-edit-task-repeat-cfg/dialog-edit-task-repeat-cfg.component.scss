@@ -1,86 +1,129 @@
-h1 mat-icon {
-  transform: rotate(45deg);
-}
-
-h1,
-mat-dialog-actions {
-  :host-context([dir='rtl']) & {
-    direction: rtl;
-  }
-}
-
-.show-on-small {
-  display: none;
-}
-
-@media (max-width: 600px) {
-  mat-dialog-actions {
-    flex-wrap: nowrap;
-  }
-
-  .hide-on-small {
-    display: none;
-  }
-
-  .show-on-small {
-    display: inline;
-  }
-
-  :host ::ng-deep .icon-on-small {
-    min-width: 0 !important;
-    padding: 0 var(--s2) !important;
-
-    .mat-icon {
-      margin: 0 !important;
-    }
-  }
-}
-
-.form-wrapper {
-  min-width: 280px;
-  max-width: 620px;
-}
-
-:host collapsible {
-  margin-top: var(--s2);
-  margin-bottom: var(--s2);
-}
-
-:host ::ng-deep .collapsible-title {
-  flex-grow: 0 !important;
-  font-weight: bold;
-  font-size: 17px;
-}
-
-:host::ng-deep .repeat-config-container {
+.todo-repeat-dialog {
   display: block;
-  border-radius: var(--card-border-radius);
-  margin-left: var(--s2);
-  margin-bottom: var(--s5);
+  width: min(338px, calc(100vw - 28px));
+  color: #2b2b2b;
+  background: #ffffff;
 }
 
-:host::ng-deep .weekdays {
+h1[mat-dialog-title] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid #eeeeee;
+  font-size: 14px;
+  font-weight: 600;
+  color: #00a8aa;
+}
+
+.repeat-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #c9c9c9;
+  color: #ffffff;
+  cursor: pointer;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+  }
+}
+
+mat-dialog-content {
+  padding: 16px 16px 12px !important;
+}
+
+.repeat-section {
+  margin-bottom: 18px;
+}
+
+.repeat-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #8d8d8d;
+  font-size: 12px;
+}
+
+.repeat-date-input,
+.repeat-number-input,
+.repeat-select {
+  height: 36px;
+  box-sizing: border-box;
+  border: 1px solid #dfe4e8;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #333333;
+  font-size: 13px;
+}
+
+.repeat-date-input {
+  width: 100%;
+  padding: 0 10px;
+}
+
+.repeat-chip-grid,
+.repeat-weekday-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--s);
-
-  > * {
-    width: auto;
-    max-width: 48%;
-    min-width: 0;
-  }
+  gap: 10px;
 }
-:host::ng-deep .repeat-cycle {
-  display: flex;
 
-  > * {
-    width: 100%;
-    min-width: 0;
-    margin-left: var(--s2);
+.repeat-chip,
+.weekday-chip {
+  height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 15px;
+  background: #f4f4f4;
+  color: #555555;
+  font-size: 13px;
+  cursor: pointer;
+}
 
-    &:first-child {
-      margin-left: 0;
-      width: auto;
-    }
-  }
+.repeat-chip.is-active,
+.weekday-chip.is-active {
+  background: #12aeb0;
+  color: #ffffff;
+}
+
+.repeat-custom-row {
+  display: grid;
+  grid-template-columns: auto 72px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.repeat-custom-row .repeat-label {
+  margin: 0;
+}
+
+.repeat-number-input {
+  width: 72px;
+  padding: 0 8px;
+}
+
+.repeat-select {
+  width: 100%;
+  padding: 0 8px;
+}
+
+mat-dialog-actions {
+  min-height: 54px;
+  padding: 10px 16px 14px !important;
+  border-top: 1px solid #eeeeee;
+}
+
+.repeat-remove-btn {
+  margin-right: auto;
+  color: #e53935;
 }

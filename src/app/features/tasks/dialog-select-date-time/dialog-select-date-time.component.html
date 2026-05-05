@@ -1,6 +1,11 @@
-<h2 mat-dialog-title>{{ T.F.TASK.D_SELECT_DATE_AND_TIME.TITLE | translate }}</h2>
-<mat-dialog-content>
-  <mat-form-field>
+<h2
+  mat-dialog-title
+  class="todo-datetime-title"
+>
+  {{ T.F.TASK.D_SELECT_DATE_AND_TIME.TITLE | translate }}
+</h2>
+<mat-dialog-content class="todo-datetime-content">
+  <mat-form-field class="todo-picker-field">
     <mat-label>{{ T.F.TASK.D_SELECT_DATE_AND_TIME.DATE | translate }}</mat-label>
     <input
       matInput
@@ -15,9 +20,14 @@
       matPrefix
       [for]="datepicker"
     />
-    <mat-datepicker #datepicker />
+    <mat-datepicker
+      #datepicker
+      panelClass="todo-date-picker-panel"
+      (opened)="onDatePickerOpened()"
+      (closed)="onDatePickerClosed()"
+    />
   </mat-form-field>
-  <mat-form-field>
+  <mat-form-field class="todo-picker-field">
     <mat-label>{{ T.F.TASK.D_SELECT_DATE_AND_TIME.TIME | translate }}</mat-label>
     <input
       matInput
@@ -36,7 +46,10 @@
     <mat-timepicker #timepicker />
   </mat-form-field>
 </mat-dialog-content>
-<mat-dialog-actions align="end">
+<mat-dialog-actions
+  align="end"
+  class="todo-datetime-actions"
+>
   <button
     mat-button
     type="button"

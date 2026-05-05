@@ -17,6 +17,16 @@ const SHARED_CONTEXT_ROUTES: Routes = [
     data: { page: 'quick-history' },
   },
   {
+    path: 'done',
+    component: QuickHistoryComponent,
+    data: { page: 'quick-history', quickHistoryMode: 'done' },
+  },
+  {
+    path: 'trash',
+    component: QuickHistoryComponent,
+    data: { page: 'quick-history', quickHistoryMode: 'trash' },
+  },
+  {
     path: 'daily-summary',
     component: DailySummaryComponent,
     data: { page: 'daily-summary' },

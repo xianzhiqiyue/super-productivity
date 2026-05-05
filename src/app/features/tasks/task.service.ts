@@ -738,7 +738,11 @@ export class TaskService {
     }
   }
 
-  addSubTaskTo(parentId: string, additional: Partial<Task> = {}): string {
+  addSubTaskTo(
+    parentId: string,
+    additional: Partial<Task> = {},
+    options: { isSkipFocus?: boolean } = {},
+  ): string {
     const task = this.createNewTaskWithDefaults({
       title: additional.title || '',
       additional: { dueDay: additional.dueDay || undefined, ...additional },
@@ -752,7 +756,9 @@ export class TaskService {
       }),
     );
 
-    this._focusNewlyCreatedTask(task.id, !task.title?.trim().length);
+    if (!options.isSkipFocus) {
+      this._focusNewlyCreatedTask(task.id, !task.title?.trim().length);
+    }
 
     return task.id;
   }
@@ -1290,7 +1296,8 @@ export class TaskService {
       title: title as string,
       id: id || nanoid(),
 
-      ...(workContextType === WorkContextType.PROJECT
+      ...(workContextType === WorkContextType.PROJECT &&
+      workContextId !== INBOX_PROJECT.id
         ? { projectId: workContextId }
         : {
             projectId:
@@ -1331,7 +1338,7 @@ export class TaskService {
 
     if (!d1.projectId) {
       d1.projectId =
-        workContextType === WorkContextType.PROJECT
+        workContextType === WorkContextType.PROJECT && workContextId !== INBOX_PROJECT.id
           ? workContextId
           : this._globalConfigService.cfg()?.tasks?.defaultProjectId || INBOX_PROJECT.id;
     }

@@ -16,10 +16,12 @@
     // Allow the sheet to be draggable
     resize: vertical;
     overflow: hidden;
-    background: var(--bottom-panel-bg);
-    border-top-right-radius: 20px;
-    border-top-left-radius: 20px;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+    background: #ffffff;
+    border: 1px solid #e8ecec;
+    border-bottom: 0;
+    border-top-right-radius: 12px;
+    border-top-left-radius: 12px;
+    box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.12);
 
     // Disable transitions during custom drag
     &.dragging {
@@ -41,7 +43,7 @@
 
   .bottom-panel-content {
     // Minimal padding for bottom sheet
-    padding: 0 4px;
+    padding: 0;
     flex: 1;
     overflow: hidden;
     position: relative;

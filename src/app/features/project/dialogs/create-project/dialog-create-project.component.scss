@@ -1,6 +1,261 @@
-h1,
-mat-dialog-actions {
-  :host-context([dir='rtl']) & {
-    direction: rtl;
-  }
+:host {
+  display: block;
+  width: 350px;
+  color: #303030;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.dialog-header h1 {
+  margin: 0;
+  color: #0b8f91;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #c7c7c7;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.close-btn mat-icon {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.create-category-form {
+  display: block;
+  padding: 14px 15px 0;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 40px;
+  margin-bottom: 13px;
+}
+
+.mode-tabs button {
+  height: 40px;
+  border: 1px solid #dfe3e6;
+  background: #ffffff;
+  color: #303030;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mode-tabs button + button {
+  margin-left: -1px;
+}
+
+.mode-tabs button.active {
+  border-bottom-color: #ffffff;
+  color: #11a8aa;
+  font-weight: 600;
+}
+
+.folder-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 22px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #555555;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.folder-row mat-icon {
+  width: 15px;
+  height: 15px;
+  margin-right: 7px;
+  color: #777777;
+  font-size: 15px;
+  line-height: 15px;
+}
+
+.folder-row .arrow-icon {
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  margin-right: 0;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.name-field {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid #dfe3e6;
+  border-radius: 3px;
+  background: #ffffff;
+}
+
+.name-dot {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+
+.folder-input-icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  color: #777777;
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.name-field input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #303030;
+  font: inherit;
+  font-size: 14px;
+}
+
+.name-field input::placeholder {
+  color: #b8b8b8;
+}
+
+.quick-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px 14px;
+  min-height: 0;
+  padding: 14px 0 15px;
+}
+
+.quick-names button {
+  height: 24px;
+  min-width: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f4f6;
+  color: #4a4a4a;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px 18px;
+  padding: 0 0 17px;
+}
+
+.color-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.color-btn.selected {
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.72);
+}
+
+.palette-btn {
+  background: #f0f0f0;
+  color: #777777;
+}
+
+.palette-btn mat-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+  line-height: 22px;
+}
+
+.native-color-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin: 0 -15px;
+  padding: 15px 15px 14px;
+  border-top: 1px solid #eeeeee;
+}
+
+.confirm-btn,
+.cancel-btn {
+  min-width: 56px;
+  height: 29px;
+  padding: 0 15px;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.confirm-btn {
+  border: 0;
+  background: #11a8aa;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.confirm-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cancel-btn {
+  border: 1px solid #d9dee2;
+  background: #ffffff;
+  color: #4a4a4a;
 }

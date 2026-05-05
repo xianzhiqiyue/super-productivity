@@ -158,3 +158,9 @@
   visibility: hidden;
   pointer-events: none;
 }
+
+:host-context(task.isSelected) {
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}

@@ -49,6 +49,72 @@
   &.isGlobalBarVariant {
     box-shadow: var(--whiteframe-shadow-12dp);
   }
+
+  &.isCompactTodoBar {
+    box-sizing: border-box;
+    min-height: 42px;
+    border: 1px solid #e3e5e6;
+    border-radius: 4px;
+    background: #ffffff;
+    box-shadow: none;
+
+    .input-section {
+      align-items: center;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 12px;
+        width: 16px;
+        height: 16px;
+        border: 1px solid #11a8aa;
+        border-radius: 50%;
+        box-sizing: border-box;
+      }
+    }
+
+    .main-input {
+      height: 40px;
+      padding-left: 40px;
+      font-size: 13px;
+      line-height: 40px;
+      color: #333333;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial,
+        sans-serif;
+
+      &::placeholder {
+        color: #9b9b9b;
+        opacity: 1;
+      }
+    }
+
+    add-task-preview,
+    add-task-bar-actions {
+      display: none;
+    }
+
+    &.isCompactActionsOpen {
+      add-task-bar-actions {
+        display: block;
+      }
+    }
+
+    .switch-add-to-bot-btn {
+      display: none;
+    }
+
+    .search-toggle-btn,
+    .switch-add-to-btn {
+      color: #777777;
+      opacity: 1;
+    }
+
+    .search-toggle-btn {
+      width: 40px;
+      height: 40px;
+    }
+  }
 }
 
 .input-section {

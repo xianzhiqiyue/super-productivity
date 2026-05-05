@@ -10,20 +10,18 @@
     <div class="box"></div>
 
     <div
-      (click)="openTaskDetailFromRow($event)"
+      (dblclick)="toggleTaskDetailFromRow($event)"
       (mouseenter)="isFirstLineHover = true"
       (mouseleave)="isFirstLineHover = false"
       class="first-line"
     >
-      <div
-        class="title-and-left-btns-wrapper"
-        (click)="titleBarClick($event)"
-      >
+      <div class="title-and-left-btns-wrapper">
         <done-toggle
           [isDone]="t.isDone"
           [isCurrent]="isCurrent()"
           [showDoneAnimation]="showDoneAnimation()"
           [showUndoneAnimation]="showUndoneAnimation()"
+          [attr.data-task-index]="taskIndex()"
           (toggled)="toggleTaskDone()"
           [attr.aria-label]="T.F.TASK.CMP.TOGGLE_DONE | translate"
         ></done-toggle>
@@ -45,7 +43,7 @@
             class="task-title"
           ></task-title>
 
-          @if (t.tagIds?.length || t.projectId || t.repeatCfgId) {
+          @if (!isInSubTaskList() && (t.tagIds?.length || t.projectId)) {
             <tag-list
               [task]="t"
               [isShowProjectTagNever]="isInSubTaskList()"
@@ -54,174 +52,166 @@
         </div>
       </div>
 
-      <div class="all-controls-wrapper">
-        <div
-          (click)="estimateTime($event)"
-          [class.hasNoTimeSpentOrEstimate]="!t.timeSpent && !t.timeEstimate"
-          [class.isEditable]="!t.subTasks?.length"
-          class="time-wrapper"
-        >
-          @if (!t.subTasks?.length) {
-            <div class="time">
-              @if (t.timeSpent) {
-                <div class="time-val">
-                  <span [innerHTML]="t.timeSpent | msToString"></span>
-                </div>
-                <div class="separator">/</div>
-              }
-              <div
-                [innerHTML]="t.timeEstimate | msToString"
-                class="time-val"
-              ></div>
-            </div>
-          }
-          @if (t.subTasks?.length) {
-            @let subTaskTimeSpent = t.subTasks | subTaskTotalTimeSpent;
-            @if (t.timeEstimate || subTaskTimeSpent) {
+      @if (!isInSubTaskList()) {
+        <div class="all-controls-wrapper">
+          <div
+            (click)="estimateTime($event)"
+            [class.hasNoTimeSpentOrEstimate]="!t.timeSpent && !t.timeEstimate"
+            [class.isEditable]="!t.subTasks?.length"
+            class="time-wrapper"
+          >
+            @if (!t.subTasks?.length) {
               <div class="time">
-                <div class="time-val">
-                  <mat-icon
-                    inline="true"
-                    style="margin-top: -6px"
-                    >functions
-                  </mat-icon>
-                  <span [innerHTML]="subTaskTimeSpent | msToString"></span>
-                </div>
-                <div class="separator">/</div>
-                <div class="time-val">
-                  <mat-icon inline="true">hourglass_empty</mat-icon>
-                  {{ t.timeEstimate | msToString }}
-                </div>
+                @if (t.timeSpent) {
+                  <div class="time-val">
+                    <span [innerHTML]="t.timeSpent | msToString"></span>
+                  </div>
+                  <div class="separator">/</div>
+                }
+                <div
+                  [innerHTML]="t.timeEstimate | msToString"
+                  class="time-val"
+                ></div>
               </div>
             }
-          }
-        </div>
-
-        <div class="controls">
-          @if (isFirstLineHover && !isTouchActive()) {
-            <task-hover-controls
-              [isShowAddToToday]="isShowAddToToday()"
-              [isShowRemoveFromToday]="isShowRemoveFromToday()"
-              [task]="t"
-              [isCurrent]="isCurrent()"
-              [isSelected]="isSelected()"
-              class="hover-controls"
-            ></task-hover-controls>
-          }
-          @if (t.attachments?.length || t.issueAttachmentNr) {
-            <button
-              (click)="toggleShowAttachments($event)"
-              [title]="T.F.TASK.CMP.TOGGLE_ATTACHMENTS | translate"
-              class="ico-btn attachment-btn"
-              color=""
-              mat-icon-button
-            >
-              <mat-icon>attach_file</mat-icon>
-            </button>
-          }
-          @if (t.remindAt) {
-            <button
-              (click)="scheduleTask($event)"
-              [title]="T.F.TASK.CMP.EDIT_SCHEDULED | translate"
-              class="ico-btn schedule-btn"
-              [color]="isOverdue() ? 'warn' : ''"
-              mat-icon-button
-            >
-              <mat-icon>alarm</mat-icon>
-              <div
-                class="time-badge"
-                [innerHTML]="t.dueWithTime | shortPlannedAt"
-              ></div>
-            </button>
-          } @else if (t.dueWithTime) {
-            <button
-              (click)="scheduleTask($event)"
-              [title]="T.F.TASK.CMP.EDIT_SCHEDULED | translate"
-              class="ico-btn schedule-btn"
-              [color]="isOverdue() ? 'warn' : ''"
-              mat-icon-button
-            >
-              @if (isScheduledToday()) {
-                <mat-icon>wb_sunny</mat-icon>
-              } @else {
-                <mat-icon>schedule</mat-icon>
+            @if (t.subTasks?.length) {
+              @let subTaskTimeSpent = t.subTasks | subTaskTotalTimeSpent;
+              @if (t.timeEstimate || subTaskTimeSpent) {
+                <div class="time">
+                  <div class="time-val">
+                    <span [innerHTML]="subTaskTimeSpent | msToString"></span>
+                  </div>
+                </div>
               }
-              <div
-                class="time-badge"
-                [innerHTML]="t.dueWithTime | shortPlannedAt"
-              ></div>
-            </button>
-          } @else if (isShowDueDayBtn()) {
-            <button
-              (click)="scheduleTask($event)"
-              [title]="T.F.TASK.CMP.EDIT_SCHEDULED | translate"
-              class="ico-btn schedule-btn"
-              [color]="isOverdue() ? 'warn' : ''"
-              mat-icon-button
-            >
-              @if (isScheduledToday()) {
-                <mat-icon>wb_sunny</mat-icon>
-              } @else {
-                <mat-icon>today</mat-icon>
-              }
-              <div class="time-badge">
-                {{
-                  t.dueDay | localDateStr: globalTrackingIntervalService.todayDateStr()
-                }}
-              </div>
-            </button>
-          }
-          @if (hasDeadline()) {
-            <button
-              (click)="openDeadlineDialog($event)"
-              [title]="T.F.TASK.ADDITIONAL_INFO.DEADLINE | translate"
-              class="ico-btn deadline-btn"
-              [color]="
-                isDeadlineOverdue() ? 'warn' : isDeadlineApproaching() ? 'accent' : ''
-              "
-              mat-icon-button
-            >
-              <mat-icon>flag</mat-icon>
-              <div class="time-badge">
-                @if (t.deadlineWithTime) {
-                  {{ t.deadlineWithTime | shortPlannedAt }}
-                } @else if (t.deadlineDay) {
-                  {{
-                    t.deadlineDay
-                      | localDateStr: globalTrackingIntervalService.todayDateStr()
-                  }}
-                }
-              </div>
-            </button>
-          }
+            }
+          </div>
 
-          <div>
-            @if (isShowToggleButton()) {
+          <div class="controls">
+            @if (isFirstLineHover && !isTouchActive()) {
+              <task-hover-controls
+                [isShowAddToToday]="isShowAddToToday()"
+                [isShowRemoveFromToday]="isShowRemoveFromToday()"
+                [task]="t"
+                [isCurrent]="isCurrent()"
+                [isSelected]="isSelected()"
+                class="hover-controls"
+              ></task-hover-controls>
+            }
+            @if (t.attachments?.length || t.issueAttachmentNr) {
               <button
-                (click)="toggleShowDetailPanel($event)"
-                title="{{ T.F.TASK.CMP.TOGGLE_DETAIL_PANEL | translate }}  {{
-                  kb.taskToggleDetailPanelOpen
-                    ? '[' + kb.taskToggleDetailPanelOpen + ']'
-                    : ''
-                }}"
-                class="ico-btn show-additional-info-btn"
+                (click)="toggleShowAttachments($event)"
+                [title]="T.F.TASK.CMP.TOGGLE_ATTACHMENTS | translate"
+                class="ico-btn attachment-btn"
                 color=""
                 mat-icon-button
               >
-                <mat-icon
-                  [class.updated-icon]="toggleButtonIcon() === 'update'"
-                  [color]="toggleButtonIcon() === 'update' ? 'accent' : ''"
-                >
-                  {{ toggleButtonIcon() }}
-                </mat-icon>
+                <mat-icon>attach_file</mat-icon>
               </button>
             }
+            @if (t.remindAt) {
+              <button
+                (click)="scheduleTask($event)"
+                [title]="T.F.TASK.CMP.EDIT_SCHEDULED | translate"
+                class="ico-btn schedule-btn"
+                [color]="isOverdue() ? 'warn' : ''"
+                mat-icon-button
+              >
+                <mat-icon>alarm</mat-icon>
+                <div
+                  class="time-badge"
+                  [innerHTML]="t.dueWithTime | shortPlannedAt"
+                ></div>
+              </button>
+            } @else if (t.dueWithTime) {
+              <button
+                (click)="scheduleTask($event)"
+                [title]="T.F.TASK.CMP.EDIT_SCHEDULED | translate"
+                class="ico-btn schedule-btn"
+                [color]="isOverdue() ? 'warn' : ''"
+                mat-icon-button
+              >
+                @if (isScheduledToday()) {
+                  <mat-icon>wb_sunny</mat-icon>
+                } @else {
+                  <mat-icon>schedule</mat-icon>
+                }
+                <div
+                  class="time-badge"
+                  [innerHTML]="t.dueWithTime | shortPlannedAt"
+                ></div>
+              </button>
+            } @else if (isShowDueDayBtn()) {
+              <button
+                (click)="scheduleTask($event)"
+                [title]="T.F.TASK.CMP.EDIT_SCHEDULED | translate"
+                class="ico-btn schedule-btn"
+                [color]="isOverdue() ? 'warn' : ''"
+                mat-icon-button
+              >
+                @if (isScheduledToday()) {
+                  <mat-icon>wb_sunny</mat-icon>
+                } @else {
+                  <mat-icon>today</mat-icon>
+                }
+                <div class="time-badge">
+                  {{
+                    t.dueDay | localDateStr: globalTrackingIntervalService.todayDateStr()
+                  }}
+                </div>
+              </button>
+            }
+            @if (hasDeadline()) {
+              <button
+                (click)="openDeadlineDialog($event)"
+                [title]="T.F.TASK.ADDITIONAL_INFO.DEADLINE | translate"
+                class="ico-btn deadline-btn"
+                [color]="
+                  isDeadlineOverdue() ? 'warn' : isDeadlineApproaching() ? 'accent' : ''
+                "
+                mat-icon-button
+              >
+                <mat-icon>flag</mat-icon>
+                <div class="time-badge">
+                  @if (t.deadlineWithTime) {
+                    {{ t.deadlineWithTime | shortPlannedAt }}
+                  } @else if (t.deadlineDay) {
+                    {{
+                      t.deadlineDay
+                        | localDateStr: globalTrackingIntervalService.todayDateStr()
+                    }}
+                  }
+                </div>
+              </button>
+            }
+
+            <div>
+              @if (isShowToggleButton()) {
+                <button
+                  (click)="toggleShowDetailPanel($event)"
+                  title="{{ T.F.TASK.CMP.TOGGLE_DETAIL_PANEL | translate }}  {{
+                    kb.taskToggleDetailPanelOpen
+                      ? '[' + kb.taskToggleDetailPanelOpen + ']'
+                      : ''
+                  }}"
+                  class="ico-btn show-additional-info-btn"
+                  color=""
+                  mat-icon-button
+                >
+                  <mat-icon
+                    [class.updated-icon]="toggleButtonIcon() === 'update'"
+                    [color]="toggleButtonIcon() === 'update' ? 'accent' : ''"
+                  >
+                    {{ toggleButtonIcon() }}
+                  </mat-icon>
+                </button>
+              }
+            </div>
           </div>
         </div>
-      </div>
+      }
     </div>
 
-    @if (isCurrent()) {
+    @if (!isInSubTaskList() && isCurrent()) {
       <progress-bar
         [cssClass]="'bg-accent'"
         [progress]="progress()"
@@ -229,22 +219,28 @@
     }
     @if (t.subTasks?.length) {
       <div class="sub-tasks">
-        <button
-          (click)="toggleSubTaskMode()"
-          [title]="T.F.TASK.CMP.TOGGLE_SUB_TASK_VISIBILITY | translate"
-          class="toggle-sub-tasks-btn ico-btn mat-elevation-z2"
-          color=""
-          mat-mini-fab
-        >
-          @if (t._hideSubTasksMode === ShowSubTasksMode.HideAll) {
-            <mat-icon>add</mat-icon>
-          } @else {
-            <mat-icon
-              [class.isHideDoneTasks]="t._hideSubTasksMode === ShowSubTasksMode.HideDone"
-              >remove
-            </mat-icon>
-          }
-        </button>
+        @if (!t.isDone) {
+          <button
+            (click)="toggleSubTaskMode()"
+            [title]="T.F.TASK.CMP.TOGGLE_SUB_TASK_VISIBILITY | translate"
+            class="toggle-sub-tasks-btn ico-btn mat-elevation-z2"
+            color=""
+            mat-mini-fab
+          >
+            @if (t._hideSubTasksMode === ShowSubTasksMode.HideAll) {
+              <mat-icon>add</mat-icon>
+              <span class="toggle-sub-tasks-label">展开</span>
+            } @else {
+              <mat-icon
+                [class.isHideDoneTasks]="
+                  t._hideSubTasksMode === ShowSubTasksMode.HideDone
+                "
+                >remove
+              </mat-icon>
+              <span class="toggle-sub-tasks-label">收起</span>
+            }
+          </button>
+        }
         <task-list
           [@expandInOnly]
           [isHideAll]="!!t._hideSubTasksMode"

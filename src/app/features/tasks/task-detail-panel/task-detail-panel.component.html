@@ -1,4 +1,69 @@
 <div class="wrapper">
+  <div
+    class="category-row detail-top-actions"
+    [style.--current-category-color]="currentProjectColor()"
+  >
+    <div class="category-chip-list">
+      @for (project of categoryChipProjects(); track project.id) {
+        <button
+          type="button"
+          class="category-chip"
+          [class.is-active]="project.id === task().projectId"
+          [style.--category-color]="project.theme?.primary"
+          (click)="moveToProject(project.id)"
+        >
+          {{ project.title }}
+        </button>
+      }
+      @if (!categoryChipProjects().length) {
+        <span class="category-placeholder">选择分类</span>
+      }
+      @if (isShowCategoryDropdown()) {
+        <button
+          #categoryMenuTrigger="matMenuTrigger"
+          type="button"
+          class="category-more-chip"
+          aria-label="更多分类"
+          [matMenuTriggerFor]="categoryMenu"
+        >
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+      }
+    </div>
+    <button
+      type="button"
+      class="detail-done-toggle"
+      [class.is-done]="task().isDone"
+      (click)="toggleDone()"
+      [attr.aria-pressed]="task().isDone"
+    >
+      <mat-icon>check</mat-icon>
+    </button>
+    <button
+      type="button"
+      class="detail-next-toggle"
+      aria-label="收起详情"
+      (click)="collapseParent()"
+    >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+
+  <mat-menu #categoryMenu="matMenu">
+    @for (project of visibleProjects(); track project.id) {
+      <button
+        mat-menu-item
+        (click)="moveToProject(project.id)"
+      >
+        <span
+          class="category-menu-dot"
+          [style.background]="project.theme?.primary || '#11a8aa'"
+        ></span>
+        <span>{{ project.title }}</span>
+      </button>
+    }
+  </mat-menu>
+
   <header class="task-title-wrapper">
     <task-title
       [resetToLastExternalValueTrigger]="task()"
@@ -6,58 +71,22 @@
       [value]="task().title || ''"
       class="task-title"
     ></task-title>
-    <!--    <button mat-icon-button>-->
-    <!--      <mat-icon>more_vert</mat-icon>-->
-    <!--    </button>-->
   </header>
 
-  @if (isShowSubTasksPanel()) {
-    <task-detail-item
-      (collapseParent)="collapseParent()"
-      (keyPress)="onItemKeyPress($event)"
-      [expanded]="
-        isSubTaskPanelExpandedInitially() &&
-        (task().subTasks?.length || 0) > 0 &&
-        !isDialogMode()
-      "
-      [type]="'panel'"
-      class="--content-panel --subtasks"
-    >
-      <ng-container panel-header>
-        <mat-icon class="panel-header-icon">list</mat-icon>
-        <span>{{
-          T.F.TASK.ADDITIONAL_INFO.SUB_TASKS
-            | translate: { nr: task().subTasks?.length || 0 }
-        }}</span>
-      </ng-container>
-      <ng-container panel-content>
-        @if (task().subTasks && task().subTasks.length) {
-          <div class="sub-tasks">
-            @if (task().subTasks?.length) {
-              <task-list
-                [@expand]
-                [isHideAll]="!!task()._hideSubTasksMode"
-                [isHideDone]="task()._hideSubTasksMode === ShowSubTasksMode.HideDone"
-                [listModelId]="task().id || ''"
-                [parentId]="task().id || ''"
-                [tasks]="task().subTasks || []"
-                listId="SUB"
-              ></task-list>
-            }
-          </div>
-        }
-        <div class="add-btn-wrapper">
-          <button
-            (click)="addSubTask()"
-            mat-button
-          >
-            <mat-icon>add</mat-icon>
-            <span>{{ T.F.TASK.ADDITIONAL_INFO.ADD_SUB_TASK | translate }}</span>
-          </button>
-        </div>
-      </ng-container>
-    </task-detail-item>
-  }
+  <section class="detail-section detail-description">
+    <div class="detail-inline-input-row">
+      <mat-icon>chat_bubble_outline</mat-icon>
+      <input
+        class="detail-inline-input"
+        type="text"
+        [value]="task().notes || ''"
+        placeholder="添加描述"
+        (blur)="changeTaskNotesFromInput($event)"
+        (keydown.enter)="submitDescriptionInput($event)"
+      />
+    </div>
+  </section>
+
   @if (task().parentId) {
     <task-detail-item
       (collapseParent)="collapseParent()"
@@ -77,39 +106,10 @@
       </ng-container>
     </task-detail-item>
   }
-  @if (showTimeEstimate()) {
-    <task-detail-item
-      (collapseParent)="collapseParent()"
-      (editActionTriggered)="estimateTime()"
-      (keyPress)="onItemKeyPress($event)"
-      [inputIcon]="'edit'"
-      class="input-item --advanced-meta --estimate"
-    >
-      <ng-container input-title>
-        <mat-icon>timer</mat-icon>
-        <span>{{ T.F.TASK.ADDITIONAL_INFO.TIME | translate }}</span>
-      </ng-container>
-      <ng-container input-value>
-        <span class="time-val">
-          <span [innerHTML]="task().timeSpent || 0 | msToString"></span>
-        </span>
-        <span class="separator">/</span>
-        <span
-          [innerHTML]="task().timeEstimate || 0 | msToString"
-          class="time-val"
-        ></span>
-        <ng-container input-additional>
-          <progress-bar [progress]="progress()"></progress-bar>
-        </ng-container>
-      </ng-container>
-    </task-detail-item>
-  }
   <task-detail-item
     (collapseParent)="collapseParent()"
-    (editActionTriggered)="scheduleTask()"
     (keyPress)="onItemKeyPress($event)"
-    [inputIcon]="task().dueWithTime || task().dueDay ? 'edit' : 'add'"
-    class="input-item --primary-meta"
+    class="input-item --primary-meta --schedule"
     [class.color-warn]="isOverdue()"
   >
     <ng-container input-title>
@@ -117,111 +117,122 @@
       <span>{{ scheduleLabelKey() | translate }}</span>
     </ng-container>
     <ng-container input-value>
-      @if (task().dueWithTime) {
+      @if (detailTask().dueWithTime) {
         <div
           class="reminder-value"
           matTooltipPosition="left"
         >
-          {{ task().dueWithTime | localeDate: 'short' }}
+          {{ detailTask().dueWithTime | localeDate: 'short' }}
         </div>
       }
-      @if (task().dueDay) {
-        <div class="reminder-value">
-          @if (isPlannedForTodayDay()) {
-            <mat-icon>wb_sunny</mat-icon>
-            {{ T.G.TODAY_TAG_TITLE | translate }}
-          } @else {
-            {{ task().dueDay | localeDate: 'shortDate' }}
-          }
-        </div>
-      }
-      @if (task().dueWithTime || task().dueDay) {
-        <button
-          mat-icon-button
-          class="quick-chip"
-          (click)="unscheduleTask($event)"
-          [matTooltip]="T.F.TASK.CMP.UNSCHEDULE_TASK | translate"
-        >
-          <mat-icon>event_busy</mat-icon>
-        </button>
-      }
+      <button
+        type="button"
+        class="detail-date-chip"
+        [class.is-active]="!detailTask().dueDay && !detailTask().dueWithTime"
+        (click)="$event.stopPropagation(); clearDateToInbox()"
+      >
+        没有日期
+      </button>
+      <button
+        type="button"
+        class="detail-date-chip"
+        [class.is-active]="isPlannedForTodayDay()"
+        (click)="$event.stopPropagation(); planForToday()"
+      >
+        今天
+      </button>
+      <button
+        type="button"
+        class="detail-date-chip"
+        [class.is-active]="isPlannedForTomorrowDay()"
+        (click)="$event.stopPropagation(); planForTomorrow()"
+      >
+        明天
+      </button>
+      <button
+        type="button"
+        class="detail-date-chip --choose"
+        [class.is-active]="isPlannedForCustomDate()"
+        (click)="$event.stopPropagation(); scheduleTask()"
+      >
+        {{ customDateChipLabel() }}
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
     </ng-container>
   </task-detail-item>
   <task-detail-item
     (collapseParent)="collapseParent()"
-    (editActionTriggered)="openDeadlineDialog()"
+    (editActionTriggered)="openReminderTimeDialog()"
     (keyPress)="onItemKeyPress($event)"
-    [inputIcon]="task().deadlineWithTime || task().deadlineDay ? 'edit' : 'add'"
-    class="input-item --primary-meta"
-    [class.color-warn]="isDeadlineOverdue()"
+    class="input-item --primary-meta --reminder"
   >
     <ng-container input-title>
-      <mat-icon>flag</mat-icon>
-      <span>{{ deadlineLabelKey() | translate }}</span>
+      <mat-icon>alarm</mat-icon>
+      @if (!detailTask().remindAt) {
+        <span>添加提醒</span>
+      }
     </ng-container>
     <ng-container input-value>
-      @if (task().deadlineWithTime) {
+      @if (detailTask().remindAt) {
         <div class="reminder-value">
-          {{ task().deadlineWithTime | localeDate: 'short' }}
+          提醒时间 {{ detailTask().remindAt | localeDate: 'HH:mm' }}
         </div>
-      } @else if (task().deadlineDay) {
-        <div class="reminder-value">
-          {{ task().deadlineDay | localDateStr: '' }}
-        </div>
-      }
-      @if (task().deadlineWithTime || task().deadlineDay) {
-        <button
-          mat-icon-button
-          class="quick-chip"
-          (click)="removeDeadline($event)"
-          [matTooltip]="T.F.TASK.CMP.REMOVE_DEADLINE | translate"
-        >
-          <mat-icon>close</mat-icon>
-        </button>
       }
     </ng-container>
   </task-detail-item>
-
-  <task-detail-item
-    #noteWrapperElRef
-    (collapseParent)="collapseParent()"
-    (editActionTriggered)="panelState.isFocusNotes.set(true)"
-    (keyPress)="onItemKeyPress($event)"
-    [expanded]="isExpandedNotesPanel() && !isDialogMode()"
-    [type]="'panel'"
-    class="--content-panel --notes"
-  >
-    <ng-container panel-header>
-      @if (isMarkdownChecklist()) {
-        <mat-icon>checklist</mat-icon>
-        Checklist
-        <!-- -->
-      } @else {
-        @if (task().notes) {
-          <mat-icon>chat</mat-icon>
+  @if (isShowAddToToday()) {
+    <task-detail-item
+      (collapseParent)="collapseParent()"
+      (editActionTriggered)="addToMyDay()"
+      (keyPress)="onItemKeyPress($event)"
+      [inputIcon]="'add'"
+      class="input-item --primary-meta --today-action"
+    >
+      <ng-container input-title>
+        <mat-icon>wb_sunny</mat-icon>
+        <span>{{ T.F.TASK.CMP.ADD_TO_MY_DAY | translate }}</span>
+      </ng-container>
+      <ng-container input-value>
+        <span class="today-action-hint">{{ T.G.OVERDUE | translate }}</span>
+      </ng-container>
+    </task-detail-item>
+  }
+  @if (task().deadlineWithTime || task().deadlineDay) {
+    <task-detail-item
+      (collapseParent)="collapseParent()"
+      (editActionTriggered)="openDeadlineDialog()"
+      (keyPress)="onItemKeyPress($event)"
+      [inputIcon]="task().deadlineWithTime || task().deadlineDay ? 'edit' : 'add'"
+      class="input-item --primary-meta --deadline"
+      [class.color-warn]="isDeadlineOverdue()"
+    >
+      <ng-container input-title>
+        <mat-icon>flag</mat-icon>
+        <span>{{ deadlineLabelKey() | translate }}</span>
+      </ng-container>
+      <ng-container input-value>
+        @if (task().deadlineWithTime) {
+          <div class="reminder-value">
+            {{ task().deadlineWithTime | localeDate: 'short' }}
+          </div>
+        } @else if (task().deadlineDay) {
+          <div class="reminder-value">
+            {{ task().deadlineDay | localDateStr: '' }}
+          </div>
         }
-        @if (!task().notes) {
-          <mat-icon>chat_bubble_outline</mat-icon>
+        @if (task().deadlineWithTime || task().deadlineDay) {
+          <button
+            mat-icon-button
+            class="quick-chip"
+            (click)="removeDeadline($event)"
+            [matTooltip]="T.F.TASK.CMP.REMOVE_DEADLINE | translate"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
         }
-        <span>{{ T.F.TASK.ADDITIONAL_INFO.NOTES | translate }}</span>
-      }
-    </ng-container>
-
-    <ng-container panel-content>
-      <inline-markdown
-        (blur)="panelState.isFocusNotes.set(false)"
-        (blurred)="panelState.isFocusNotes.set(false)"
-        (changed)="changeTaskNotes($event); panelState.isFocusNotes.set(false)"
-        (keyboardUnToggle)="focusItem(noteWrapperElRef)"
-        [isFocus]="panelState.isFocusNotes()"
-        [isShowControls]="true"
-        [isShowChecklistToggle]="true"
-        [isDefaultText]="!task().notes"
-        [model]="task().notes || defaultTaskNotes()"
-        [taskId]="task().id"
-      ></inline-markdown>
-    </ng-container>
-  </task-detail-item>
+      </ng-container>
+    </task-detail-item>
+  }
 
   @if (hasAttachments()) {
     <task-detail-item
@@ -246,11 +257,11 @@
           ></task-attachment-list>
           <div class="add-btn-wrapper">
             <button
-              (click)="addAttachment()"
+              (click)="addAttachment(localAttachmentInput)"
               mat-button
             >
               <mat-icon>add</mat-icon>
-              <span>{{ T.F.TASK.ADDITIONAL_INFO.ADD_ATTACHMENT | translate }}</span>
+              <span>上传附件</span>
             </button>
           </div>
         </div>
@@ -260,82 +271,172 @@
   @if (!hasAttachments()) {
     <task-detail-item
       (collapseParent)="collapseParent()"
-      (editActionTriggered)="addAttachment()"
+      (editActionTriggered)="addAttachment(localAttachmentInput)"
       (keyPress)="onItemKeyPress($event)"
       [inputIcon]="'add'"
       class="input-item --content-panel --attachments"
     >
       <ng-container input-title>
         <mat-icon>attachment</mat-icon>
-        <span>{{ T.F.TASK.ADDITIONAL_INFO.ADD_ATTACHMENT | translate }}</span>
+        <span>上传附件</span>
       </ng-container>
       <ng-container input-value></ng-container>
     </task-detail-item>
   }
-  @if (!task().parentId && !task().issueId) {
+  @if (isShowSubTasksPanel()) {
+    <section class="detail-section detail-subtasks">
+      @if (task().subTasks?.length) {
+        <div class="todo-subtask-list">
+          @for (subTask of task().subTasks || []; track subTask.id) {
+            <div class="todo-subtask-card">
+              <button
+                type="button"
+                class="todo-subtask-done"
+                [class.is-done]="subTask.isDone"
+                (click)="toggleSubTaskDone(subTask, $event)"
+                aria-label="完成子任务"
+              >
+                <mat-icon>check</mat-icon>
+              </button>
+              <task-title
+                [resetToLastExternalValueTrigger]="subTask"
+                [readonly]="false"
+                (valueEdited)="
+                  updateSubTaskTitleIfChanged(
+                    subTask.id,
+                    $event.wasChanged,
+                    $event.newVal
+                  )
+                "
+                [value]="subTask.title || ''"
+                class="todo-subtask-title"
+              ></task-title>
+              <button
+                type="button"
+                class="todo-subtask-delete"
+                (click)="deleteSubTask(subTask, $event)"
+                aria-label="删除子任务"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      <div
+        class="detail-inline-input-row --subtask-input"
+        (click)="focusSubTaskInput()"
+      >
+        <mat-icon>add</mat-icon>
+        <input
+          #subTaskInput
+          class="detail-inline-input"
+          type="text"
+          [placeholder]="'添加子任务 ' + ((task().subTasks?.length || 0) + 1) + '/20'"
+          (keydown.enter)="addSubTaskFromInput(subTaskInput, $event)"
+        />
+      </div>
+    </section>
+  }
+  @if (showTimeEstimate()) {
     <task-detail-item
       (collapseParent)="collapseParent()"
-      (editActionTriggered)="editTaskRepeatCfg()"
+      (editActionTriggered)="estimateTime()"
       (keyPress)="onItemKeyPress($event)"
-      [inputIcon]="task().repeatCfgId ? 'edit' : 'add'"
-      class="input-item --primary-meta"
+      [inputIcon]="'edit'"
+      class="input-item --advanced-meta --estimate"
     >
       <ng-container input-title>
-        <mat-icon svgIcon="repeat"></mat-icon>
-        <span>{{ T.F.TASK.ADDITIONAL_INFO.REPEAT | translate }}</span>
+        <mat-icon>error_outline</mat-icon>
+        <span>工作量</span>
       </ng-container>
       <ng-container input-value>
-        @if (repeatCfgLabel()) {
-          <div
-            class="reminder-value"
-            matTooltipPosition="left"
-          >
-            {{ repeatCfgLabel() }}
-          </div>
-        }
+        <div class="workload-chip-group">
+          @for (preset of workloadPresets; track preset.id) {
+            <button
+              type="button"
+              class="workload-chip"
+              [class.is-active]="activeWorkloadPresetId() === preset.id"
+              [class.--strong]="preset.id === 'hard'"
+              (click)="setWorkloadPreset(preset, $event)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+        </div>
       </ng-container>
     </task-detail-item>
   }
+  <input
+    #localAttachmentInput
+    type="file"
+    class="visually-hidden-file-input"
+    (change)="onLocalFileSelected($event)"
+  />
 
-  <task-detail-item
-    #tagEditDetailItemElRef
-    (collapseParent)="collapseParent()"
-    (keyPress)="onItemKeyPress($event)"
-    (editActionTriggered)="tagEditElRef.focusInput()"
-    type="fullSizeInput"
-    class="input-item --primary-meta --tags"
-  >
-    <ng-container input-title>
-      <mat-icon>style</mat-icon>
-    </ng-container>
-    <ng-container input-value>
-      <tag-edit
-        #tagEditElRef
-        [task]="task()"
-        [tagIds]="task().tagIds || []"
-        (escapePress)="tagEditDetailItemElRef.focusEl()"
-      ></tag-edit>
-    </ng-container>
-  </task-detail-item>
-
-  <div class="date-info">
-    <div
-      class="edit-date-info"
-      [title]="T.G.EDIT | translate"
-      (click)="editCreated()"
+  <section class="detail-bottom-actions">
+    <button
+      type="button"
+      aria-label="循环"
+      (click)="editTaskRepeatCfg()"
     >
-      Created on {{ task().created | localeDate: 'short' }}
-    </div>
-    @if (task().doneOn) {
-      <div
-        class="edit-date-info"
-        [title]="T.G.EDIT | translate"
-        (click)="editCompleted()"
-      >
-        Completed on {{ task().doneOn | localeDate: 'short' }}
-      </div>
-    }
-  </div>
+      <mat-icon svgIcon="repeat"></mat-icon>
+    </button>
+    <button
+      type="button"
+      aria-label="删除"
+      (click)="deleteTask()"
+    >
+      <mat-icon>delete</mat-icon>
+    </button>
+    <button
+      type="button"
+      aria-label="更多"
+      [matMenuTriggerFor]="detailMoreMenu"
+    >
+      <mat-icon>more_horiz</mat-icon>
+    </button>
+  </section>
+
+  <mat-menu #detailMoreMenu="matMenu">
+    <button
+      mat-menu-item
+      (click)="planForToday()"
+    >
+      <mat-icon>today</mat-icon>
+      <span>设为今天</span>
+    </button>
+    <button
+      mat-menu-item
+      (click)="planForTomorrow()"
+    >
+      <mat-icon>event</mat-icon>
+      <span>设为明天</span>
+    </button>
+    <button
+      mat-menu-item
+      (click)="clearDateToInbox()"
+    >
+      <mat-icon>inbox</mat-icon>
+      <span>移入待办箱</span>
+    </button>
+    <button
+      mat-menu-item
+      (click)="duplicateTask()"
+    >
+      <mat-icon>content_copy</mat-icon>
+      <span>复制待办</span>
+    </button>
+    <button
+      mat-menu-item
+      class="warn-menu-item"
+      (click)="deleteTask()"
+    >
+      <mat-icon>delete</mat-icon>
+      <span>删除待办</span>
+    </button>
+  </mat-menu>
 </div>
 
 @if (panelState.isDragOver()) {

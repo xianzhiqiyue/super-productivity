@@ -105,6 +105,7 @@ describe('WorkViewComponent', () => {
                 return activeWorkContextId;
               },
               undoneTasks$: of([]),
+              activeWorkContextTitle$: of(''),
               todayRemainingInProject$: of(0),
               estimateRemainingToday$: of(0),
               workingToday$: of(0),

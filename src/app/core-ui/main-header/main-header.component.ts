@@ -30,9 +30,7 @@ import { SimpleCounterButtonComponent } from '../../features/simple-counter/simp
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { LongPressDirective } from '../../ui/longpress/longpress.directive';
 import { isOnline$ } from '../../util/is-online';
-import { Store } from '@ngrx/store';
 import { DataInitStateService } from '../../core/data-init/data-init-state.service';
-import { showFocusOverlay } from '../../features/focus-mode/store/focus-mode.actions';
 import { SyncStatus } from '../../op-log/sync-exports';
 import { PluginHeaderBtnsComponent } from '../../plugins/ui/plugin-header-btns.component';
 import { PluginSidePanelBtnsComponent } from '../../plugins/ui/plugin-side-panel-btns.component';
@@ -40,14 +38,9 @@ import { PageTitleComponent } from './page-title/page-title.component';
 import { PlayButtonComponent } from './play-button/play-button.component';
 import { DesktopPanelButtonsComponent } from './desktop-panel-buttons/desktop-panel-buttons.component';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MetricService } from '../../features/metric/metric.service';
-import { DateService } from '../../core/date/date.service';
 import { UserProfileButtonComponent } from '../../features/user-profile/user-profile-button/user-profile-button.component';
-import { FocusButtonComponent } from './focus-button/focus-button.component';
 import { UserProfileService } from '../../features/user-profile/user-profile.service';
 import { FocusModeService } from '../../features/focus-mode/focus-mode.service';
-
-const DEFAULT_FOCUS_FOOTER_DURATION = 25 * 60 * 1000;
 
 @Component({
   selector: 'main-header',
@@ -68,7 +61,6 @@ const DEFAULT_FOCUS_FOOTER_DURATION = 25 * 60 * 1000;
     PlayButtonComponent,
     DesktopPanelButtonsComponent,
     UserProfileButtonComponent,
-    FocusButtonComponent,
   ],
 })
 export class MainHeaderComponent implements OnDestroy {
@@ -82,10 +74,7 @@ export class MainHeaderComponent implements OnDestroy {
   readonly globalConfigService = inject(GlobalConfigService);
   private readonly _snackService = inject(SnackService);
   private readonly _router = inject(Router);
-  private readonly _store = inject(Store);
   private readonly _configService = inject(GlobalConfigService);
-  private readonly _metricService = inject(MetricService);
-  private readonly _dateService = inject(DateService);
   private readonly _dataInitStateService = inject(DataInitStateService);
   private readonly _focusModeService = inject(FocusModeService);
 
@@ -159,29 +148,6 @@ export class MainHeaderComponent implements OnDestroy {
     this.globalConfigService.cfg$.pipe(map((cfg) => cfg?.focusMode)),
   );
   isOnline = toSignal(isOnline$);
-  focusSummaryToday = computed(() =>
-    this._metricService.getFocusSummaryForDay(this._dateService.todayStr()),
-  );
-  readonly isReferenceScheduleFooter = computed(
-    () => this.showDesktopButtons() && this.isScheduleRoute(),
-  );
-  readonly focusHarvestToday = computed(() => this.focusSummaryToday()?.count ?? 0);
-  readonly focusFooterStatusLabel = computed(() => {
-    if (this._focusModeService.isSessionPaused()) {
-      return '已暂停';
-    }
-    if (this._focusModeService.isSessionRunning()) {
-      return '专注中';
-    }
-    return '待开始';
-  });
-  readonly focusFooterTimeLabel = computed(() => {
-    const duration = this._focusModeService.isSessionRunning()
-      ? this._focusModeService.timeRemaining()
-      : (this._focusModeService.pomodoroConfig()?.duration ??
-        DEFAULT_FOCUS_FOOTER_DURATION);
-    return this._formatMinuteClock(duration);
-  });
   readonly isTimeTrackingEnabled = computed(() => {
     return this.globalConfigService.appFeatures().isTimeTrackingEnabled;
   });
@@ -193,9 +159,6 @@ export class MainHeaderComponent implements OnDestroy {
       return true;
     }
     return !!this.currentTaskId() || this._focusModeService.isSessionRunning();
-  });
-  readonly isFocusModeEnabled = computed(() => {
-    return this.globalConfigService.appFeatures().isFocusModeEnabled;
   });
   readonly isSyncIconEnabled = computed(() => {
     return this.globalConfigService.appFeatures().isSyncIconEnabled;
@@ -261,10 +224,6 @@ export class MainHeaderComponent implements OnDestroy {
 
   isCounterRunning(counters: SimpleCounter[]): boolean {
     return !!(counters && counters.find((counter) => counter.isOn));
-  }
-
-  enableFocusMode(): void {
-    this._store.dispatch(showFocusOverlay());
   }
 
   get kb(): KeyboardConfig {

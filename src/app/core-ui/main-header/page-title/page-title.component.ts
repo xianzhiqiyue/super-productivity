@@ -92,17 +92,24 @@ import { KeyboardConfig } from '../../../features/config/keyboard-config.model';
 
       .page-title {
         font-size: 14px;
+        color: #4f4f4f;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
         max-width: 100%;
         cursor: pointer;
-        border-radius: var(--card-border-radius);
-        padding: var(--s-half) var(--s);
+        border-radius: 4px;
+        padding: 5px 8px;
+        line-height: 20px;
 
         @media (min-width: 600px) {
-          padding-left: var(--s);
-          padding-right: var(--s);
+          padding-left: 8px;
+          padding-right: 8px;
+        }
+
+        &:hover {
+          background: #f2f7f7;
+          color: #009092;
         }
 
         &:focus {

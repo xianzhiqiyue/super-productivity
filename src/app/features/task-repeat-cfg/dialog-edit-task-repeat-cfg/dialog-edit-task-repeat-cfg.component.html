@@ -1,107 +1,109 @@
 <form
   (submit)="$event.preventDefault(); save()"
-  class="dialog-help-wrapper"
+  class="todo-repeat-dialog"
 >
   <h1 mat-dialog-title>
-    <mat-icon>repeat</mat-icon>
-    {{
-      isEdit()
-        ? (T.F.TASK_REPEAT.D_EDIT.EDIT | translate)
-        : (T.F.TASK_REPEAT.D_EDIT.ADD | translate)
-    }}
+    <span>{{ isEdit() ? '编辑循环' : '新建循环' }}</span>
+    <button
+      type="button"
+      class="repeat-close-btn"
+      aria-label="关闭"
+      (click)="close()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
   </h1>
 
   <mat-dialog-content>
-    @if (repeatCfgId(); as cfgId) {
-      <collapsible
-        [title]="T.F.TASK_REPEAT.D_EDIT.HEATMAP_LABEL | translate"
-        icon="bar_chart"
-        (isExpandedChange)="isHeatmapExpanded = $event"
-      >
-        @if (isHeatmapExpanded) {
-          <repeat-task-heatmap [repeatCfgId]="cfgId" />
-        }
-      </collapsible>
-    }
-
-    <div class="form-wrapper">
-      <formly-form
-        (modelChange)="repeatCfg.set($event)"
-        [form]="formGroup1()"
-        [fields]="essentialFormFields()"
-        [model]="repeatCfg()"
-      ></formly-form>
-
-      <collapsible [title]="T.F.TASK_REPEAT.D_EDIT.ADVANCED_CFG | translate">
-        <chip-list-input
-          (addItem)="addTag($event)"
-          (addNewItem)="addNewTag($event)"
-          (removeItem)="removeTag($event)"
-          [label]="T.F.TASK_REPEAT.D_EDIT.TAG_LABEL | translate"
-          [model]="repeatCfg().tagIds"
-          [suggestions]="tagSuggestions()"
-        ></chip-list-input>
-
-        <formly-form
-          (modelChange)="repeatCfg.set($event)"
-          [form]="formGroup2()"
-          [fields]="advancedFormFields()"
-          [model]="repeatCfg()"
-        ></formly-form>
-      </collapsible>
+    <div class="repeat-section">
+      <label class="repeat-label">开始日期</label>
+      <input
+        class="repeat-date-input"
+        type="date"
+        [value]="repeatCfg().startDate"
+        (change)="setStartDate($event)"
+      />
     </div>
+
+    <div class="repeat-section">
+      <label class="repeat-label">重复频率</label>
+      <div class="repeat-chip-grid">
+        @for (option of quickOptions; track option.value) {
+          <button
+            type="button"
+            class="repeat-chip"
+            [class.is-active]="repeatCfg().quickSetting === option.value"
+            (click)="setQuickSetting(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (repeatCfg().quickSetting === 'CUSTOM') {
+      <div class="repeat-section repeat-custom-row">
+        <label class="repeat-label">每</label>
+        <input
+          class="repeat-number-input"
+          type="number"
+          min="1"
+          [value]="repeatCfg().repeatEvery"
+          (change)="setRepeatEvery($event)"
+        />
+        <select
+          class="repeat-select"
+          [value]="repeatCfg().repeatCycle"
+          (change)="setRepeatCycle($event)"
+        >
+          <option value="DAILY">天</option>
+          <option value="WEEKLY">周</option>
+          <option value="MONTHLY">月</option>
+          <option value="YEARLY">年</option>
+        </select>
+      </div>
+
+      @if (repeatCfg().repeatCycle === 'WEEKLY') {
+        <div class="repeat-weekday-row">
+          @for (day of weekdayOptions; track day.key) {
+            <button
+              type="button"
+              class="weekday-chip"
+              [class.is-active]="repeatCfg()[day.key]"
+              (click)="toggleWeekday(day.key)"
+            >
+              {{ day.label }}
+            </button>
+          }
+        </div>
+      }
+    }
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button
-      (click)="close()"
-      [attr.aria-label]="T.G.CANCEL | translate"
-      class="icon-on-small"
-      color="primary"
-      mat-button
-      type="button"
-    >
-      <mat-icon class="show-on-small">close</mat-icon>
-      <span class="hide-on-small">{{ T.G.CANCEL | translate }}</span>
-    </button>
-
     @if (isEdit()) {
-      @if (canRemoveInstance()) {
-        <button
-          (click)="deleteInstance()"
-          [attr.aria-label]="skipInstanceButtonText()"
-          class="icon-on-small"
-          color="primary"
-          mat-stroked-button
-          type="button"
-        >
-          <mat-icon>event_busy</mat-icon>
-          <span class="hide-on-small">{{ skipInstanceButtonText() }}</span>
-        </button>
-      }
       <button
-        (click)="remove()"
-        [attr.aria-label]="T.G.REMOVE | translate"
-        class="icon-on-small"
-        color="warn"
-        mat-stroked-button
         type="button"
+        mat-button
+        class="repeat-remove-btn"
+        (click)="remove()"
       >
-        <mat-icon>delete_forever</mat-icon>
-        <span class="hide-on-small">{{ T.G.REMOVE | translate }}</span>
+        删除循环
       </button>
     }
-
     <button
-      [disabled]="!formGroup1().valid || !formGroup2().valid || isLoading()"
-      [attr.aria-label]="T.G.SAVE | translate"
-      class="icon-on-small"
-      color="primary"
-      mat-raised-button
-      type="submit"
+      type="button"
+      mat-button
+      (click)="close()"
     >
-      <mat-icon>save</mat-icon>
-      <span class="hide-on-small">{{ T.G.SAVE | translate }}</span>
+      取消
+    </button>
+    <button
+      type="submit"
+      mat-flat-button
+      color="primary"
+    >
+      确定
     </button>
   </mat-dialog-actions>
 </form>

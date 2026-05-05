@@ -18,6 +18,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { TaskRepeatCfgService } from '../task-repeat-cfg.service';
 import {
   DEFAULT_TASK_REPEAT_CFG,
+  RepeatQuickSetting,
   TaskRepeatCfg,
   TaskRepeatCfgCopy,
 } from '../task-repeat-cfg.model';
@@ -88,6 +89,23 @@ export class DialogEditTaskRepeatCfgComponent {
 
   T: typeof T = T;
   isHeatmapExpanded = false;
+  quickOptions: { value: RepeatQuickSetting; label: string }[] = [
+    { value: 'DAILY', label: '每天' },
+    { value: 'MONDAY_TO_FRIDAY', label: '工作日' },
+    { value: 'WEEKLY_CURRENT_WEEKDAY', label: '每周' },
+    { value: 'MONTHLY_CURRENT_DATE', label: '每月' },
+    { value: 'YEARLY_CURRENT_DATE', label: '每年' },
+    { value: 'CUSTOM', label: '自定义' },
+  ];
+  weekdayOptions: { key: keyof TaskRepeatCfgCopy; label: string }[] = [
+    { key: 'monday', label: '一' },
+    { key: 'tuesday', label: '二' },
+    { key: 'wednesday', label: '三' },
+    { key: 'thursday', label: '四' },
+    { key: 'friday', label: '五' },
+    { key: 'saturday', label: '六' },
+    { key: 'sunday', label: '日' },
+  ];
 
   repeatCfgInitial = signal<TaskRepeatCfgCopy | undefined>(undefined);
   repeatCfg = signal<Omit<TaskRepeatCfgCopy, 'id'> | TaskRepeatCfg>(
@@ -179,7 +197,7 @@ export class DialogEditTaskRepeatCfgComponent {
             this._globalConfigService.cfg()?.reminder.defaultTaskRemindOption ??
             DEFAULT_GLOBAL_CONFIG.reminder.defaultTaskRemindOption!)
           : undefined,
-        shouldInheritSubtasks: this._data.task.subTaskIds.length > 0,
+        shouldInheritSubtasks: false,
         title: this._data.task.title,
         notes: this._data.task.notes || undefined,
         tagIds: unique(this._data.task.tagIds),
@@ -271,7 +289,11 @@ export class DialogEditTaskRepeatCfgComponent {
       }
     }
 
-    const finalRepeatCfg = this.repeatCfg();
+    const finalRepeatCfg = {
+      ...this.repeatCfg(),
+      shouldInheritSubtasks: false,
+      subTaskTemplates: [],
+    };
 
     if (this.isEdit()) {
       const initial = this.repeatCfgInitial();
@@ -308,6 +330,40 @@ export class DialogEditTaskRepeatCfgComponent {
       exists((currentRepeatCfg as TaskRepeatCfg).id),
     );
     this.close();
+  }
+
+  setQuickSetting(quickSetting: RepeatQuickSetting): void {
+    const updatesForQuickSetting = getQuickSettingUpdates(
+      quickSetting,
+      this.repeatCfg().startDate
+        ? dateStrToUtcDate(this.repeatCfg().startDate!)
+        : undefined,
+    );
+    this.repeatCfg.update((cfg) => ({
+      ...cfg,
+      quickSetting,
+      ...(updatesForQuickSetting || {}),
+    }));
+  }
+
+  setStartDate(ev: Event): void {
+    const startDate = (ev.target as HTMLInputElement).value;
+    this.repeatCfg.update((cfg) => ({ ...cfg, startDate }));
+  }
+
+  setRepeatEvery(ev: Event): void {
+    const repeatEvery = Math.max(1, Number((ev.target as HTMLInputElement).value) || 1);
+    this.repeatCfg.update((cfg) => ({ ...cfg, repeatEvery }));
+  }
+
+  setRepeatCycle(ev: Event): void {
+    const repeatCycle = (ev.target as HTMLSelectElement)
+      .value as TaskRepeatCfgCopy['repeatCycle'];
+    this.repeatCfg.update((cfg) => ({ ...cfg, repeatCycle }));
+  }
+
+  toggleWeekday(key: keyof TaskRepeatCfgCopy): void {
+    this.repeatCfg.update((cfg) => ({ ...cfg, [key]: !cfg[key] }));
   }
 
   deleteInstance(): void {

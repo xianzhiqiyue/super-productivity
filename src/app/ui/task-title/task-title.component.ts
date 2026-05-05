@@ -90,11 +90,13 @@ export class TaskTitleComponent implements OnDestroy {
     newVal: string;
     wasChanged: boolean;
     blurEvent?: FocusEvent;
+    submitTrigger?: 'enter' | 'blur';
   }>();
 
   private readonly _isFocused = signal(false);
   private readonly _isEditing = signal(false);
   private _focusTimeoutId: number | undefined;
+  private _submitTrigger: 'enter' | 'blur' = 'blur';
 
   updateMentionListShown(isShown: boolean): void {
     // use setTimeout to ensure blur event order doesn't interfere with mention selection
@@ -178,6 +180,7 @@ export class TaskTitleComponent implements OnDestroy {
   blurred(event?: FocusEvent): void {
     this._isFocused.set(false);
     this._submit(event);
+    this._submitTrigger = 'blur';
     this._endEditing();
   }
 
@@ -192,6 +195,7 @@ export class TaskTitleComponent implements OnDestroy {
     } else if (ev.key === 'Enter') {
       // if mention list is open, Enter selects from list - don't blur
       if (!this._isMentionListShown()) {
+        this._submitTrigger = 'enter';
         this._forceBlur();
         ev.preventDefault();
       }
@@ -271,6 +275,7 @@ export class TaskTitleComponent implements OnDestroy {
       newVal: cleanVal,
       wasChanged: cleanVal !== previousValue,
       blurEvent,
+      submitTrigger: this._submitTrigger,
     });
   }
 

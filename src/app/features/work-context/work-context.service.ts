@@ -47,6 +47,7 @@ import {
   selectActiveWorkContext,
   selectDoneBacklogTaskIdsForActiveContext,
   selectDoneTaskIdsForActiveContext,
+  selectInboxTaskIds,
   selectStartableTasksForActiveContext,
   selectTrackableTasksForActiveContext,
 } from './store/work-context.selectors';
@@ -195,12 +196,18 @@ export class WorkContextService {
   );
 
   inboxWorkContext$: Observable<WorkContext> = this._isAllDataLoaded$.pipe(
-    concatMap(() => this._store$.select(selectProjectById, { id: INBOX_PROJECT.id })),
-    filter((p): p is Project => !!p),
+    concatMap(() =>
+      combineLatest([
+        this._store$.select(selectProjectById, { id: INBOX_PROJECT.id }),
+        this._store$.select(selectInboxTaskIds),
+      ]),
+    ),
+    filter((value): value is [Project, string[]] => !!value[0]),
     map(
-      (inboxWorkContext) =>
+      ([inboxWorkContext, inboxTaskIds]) =>
         ({
           ...inboxWorkContext,
+          taskIds: inboxTaskIds,
           type: WorkContextType.TAG,
           routerLink: `tag/${inboxWorkContext.id}`,
           // TODO get pinned noteIds

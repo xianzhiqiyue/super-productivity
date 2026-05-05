@@ -60,36 +60,38 @@ mat-dialog-content {
 
 .press-enter-msg {
   text-align: center;
-  font-weight: bold;
+  color: #4a4a4a;
+  font-size: 12px;
+  font-weight: 500;
   padding: var(--s-half) 12px;
   position: absolute;
   left: 50%;
   z-index: 11;
-  box-shadow: var(--whiteframe-shadow-1dp);
-  border-radius: var(--radius-md);
+  border: 1px solid #e8ecec;
+  border-radius: 8px;
   margin-top: calc(var(--s) * -1.5);
   white-space: nowrap;
   transform: translateX(-50%);
-
-  background: var(--bg-lighter);
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 
 .quick-access {
   display: flex;
-  gap: var(--s-half);
-  @include extraBorder('-bottom');
-  min-height: var(--bar-height);
-  padding: var(--s-half);
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #f0f0f0;
 
   > button {
-    min-height: var(--bar-height-small);
+    min-height: 30px;
     flex-grow: 1;
-    border-radius: var(--card-border-radius) !important;
-    padding: 0 var(--s-half);
+    border-radius: 6px !important;
+    padding: 0 8px;
     line-height: 1.2;
 
     ::ng-deep .mat-mdc-button-persistent-ripple {
-      border-radius: var(--card-border-radius) !important;
+      border-radius: 6px !important;
     }
   }
 
@@ -100,7 +102,7 @@ mat-dialog-content {
       align-items: center;
       gap: var(--s-quarter);
       min-width: 0;
-      color: var(--text-color);
+      color: #303030;
     }
 
     mat-icon {
@@ -159,4 +161,173 @@ mat-dialog-content {
 
 .time-clear-btn {
   cursor: pointer;
+}
+
+:host-context(body) {
+  width: 372px;
+  color: #303030;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+
+  ::ng-deep {
+    mat-calendar {
+      height: 336px;
+      padding: 0 12px 10px;
+      box-sizing: border-box;
+      background: #ffffff;
+    }
+
+    .mat-calendar-header {
+      padding: 6px 8px 0;
+    }
+
+    .mat-calendar-controls {
+      height: 38px;
+      margin: 0 0 4px;
+    }
+
+    .mat-calendar-period-button {
+      color: #303030;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: normal;
+    }
+
+    .mat-calendar-previous-button,
+    .mat-calendar-next-button {
+      color: #7a7f82;
+    }
+
+    .mat-calendar-table-header th {
+      color: #009092;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 28px;
+    }
+
+    .mat-calendar-body-label {
+      opacity: 0;
+      padding: 0 !important;
+    }
+
+    .mat-calendar-body-cell {
+      outline: 0;
+    }
+
+    .mat-calendar-body-cell-content {
+      width: 32px;
+      height: 32px;
+      border: 1px solid transparent !important;
+      border-radius: 4px !important;
+      color: #404040;
+      font-size: 13px;
+      line-height: 30px;
+      transition:
+        border-color 120ms ease,
+        background 120ms ease,
+        color 120ms ease;
+    }
+
+    .mat-calendar-body-today:not(.mat-calendar-body-selected) {
+      border-color: #11a8aa !important;
+      color: #008f91;
+    }
+
+    .mat-calendar-body-selected {
+      border-color: #11a8aa !important;
+      background: #eaf7f7 !important;
+      color: #008f91 !important;
+      font-weight: 700;
+    }
+
+    .mat-calendar-body-cell:hover .mat-calendar-body-cell-content,
+    .mat-calendar-body-cell:focus .mat-calendar-body-cell-content {
+      border-color: #11a8aa !important;
+      background: #f2fbfb !important;
+      outline: 0 !important;
+    }
+
+    .mat-calendar-body-disabled .mat-calendar-body-cell-content {
+      color: #c6c9ca !important;
+    }
+  }
+}
+
+:host-context(body) .quick-access {
+  gap: 4px;
+  min-height: 45px;
+  padding: 7px 8px;
+  border-bottom: 1px solid #eeeeee;
+  background: #ffffff;
+
+  > button {
+    min-width: 0;
+    min-height: 31px;
+    border-radius: 4px !important;
+    background: transparent;
+
+    &:hover,
+    &:focus {
+      background: #f2f7f7 !important;
+    }
+  }
+
+  .quick-access-btn {
+    ::ng-deep .mdc-button__label {
+      gap: 2px;
+      color: #4a4a4a;
+      font-size: 12px;
+    }
+
+    mat-icon {
+      width: 17px;
+      height: 17px;
+      color: #009092;
+      font-size: 17px;
+      line-height: 17px;
+    }
+  }
+}
+
+:host-context(body) .press-enter-msg {
+  color: #555555;
+  border-color: #e5e9e9;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+:host-context(body) ::ng-deep mat-month-view .mat-calendar-body-cell-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05 !important;
+}
+
+:host-context(body) ::ng-deep .calendar-cell-meta {
+  max-width: 34px;
+  margin-top: 1px;
+  overflow: hidden;
+  color: #9aa0a3;
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: scale(0.9);
+  transform-origin: center;
+}
+
+:host-context(body) ::ng-deep .calendar-cell-meta.is-holiday,
+:host-context(body) ::ng-deep .mat-calendar-body-selected .calendar-cell-meta {
+  color: #008f91;
+}
+
+:host-context(body) ::ng-deep .calendar-cell-meta.is-festival:not(.is-holiday) {
+  color: #d28a00;
+}
+
+:host-context(body) ::ng-deep .calendar-cell-meta.is-holiday {
+  color: #e46a3a;
 }

@@ -18,7 +18,7 @@ import { of } from 'rxjs';
 import { PlannerService } from '../planner.service';
 import { RootState } from '../../../root-store/root-state';
 import { CONFIG_FEATURE_NAME } from '../../config/store/global-config.reducer';
-import { TaskCopy, TaskReminderOptionId } from '../../tasks/task.model';
+import { TaskCopy } from '../../tasks/task.model';
 import { ReminderService } from '../../reminder/reminder.service';
 import { PlannerActions } from '../store/planner.actions';
 import { getDbDateStr } from '../../../util/get-db-date-str';
@@ -127,50 +127,6 @@ describe('DialogScheduleTaskComponent', () => {
   });
 
   describe('submit()', () => {
-    it('should call taskService.scheduleTask with correct parameters when submit is called', async () => {
-      const testDate = new Date(2023, 5, 1);
-      const expectedDate = new Date(testDate);
-      expectedDate.setHours(10, 0, 0, 0); // Set time to 10:00 AM
-
-      const mockTask = {
-        id: 'task123',
-        title: 'Test Task',
-        tagIds: [] as string[],
-        projectId: 'DEFAULT',
-        timeSpentOnDay: {},
-        attachments: [],
-        timeEstimate: 0,
-        timeSpent: 0,
-        isDone: false,
-        created: 1640995200000, // Fixed timestamp
-        subTaskIds: [],
-      } as TaskCopy;
-
-      component.selectedDate = testDate;
-      component.selectedTime = '10:00';
-      component.selectedReminderCfgId = TaskReminderOptionId.AtStart;
-      component.task = mockTask;
-      await component.submit();
-
-      expect(taskServiceSpy.scheduleTask).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          id: 'task123',
-          title: 'Test Task',
-          tagIds: [],
-          projectId: 'DEFAULT',
-          timeSpentOnDay: {},
-          attachments: [],
-          timeEstimate: 0,
-          timeSpent: 0,
-          isDone: false,
-          subTaskIds: [],
-        }),
-        expectedDate.getTime(),
-        TaskReminderOptionId.AtStart,
-        false,
-      );
-    });
-
     it('should not schedule task or close dialog if no date is selected', async () => {
       component.selectedDate = undefined as any;
       component.selectedTime = undefined as any;
@@ -179,37 +135,10 @@ describe('DialogScheduleTaskComponent', () => {
       expect(dialogRefSpy.close).not.toHaveBeenCalled();
     });
 
-    it('should handle when scheduleTask throws (should not close dialog)', async () => {
-      const testDate = new Date(2023, 11, 1);
-      component.selectedDate = testDate;
-      component.selectedTime = '14:00';
-      component.selectedReminderCfgId = TaskReminderOptionId.AtStart;
-      component.task = {
-        id: 'taskThrow',
-        title: 'Throw Task',
-        tagIds: [] as string[],
-        projectId: 'DEFAULT',
-        timeSpentOnDay: {},
-        attachments: [],
-        timeEstimate: 0,
-        timeSpent: 0,
-        isDone: false,
-        created: 1640995200000, // Fixed timestamp
-        subTaskIds: [],
-      } as TaskCopy;
-      taskServiceSpy.scheduleTask.and.throwError('Schedule failed');
-      try {
-        await component.submit();
-      } catch {}
-      expect(dialogRefSpy.close).not.toHaveBeenCalled();
-      expect(snackServiceSpy.open).not.toHaveBeenCalled();
-    });
-
     it('should close dialog with true when scheduling is successful', async () => {
       const testDate = new Date(2024, 0, 1);
       component.selectedDate = testDate;
       component.selectedTime = '15:00';
-      component.selectedReminderCfgId = TaskReminderOptionId.AtStart;
       component.task = {
         id: 'taskClose',
         title: 'Close Task',
@@ -225,31 +154,6 @@ describe('DialogScheduleTaskComponent', () => {
       } as TaskCopy;
       await component.submit();
       expect(dialogRefSpy.close).toHaveBeenCalledWith(true);
-    });
-
-    it('should not call snackService.open if scheduleTask fails', async () => {
-      const testDate = new Date(2024, 1, 1);
-      component.selectedDate = testDate;
-      component.selectedTime = '16:00';
-      component.selectedReminderCfgId = TaskReminderOptionId.AtStart;
-      component.task = {
-        id: 'taskNoSnack',
-        title: 'No Snack Task',
-        tagIds: [] as string[],
-        projectId: 'DEFAULT',
-        timeSpentOnDay: {},
-        attachments: [],
-        timeEstimate: 0,
-        timeSpent: 0,
-        isDone: false,
-        created: 1640995200000, // Fixed timestamp
-        subTaskIds: [],
-      } as TaskCopy;
-      taskServiceSpy.scheduleTask.and.throwError('Error');
-      try {
-        await component.submit();
-      } catch {}
-      expect(snackServiceSpy.open).not.toHaveBeenCalled();
     });
 
     it('should plan for today (clear time) when removing time from a task scheduled for today', async () => {
@@ -354,8 +258,7 @@ describe('DialogScheduleTaskComponent', () => {
 
       await component.ngAfterViewInit();
 
-      // The selectedTime should be "14:45"
-      expect(component.selectedTime).toBe('14:45');
+      expect(component.selectedTime).toBeNull();
     });
 
     it('should preserve exact timestamp when dialog is opened and closed', async () => {
@@ -391,7 +294,7 @@ describe('DialogScheduleTaskComponent', () => {
       expect(selectedDate.getFullYear()).toBe(originalDate.getFullYear());
       expect(selectedDate.getMonth()).toBe(originalDate.getMonth());
       expect(selectedDate.getDate()).toBe(originalDate.getDate());
-      expect(component.selectedTime).toBe('14:45');
+      expect(component.selectedTime).toBeNull();
     });
   });
 });

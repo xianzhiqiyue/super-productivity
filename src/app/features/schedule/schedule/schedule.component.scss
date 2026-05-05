@@ -4,7 +4,7 @@
 :host {
   --nr-of-days: 5;
   --nr-of-weeks: 6;
-  background: var(--card-bg);
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -52,26 +52,26 @@
 .schedule-nav-controls {
   display: flex;
   align-items: center;
-  gap: var(--s);
-  min-height: var(--bar-height-large);
-  color: var(--text-color);
-  background: var(--card-bg);
-  padding: var(--s) var(--s3) var(--s) var(--s2);
-  border-bottom: 1px solid var(--extra-border-color);
+  gap: 14px;
+  min-height: 72px;
+  color: #2f2f2f;
+  background: #ffffff;
+  padding: 14px 18px;
+  border-bottom: 1px solid #eeeeee;
 
   .title {
     display: inline-flex;
     align-items: center;
-    gap: var(--s-half);
-    min-width: calc(var(--s8) + var(--s4));
+    gap: 6px;
+    min-width: 150px;
     flex: 0 0 auto;
     justify-content: center;
     border: 0;
-    border-radius: var(--s-half);
-    padding: 0 var(--s-half);
+    border-radius: 4px;
+    padding: 0 8px;
     background: transparent;
-    color: var(--palette-primary-700);
-    font-weight: 500;
+    color: #009092;
+    font-weight: 600;
     font-size: 13px;
     text-align: center;
     white-space: nowrap;
@@ -81,7 +81,7 @@
 
     &:hover,
     &:focus-visible {
-      background: var(--card-bg);
+      background: #f2f7f7;
     }
 
     mat-icon {
@@ -108,17 +108,18 @@
   .date-nav-group {
     display: flex;
     align-items: center;
-    gap: var(--s-half);
-    margin-left: var(--s);
-    padding: 0 var(--s);
-    min-height: var(--bar-height-small);
-    border-radius: var(--s-half);
-    background: var(--bg);
+    gap: 6px;
+    margin-left: 6px;
+    padding: 0 10px;
+    min-height: 40px;
+    border: 1px solid #eeeeee;
+    border-radius: 4px;
+    background: #ffffff;
 
     button {
-      width: calc(var(--s3) + var(--s-half));
-      height: calc(var(--s3) + var(--s-half));
-      border-radius: var(--s-half);
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
     }
   }
 
@@ -126,33 +127,33 @@
     flex: 1 1 auto;
     display: flex;
     align-items: center;
-    gap: var(--s);
+    gap: 10px;
     min-width: 0;
-    height: var(--bar-height-small);
-    padding: 0 var(--s);
-    border: 1px solid var(--extra-border-color);
-    border-radius: var(--s-half);
-    background: var(--card-bg);
-    color: var(--text-color-muted);
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #e3e5e6;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #9b9b9b;
     font-size: 13px;
   }
 
   .schedule-command-dot {
-    width: var(--s2);
-    height: var(--s2);
-    border: 1px solid var(--palette-primary-500);
+    width: 16px;
+    height: 16px;
+    border: 2px solid #11a8aa;
     border-radius: 50%;
     flex: 0 0 auto;
   }
 
   .schedule-tool-btn {
-    color: var(--text-color-muted);
+    color: #666666;
 
     &.active,
     &:focus,
     &:hover {
-      color: var(--palette-primary-700);
-      background: var(--bg);
+      color: #009092;
+      background: #f2f7f7;
     }
   }
 }

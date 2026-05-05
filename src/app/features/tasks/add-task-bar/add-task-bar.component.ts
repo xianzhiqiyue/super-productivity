@@ -135,6 +135,8 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   isGlobalBarVariant = input<boolean>(false);
   isDisableAutoFocus = input<boolean>(false);
   isNoDefaults = input<boolean>(false);
+  isCompactTodoBar = input<boolean>(false);
+  placeholder = input<string>();
   additionalFields = input<Partial<TaskCopy>>();
   taskIdsToExclude = input<string[]>();
   isHideTagTitles = input<boolean>(false);
@@ -152,6 +154,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   );
   isAddToBacklog = signal(false);
   isSearchMode = signal(false);
+  isCompactActionsOpen = signal(false);
   isSearchLoading = signal(false);
   previewSubmitBlockReason = signal<QuickAddSubmitDecisionReason | null>(null);
   activatedSuggestion$ = new BehaviorSubject<AddTaskSuggestion | null>(null);
@@ -686,6 +689,12 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   toggleSearchMode(): void {
+    if (this.isCompactTodoBar()) {
+      this.isCompactActionsOpen.update((isOpen) => !isOpen);
+      this.focusInput();
+      return;
+    }
+
     this.isSearchMode.update((mode) => !mode);
     this.focusInput();
   }

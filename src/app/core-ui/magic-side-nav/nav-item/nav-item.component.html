@@ -17,7 +17,9 @@
       class="nav-icon"
       [style.color]="workContextIconColor() ?? null"
       [class.nav-icon-emoji]="isWorkContextEmojiIcon()"
-      [class.nav-icon-color-dot]="workContextIconColor() !== null"
+      [class.nav-icon-color-dot]="
+        workContextIconColor() !== null && defaultIcon() !== 'inbox'
+      "
       [class.drag-handle]="defaultIcon() !== 'today' && defaultIcon() !== 'inbox'"
       >{{ workContext()!.icon || defaultIcon() }}
     </mat-icon>
@@ -64,7 +66,10 @@
     [attr.aria-controls]="ariaControls()"
     (click)="clicked.emit()"
   >
-    <mat-icon class="nav-icon expand-icon drag-handle folder-icon">
+    <mat-icon
+      class="nav-icon expand-icon drag-handle folder-icon"
+      [style.color]="folderColor() ?? null"
+    >
       {{ expanded() ? 'folder_open' : 'folder' }}
     </mat-icon>
     @if (label()) {
@@ -120,6 +125,7 @@
       } @else if (svgIcon()) {
         <mat-icon
           class="nav-icon"
+          [style.color]="iconColor() ?? null"
           [class.expand-icon]="container() === 'group' && svgIcon() === 'expand_more'"
           [class.icon--svg]="true"
           [class.icon--early-on]="svgIcon() === 'early_on'"
@@ -128,6 +134,7 @@
       } @else if (icon()) {
         <mat-icon
           class="nav-icon"
+          [style.color]="iconColor() ?? null"
           [class.expand-icon]="container() === 'group' && icon() === 'expand_more'"
         >
           {{ icon() }}
@@ -188,6 +195,7 @@
       } @else if (svgIcon()) {
         <mat-icon
           class="nav-icon"
+          [style.color]="iconColor() ?? null"
           [class.expand-icon]="container() === 'group' && svgIcon() === 'expand_more'"
           [class.icon--svg]="true"
           [class.icon--early-on]="svgIcon() === 'early_on'"
@@ -196,6 +204,7 @@
       } @else if (icon()) {
         <mat-icon
           class="nav-icon"
+          [style.color]="iconColor() ?? null"
           [class.expand-icon]="container() === 'group' && icon() === 'expand_more'"
         >
           {{ icon() }}
@@ -219,7 +228,7 @@
       [attr.aria-expanded]="container() === 'group' ? expanded() : null"
       [attr.aria-controls]="container() === 'group' ? ariaControls() : null"
       [matMenuTriggerFor]="menuTriggerFor()"
-      [class]="tourClass()"
+      [class]="(tourClass() || '') + (container() === 'group' ? ' nav-group-header' : '')"
       (click)="clicked.emit()"
     >
       @if (customPluginId(); as pluginId) {
@@ -231,6 +240,7 @@
       } @else if (svgIcon()) {
         <mat-icon
           class="nav-icon"
+          [style.color]="iconColor() ?? null"
           [class.expand-icon]="container() === 'group' && svgIcon() === 'expand_more'"
           [class.icon--svg]="true"
           [class.icon--early-on]="svgIcon() === 'early_on'"
@@ -239,6 +249,7 @@
       } @else if (icon()) {
         <mat-icon
           class="nav-icon"
+          [style.color]="iconColor() ?? null"
           [class.expand-icon]="container() === 'group' && icon() === 'expand_more'"
         >
           {{ icon() }}

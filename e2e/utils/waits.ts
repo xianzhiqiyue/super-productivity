@@ -49,7 +49,8 @@ export const waitForAngularStability = async (
 ): Promise<void> => {
   await page.waitForFunction(
     () =>
-      document.readyState === 'complete' && !!document.querySelector('.route-wrapper'),
+      document.readyState === 'complete' &&
+      (!!document.querySelector('.route-wrapper') || !!document.querySelector('main')),
     { timeout },
   );
 };
@@ -136,17 +137,24 @@ export const waitForAppReady = async (
     await loadingRecheck.waitFor({ state: 'hidden', timeout: 30000 });
   }
 
-  // Wait for main route wrapper to be visible (indicates app shell loaded)
-  try {
+  // 等待应用主壳就绪。当前定制界面里 route-wrapper 可能由动画容器撑开内容但自身高度为 0，
+  // 因此用 main 可见 + route-wrapper 已挂载作为等价就绪信号，避免误判 GUI 未加载。
+  const waitForMainShellReady = async (timeout = 15000): Promise<void> => {
     await page
-      .locator('.route-wrapper')
+      .locator('main, [role="main"], .main-content')
       .first()
-      .waitFor({ state: 'visible', timeout: 15000 });
+      .waitFor({ state: 'visible', timeout });
+    await page
+      .locator('.route-wrapper, main, [role="main"], .main-content')
+      .first()
+      .waitFor({ state: 'attached', timeout });
+  };
+
+  try {
+    await waitForMainShellReady();
   } catch {
     // Safety net: reload and retry if app got stuck
-    console.log(
-      '[waitForAppReady] .route-wrapper not visible after 15s, attempting reload...',
-    );
+    console.log('[waitForAppReady] app shell not ready after 15s, attempting reload...');
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
     await dismissBlockingDialogs(page);
@@ -157,10 +165,7 @@ export const waitForAppReady = async (
     if (ensureRoute) {
       await page.waitForURL(routeRegex, { timeout: 15000 });
     }
-    await page
-      .locator('.route-wrapper')
-      .first()
-      .waitFor({ state: 'visible', timeout: 15000 });
+    await waitForMainShellReady();
   }
 
   // Wait for optional selector

@@ -67,7 +67,9 @@ export class SuperSyncPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.syncBtn = page.locator('button.sync-btn');
+    this.syncBtn = page
+      .locator('button.sync-btn, button.brand-action-btn:has-text("sync")')
+      .first();
     this.providerSelect = page.locator('formly-field-mat-select mat-select');
     this.baseUrlInput = page.locator('.e2e-baseUrl input');
     this.accessTokenInput = page.locator('.e2e-accessToken textarea');
@@ -266,6 +268,17 @@ export class SuperSyncPage extends BasePage {
     // Ensure any remaining overlays from previous operations are closed
     // This prevents "backdrop intercepts pointer events" errors when clicking buttons
     await this.ensureOverlaysClosed();
+
+    if (
+      !(await this.page
+        .locator('button.sync-btn')
+        .first()
+        .isVisible()
+        .catch(() => false))
+    ) {
+      await this._setupSuperSyncViaConfigPage(config);
+      return;
+    }
 
     // Wait for any pending navigation to complete before opening the dialog.
     // Angular routing (e.g., from / to /#/tag/TODAY/tasks) can be in-flight,
@@ -1171,6 +1184,83 @@ export class SuperSyncPage extends BasePage {
     }
   }
 
+  private async _setupSuperSyncViaConfigPage(config: SuperSyncConfig): Promise<void> {
+    const syncProviderSelect = this.page
+      .locator(
+        'mat-form-field:has-text("同步提供商") mat-select, mat-form-field:has-text("Sync Provider") mat-select',
+      )
+      .first();
+    const accessTokenInput = this.page
+      .locator(
+        '.e2e-accessToken textarea, mat-form-field:has-text("访问令牌") textarea, mat-form-field:has-text("Access Token") textarea',
+      )
+      .first();
+    const baseUrlInput = this.page
+      .locator(
+        '.e2e-baseUrl input, mat-form-field:has-text("服务器 URL") input, mat-form-field:has-text("Server URL") input',
+      )
+      .first();
+    const enableSyncSwitch = this.page
+      .locator(
+        'mat-slide-toggle:has-text("启用同步"), mat-slide-toggle:has-text("Enable Sync")',
+      )
+      .first();
+    const syncSectionHeader = this.page
+      .locator('.collapsible-header')
+      .filter({ hasText: /同步|Sync/ })
+      .first();
+    const advancedHeader = this.page
+      .locator('.collapsible-header')
+      .filter({ hasText: /高级配置|Advanced/ })
+      .first();
+
+    await this.page.goto('/#/config', { waitUntil: 'domcontentloaded' });
+    await this.page
+      .locator('[role="tab"]')
+      .filter({ hasText: /同步与备份|Sync/ })
+      .click({
+        force: true,
+      });
+    await syncSectionHeader.click({ force: true });
+
+    const switchButton = enableSyncSwitch.locator('button').first();
+    const isSyncEnabled = await switchButton
+      .evaluate((el) => el.classList.contains('mdc-switch--selected'))
+      .catch(() => false);
+    if (!isSyncEnabled) {
+      await switchButton.click({ force: true });
+    }
+
+    await syncProviderSelect.click({ force: true });
+    await this.page.locator('mat-option').filter({ hasText: 'SuperSync' }).click({
+      force: true,
+    });
+
+    await accessTokenInput.fill(config.accessToken);
+
+    await advancedHeader.click({ force: true });
+    await baseUrlInput.fill(config.baseUrl);
+
+    if (config.isEncryptionEnabled && config.password) {
+      const enableEncryptionBtn = this.page
+        .locator('button')
+        .filter({ hasText: /启用加密|Enable Encryption/ })
+        .first();
+      if (await enableEncryptionBtn.isVisible().catch(() => false)) {
+        await enableEncryptionBtn.click({ force: true });
+        await this._fillAndConfirmEncryptionDialog(
+          this.page.locator('dialog-enable-encryption'),
+          config.password,
+        );
+      }
+    }
+
+    await this.page.waitForTimeout(1000);
+    await this.page.goto('/#/tag/TODAY/tasks', { waitUntil: 'domcontentloaded' });
+    await this.page.waitForURL(/#\/(tag|project)\/.+\/tasks/, { timeout: 15000 });
+    await this.syncAndWait();
+  }
+
   /**
    * Enable encryption by reconfiguring the SuperSync provider.
    * This will trigger a clean slate operation (server wipe + fresh encrypted upload).
@@ -1308,10 +1398,16 @@ export class SuperSyncPage extends BasePage {
     await passwordInput.fill(password);
     await confirmPasswordInput.fill(password);
 
-    // Click the confirm button (mat-flat-button with color="primary")
-    // In setup mode the button text is "Set Password", in full mode it's "Enable Encryption"
-    const confirmBtn = dialog.locator('button[mat-flat-button][color="primary"]');
-    await confirmBtn.click();
+    const confirmBtn = dialog
+      .locator('button')
+      .filter({ hasText: /启用加密|设置密码|Enable Encryption|Set Password|保存|Save/ })
+      .last();
+    const fallbackConfirmBtn = dialog.locator('button').last();
+    if (await confirmBtn.isVisible().catch(() => false)) {
+      await confirmBtn.click();
+    } else {
+      await fallbackConfirmBtn.click();
+    }
 
     await this.page.waitForTimeout(500);
 
